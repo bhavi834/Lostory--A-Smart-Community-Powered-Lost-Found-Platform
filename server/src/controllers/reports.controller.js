@@ -1,4 +1,6 @@
+import { Claim } from '../models/Claim.js';
 import { MAX_PHOTOS, Report } from '../models/Report.js';
+import { rejectPendingClaims } from '../services/claim.service.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex, paginate } from '../utils/pagination.js';
 import { deletePhotos, savePhotos } from '../utils/photoStorage.js';
@@ -122,6 +124,9 @@ export async function updateReportStatus(req, res) {
   if (!updated) {
     throw AppError.invalidState('This report was updated by another action. Refresh and try again.');
   }
+  if (report.status === 'open') {
+    await rejectPendingClaims(report, 'The person who posted it closed the report.');
+  }
   res.json({ data: updated });
 }
 
@@ -131,6 +136,8 @@ export async function deleteReport(req, res) {
     throw AppError.invalidState('Cancel the approved claim before deleting this report');
   }
 
+  await rejectPendingClaims(report, 'The report was deleted.');
+  await Claim.deleteMany({ report: report._id });
   await report.deleteOne();
   await deletePhotos(report.photos.map((photo) => photo.filename));
   res.status(204).end();

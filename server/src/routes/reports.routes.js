@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createClaim, listReportClaims } from '../controllers/claims.controller.js';
 import {
   addReportPhotos,
   createReport,
@@ -22,6 +23,7 @@ import {
   updateReportSchema,
   updateStatusSchema,
 } from '../validators/report.validators.js';
+import { submitClaimSchema } from '../validators/claim.validators.js';
 
 export const reportsRouter = Router();
 
@@ -37,3 +39,6 @@ reportsRouter.delete('/:id', requireAuth, validate(reportIdSchema), deleteReport
 
 reportsRouter.post('/:id/photos', requireAuth, validate(reportIdSchema), receivePhotos, addReportPhotos);
 reportsRouter.delete('/:id/photos/:photoId', requireAuth, validate(photoParamsSchema), removeReportPhoto);
+
+reportsRouter.post('/:id/claims', requireAuth, validate(submitClaimSchema), createClaim);
+reportsRouter.get('/:id/claims', requireAuth, validate(reportIdSchema), listReportClaims);
