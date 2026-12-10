@@ -216,11 +216,11 @@ Only allowed while `status` is `open`.
 Body: `{ "status": "closed" | "recovered" | "open" }`
 
 Allowed transitions: `open → closed`, `open → recovered` (returned offline, or the owner found it),
-`closed → open`. Leaving `open` this way rejects any pending claims on the report.
+`closed → open`. Leaving `open` this way rejects any pending claims on the report and notifies the claimants.
 `200 { "data": Report }`. Errors: `403`, `404`, `409 INVALID_STATE`.
 
 ### `DELETE /api/reports/:id` 🔒 owner
-Deletes the report and its photo files (and, once claims exist, its claims). Not allowed while `claim_approved`.
+Deletes the report, its photo files and its claims. Pending claimants are notified first. Not allowed while `claim_approved`.
 `204`. Errors: `403`, `404`, `409 INVALID_STATE`.
 
 ### `POST /api/reports/:id/photos` 🔒 owner
@@ -260,7 +260,7 @@ The report must be `open`; otherwise the response is `409 INVALID_STATE`.
 }
 ```
 
-## Claims 🟡 (Claude: `feat/ownership-claims`)
+## Claims ✅
 
 ### `POST /api/reports/:id/claims` 🔒
 Claim ownership of someone else's **found** report that is `open`.
@@ -298,7 +298,7 @@ All return `200 { "data": Claim }`. Optional body `{ "note": "≤ 500 chars" }` 
 
 Wrong role → `403 FORBIDDEN`. Wrong status, or another claim already approved → `409 INVALID_STATE`.
 
-## Notifications 🟡 (Claude: `feat/ownership-claims`)
+## Notifications ✅
 
 | Method | Path | Notes |
 |---|---|---|
