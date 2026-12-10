@@ -1,3 +1,4 @@
+import { Report } from '../../src/models/Report.js';
 import { User } from '../../src/models/User.js';
 import { hashPassword } from '../../src/utils/password.js';
 import { SESSION_COOKIE, signSessionToken } from '../../src/utils/session.js';
@@ -16,4 +17,21 @@ export async function createUser(overrides = {}) {
     ...overrides,
   });
   return { user, cookie: `${SESSION_COOKIE}=${signSessionToken(user.id)}` };
+}
+
+export function reportInput(overrides = {}) {
+  return {
+    type: 'lost',
+    title: 'Black leather wallet',
+    description: 'Slim black leather wallet with a college ID card and a metro card inside.',
+    category: 'wallet',
+    color: 'black',
+    location: { area: 'Central Library, 2nd floor', city: 'Pune' },
+    eventDate: '2026-12-01',
+    ...overrides,
+  };
+}
+
+export function createReport(owner, overrides = {}) {
+  return Report.create({ ...reportInput(overrides), owner: owner._id });
 }
