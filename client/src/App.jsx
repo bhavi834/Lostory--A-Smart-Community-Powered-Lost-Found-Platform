@@ -3,7 +3,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { createQueryClient } from './api/queryClient.js';
 import { AppLayout } from './components/layout/AppLayout.jsx';
+import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { CreateReportPage } from './pages/CreateReportPage.jsx';
+import { EditReportPage } from './pages/EditReportPage.jsx';
 import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
@@ -19,6 +22,10 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/reports" element={<ReportsPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/reports/new" element={<CreateReportPage />} />
+          <Route path="/reports/:id/edit" element={<EditReportPage />} />
+        </Route>
         <Route path="/reports/:id" element={<ReportDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

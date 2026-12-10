@@ -1,0 +1,55 @@
+import { ArrowLeft } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCreateReportMutation } from '../api/reports.js';
+import { ReportForm } from '../components/reports/ReportForm.jsx';
+import { parseApiError } from '../utils/errors.js';
+
+export function CreateReportPage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const createMutation = useCreateReportMutation();
+
+  const initialType = searchParams.get('type') === 'found' ? 'found' : 'lost';
+  const serverError = createMutation.isError
+    ? parseApiError(createMutation.error, 'Could not submit report.')
+    : null;
+
+  async function handleCreate(payload) {
+    try {
+      const report = await createMutation.mutateAsync(payload);
+      navigate(`/reports/${report.id}`, { replace: true });
+    } catch {
+      // Displayed via serverError
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <Link
+        to="/reports"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Back to reports
+      </Link>
+
+      <div className="mt-4 rounded-xl border border-border-hairline bg-surface p-6 sm:p-8">
+        <h1 className="text-2xl font-bold text-ink">Post a lost or found report</h1>
+        <p className="mt-1.5 text-sm text-ink-secondary">
+          Accurate details help Lostory surface matching reports automatically.
+        </p>
+
+        <div className="mt-6">
+          <ReportForm
+            mode="create"
+            initialValues={{ type: initialType }}
+            serverError={serverError}
+            isSubmitting={createMutation.isPending}
+            submitLabel="Publish report"
+            onSubmit={handleCreate}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
