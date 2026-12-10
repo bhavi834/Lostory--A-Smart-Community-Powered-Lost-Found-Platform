@@ -80,7 +80,9 @@ export function FeedPage() {
             </div>
             <Pagination
               meta={meta}
-              onPageChange={(nextPage) => setSearchParams(nextPage > 1 ? { page: String(nextPage) } : {})}
+              onPageChange={(nextPage) =>
+                setSearchParams(nextPage > 1 ? { page: String(nextPage) } : {})
+              }
             />
           </>
         )}

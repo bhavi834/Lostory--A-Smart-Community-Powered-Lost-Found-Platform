@@ -10,7 +10,11 @@ import {
   LoadingState,
   UnavailableNotice,
 } from '../components/ui/StateNotice.jsx';
-import { ClaimStatusBadge, ReportStatusBadge, ReportTypeBadge } from '../components/ui/StatusBadge.jsx';
+import {
+  ClaimStatusBadge,
+  ReportStatusBadge,
+  ReportTypeBadge,
+} from '../components/ui/StatusBadge.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { parseApiError } from '../utils/errors.js';
 import { formatRelativeTime } from '../utils/format.js';
@@ -36,9 +40,7 @@ export function DashboardPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">
-            Welcome back, {user?.name}
-          </h1>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">Welcome back, {user?.name}</h1>
           <p className="mt-1 text-sm text-ink-secondary">
             Your active reports, claims needing review, and recent alerts in one place.
           </p>
@@ -69,10 +71,7 @@ export function DashboardPage() {
         {dashboardQuery.isLoading ? (
           <LoadingState label="Loading account summary…" />
         ) : dashboardError?.isUnavailableEndpoint ? (
-          <UnavailableNotice
-            feature="Dashboard summary counts"
-            endpoint="GET /api/dashboard"
-          />
+          <UnavailableNotice feature="Dashboard summary counts" endpoint="GET /api/dashboard" />
         ) : dashboardQuery.isError ? (
           <ErrorBanner
             title="Could not load dashboard counts"
@@ -170,7 +169,10 @@ export function DashboardPage() {
             ) : (
               <ul className="divide-y divide-border-hairline">
                 {myReports.map((report) => (
-                  <li key={report.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <li
+                    key={report.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <ReportTypeBadge type={report.type} />
@@ -241,12 +243,8 @@ export function DashboardPage() {
                           {formatRelativeTime(claim.createdAt)}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-sm font-semibold text-ink">
-                        {claim.report?.title}
-                      </p>
-                      <p className="text-xs text-ink-secondary">
-                        Claimant: {claim.claimant?.name}
-                      </p>
+                      <p className="mt-1.5 text-sm font-semibold text-ink">{claim.report?.title}</p>
+                      <p className="text-xs text-ink-secondary">Claimant: {claim.claimant?.name}</p>
                       {claim.report?.id ? (
                         <Link
                           to={`/reports/${claim.report.id}/claims`}

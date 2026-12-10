@@ -48,8 +48,16 @@ export function UserProfilePage() {
     limit: 6,
   });
 
-  const followersQuery = useUserFollowers(id, { limit: 20 }, { enabled: connectionsView === 'followers' });
-  const followingQuery = useUserFollowing(id, { limit: 20 }, { enabled: connectionsView === 'following' });
+  const followersQuery = useUserFollowers(
+    id,
+    { limit: 20 },
+    { enabled: connectionsView === 'followers' },
+  );
+  const followingQuery = useUserFollowing(
+    id,
+    { limit: 20 },
+    { enabled: connectionsView === 'following' },
+  );
 
   const followMutation = useFollowUserMutation(id);
   const unfollowMutation = useUnfollowUserMutation(id);
@@ -114,8 +122,7 @@ export function UserProfilePage() {
     ? parseApiError(updateProfileMutation.error, 'Could not update profile.')
     : null;
 
-  const activeConnectionQuery =
-    connectionsView === 'followers' ? followersQuery : followingQuery;
+  const activeConnectionQuery = connectionsView === 'followers' ? followersQuery : followingQuery;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">

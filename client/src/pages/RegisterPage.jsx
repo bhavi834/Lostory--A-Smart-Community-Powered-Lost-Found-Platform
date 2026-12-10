@@ -88,8 +88,7 @@ export function RegisterPage() {
           </p>
         </div>
 
-        {parsedError &&
-        Object.keys(serverFieldErrors).length === 0 ? (
+        {parsedError && Object.keys(serverFieldErrors).length === 0 ? (
           <div className="mt-5">
             <ErrorBanner
               title={

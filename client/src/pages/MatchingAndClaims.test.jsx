@@ -97,9 +97,7 @@ describe('Matching results, private claim submission, and finder review', () => 
     expect(screen.getByText('Same category: wallet')).toBeInTheDocument();
 
     await user.click(screen.getByLabelText(/Private proof of ownership/i));
-    await user.paste(
-      'Card slot has a torn lining and there is a photo of my dog behind the ID.',
-    );
+    await user.paste('Card slot has a torn lining and there is a photo of my dog behind the ID.');
     await user.selectOptions(
       screen.getByLabelText(/Link your lost report/i),
       '666000000000000000000001',

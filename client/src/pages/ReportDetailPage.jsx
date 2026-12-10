@@ -19,20 +19,11 @@ import {
 import { ClaimSubmissionCard } from '../components/claims/ClaimSubmissionCard.jsx';
 import { MatchesPanel } from '../components/reports/MatchesPanel.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
-import {
-  ErrorBanner,
-  LoadingState,
-  SuccessBanner,
-} from '../components/ui/StateNotice.jsx';
+import { ErrorBanner, LoadingState, SuccessBanner } from '../components/ui/StateNotice.jsx';
 import { ReportStatusBadge, ReportTypeBadge } from '../components/ui/StatusBadge.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { parseApiError } from '../utils/errors.js';
-import {
-  formatDate,
-  formatRelativeTime,
-  getCategoryLabel,
-  getColorMeta,
-} from '../utils/format.js';
+import { formatDate, formatRelativeTime, getCategoryLabel, getColorMeta } from '../utils/format.js';
 
 export function ReportDetailPage() {
   const { id } = useParams();

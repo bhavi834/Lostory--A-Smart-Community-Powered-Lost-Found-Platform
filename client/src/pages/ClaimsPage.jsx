@@ -105,7 +105,10 @@ export function ClaimsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="claims-status-filter" className="text-xs font-semibold text-ink-secondary">
+          <label
+            htmlFor="claims-status-filter"
+            className="text-xs font-semibold text-ink-secondary"
+          >
             Status
           </label>
           <select

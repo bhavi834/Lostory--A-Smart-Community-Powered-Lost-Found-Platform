@@ -62,8 +62,10 @@ export function UnavailableNotice({ feature, endpoint, action = null }) {
         <div className="flex-1 text-sm">
           <p className="font-semibold">{feature} is not connected to the backend yet</p>
           <p className="mt-1 text-amber-900">
-            The backend endpoint <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">{endpoint}</code> returned{' '}
-            <code>404 ROUTE_NOT_FOUND</code>. This community feature is being integrated on a parallel backend branch.
+            The backend endpoint{' '}
+            <code className="rounded bg-amber-100 px-1 py-0.5 text-xs">{endpoint}</code> returned{' '}
+            <code>404 ROUTE_NOT_FOUND</code>. This community feature is being integrated on a
+            parallel backend branch.
           </p>
           {action ? <div className="mt-3">{action}</div> : null}
         </div>

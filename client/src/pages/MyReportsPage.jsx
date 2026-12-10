@@ -38,7 +38,9 @@ export function MyReportsPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">My reports &amp; recovery history</h1>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">
+            My reports &amp; recovery history
+          </h1>
           <p className="mt-1 text-sm text-ink-secondary">
             Manage all lost and found reports you posted, including closed and recovered items.
           </p>
@@ -113,11 +115,7 @@ export function MyReportsPage() {
           />
         ) : reports.length === 0 ? (
           <EmptyState
-            title={
-              status === 'recovered'
-                ? 'No recovered items yet'
-                : 'No reports match this view'
-            }
+            title={status === 'recovered' ? 'No recovered items yet' : 'No reports match this view'}
             description={
               status || type
                 ? 'Try switching status or type filters to see your other reports.'

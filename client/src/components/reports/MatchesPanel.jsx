@@ -154,7 +154,8 @@ export function MatchesPanel({ report }) {
                       <div key={signalKey} className="rounded-md bg-surface px-3 py-2 text-xs">
                         <div className="flex items-center justify-between gap-2">
                           <dt className="font-semibold text-ink">
-                            {SIGNAL_LABELS[signalKey] ?? signalKey} ({Math.round(detail.weight * 100)}
+                            {SIGNAL_LABELS[signalKey] ?? signalKey} (
+                            {Math.round(detail.weight * 100)}
                             %)
                           </dt>
                           <dd className="font-medium text-brand-blue">

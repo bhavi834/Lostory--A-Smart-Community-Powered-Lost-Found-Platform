@@ -44,18 +44,23 @@ export function ReportsPage() {
 
   const hasActiveFilters = Boolean(
     qParam ||
-      typeParam ||
-      categoryParam ||
-      colorParam ||
-      cityParam ||
-      statusParam !== 'open' ||
-      sortParam !== 'newest',
+    typeParam ||
+    categoryParam ||
+    colorParam ||
+    cityParam ||
+    statusParam !== 'open' ||
+    sortParam !== 'newest',
   );
 
   function updateFilters(updates) {
     const next = new URLSearchParams(searchParams);
     for (const [key, value] of Object.entries(updates)) {
-      if (value === undefined || value === null || value === '' || (key === 'page' && value === 1)) {
+      if (
+        value === undefined ||
+        value === null ||
+        value === '' ||
+        (key === 'page' && value === 1)
+      ) {
         next.delete(key);
       } else {
         next.set(key, String(value));
@@ -207,7 +212,10 @@ export function ReportsPage() {
           </div>
 
           <div>
-            <label htmlFor="filter-color" className="block text-xs font-semibold text-ink-secondary">
+            <label
+              htmlFor="filter-color"
+              className="block text-xs font-semibold text-ink-secondary"
+            >
               Colour
             </label>
             <select

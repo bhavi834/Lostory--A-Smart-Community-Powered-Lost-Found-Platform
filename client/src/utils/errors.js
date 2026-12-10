@@ -6,7 +6,9 @@ export function parseApiError(error, fallbackMessage = 'Something went wrong. Pl
   const payload = error?.response?.data?.error;
   const status = error?.response?.status ?? null;
   const code = payload?.code ?? null;
-  const message = payload?.message || (error?.message && !error?.response ? 'Unable to reach the Lostory server.' : fallbackMessage);
+  const message =
+    payload?.message ||
+    (error?.message && !error?.response ? 'Unable to reach the Lostory server.' : fallbackMessage);
   const details = Array.isArray(payload?.details) ? payload.details : [];
 
   const fieldErrors = {};

@@ -83,15 +83,18 @@ export function LandingPage() {
                 />
               </div>
               <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
-                Privacy by design: public reports never expose your email address, and claim proof is
-                restricted strictly to the claimant and finder.
+                Privacy by design: public reports never expose your email address, and claim proof
+                is restricted strictly to the claimant and finder.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="how-it-works-heading" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <section
+        aria-labelledby="how-it-works-heading"
+        className="mx-auto max-w-6xl px-4 py-12 sm:px-6"
+      >
         <div className="max-w-2xl">
           <h2 id="how-it-works-heading" className="text-xl font-bold text-ink sm:text-2xl">
             How recovery works
@@ -103,10 +106,7 @@ export function LandingPage() {
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {RECOVERY_STEPS.map(({ step, icon: Icon, title, description }) => (
-            <div
-              key={step}
-              className="rounded-xl border border-border-hairline bg-surface p-5"
-            >
+            <div key={step} className="rounded-xl border border-border-hairline bg-surface p-5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold tracking-wider text-brand-violet">{step}</span>
                 <Icon className="h-4 w-4 text-brand-blue" aria-hidden="true" />

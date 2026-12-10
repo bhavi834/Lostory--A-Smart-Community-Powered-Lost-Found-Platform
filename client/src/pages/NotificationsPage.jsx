@@ -37,10 +37,7 @@ function NotificationLinks({ notification }) {
     if (notification.relatedReport?.id) {
       links.push({ to: `/reports/${notification.relatedReport.id}`, label: 'View matched report' });
     }
-  } else if (
-    notification.type === 'claim_submitted' ||
-    notification.type === 'claim_withdrawn'
-  ) {
+  } else if (notification.type === 'claim_submitted' || notification.type === 'claim_withdrawn') {
     if (notification.report?.id) {
       links.push({ to: `/reports/${notification.report.id}/claims`, label: 'Review claims' });
     }

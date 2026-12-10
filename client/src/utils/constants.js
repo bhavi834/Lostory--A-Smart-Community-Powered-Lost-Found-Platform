@@ -31,7 +31,11 @@ export const COLORS = [
   { value: 'pink', label: 'Pink', swatch: '#DB2777' },
   { value: 'brown', label: 'Brown', swatch: '#78350F' },
   { value: 'beige', label: 'Beige', swatch: '#D6C7AE' },
-  { value: 'multicolour', label: 'Multicolour', swatch: 'conic-gradient(#7c3aed, #2563eb, #16a34a, #eab308, #dc2626)' },
+  {
+    value: 'multicolour',
+    label: 'Multicolour',
+    swatch: 'conic-gradient(#7c3aed, #2563eb, #16a34a, #eab308, #dc2626)',
+  },
 ];
 
 export const PUBLIC_REPORT_STATUSES = [
