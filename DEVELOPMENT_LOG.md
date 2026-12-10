@@ -18,3 +18,19 @@ it was verified.
   reconciling (§8).
 - Wrote the API contract, the parallel-development plan, the frontend brief, AGENTS.md and the
   status and log files.
+
+### 2026-12-10 · Claude Code · Backend core, claims and matching
+- Created worktrees `e:\Lostory\worktrees\{backend,frontend-ui,codex}` and pushed `feat/frontend-ui`
+  and `chore/github-workflows` from the baseline.
+- `feat/backend-core`: Express 5 foundation, auth, reports and uploads. Verified with lint clean
+  and 39/39 tests, plus a manual boot against an in-memory MongoDB. PR #1.
+- `feat/ownership-claims` (stacked): notifications, then claims. 64/64 tests, including a
+  concurrent-approval race test. PR #2.
+- `feat/matching-engine` (stacked): weighted scoring and potential-match alerts. 79/79 tests.
+  The first run failed one assertion because the test expected the wrong area score; the
+  formula's 0.67 was correct, so the test was fixed. PR #3.
+- Each feature commit was tested on its own: work not yet committed was set aside so only the
+  staged files were tested.
+- Fixed `CLAUDE.md`, which listed the backend worktree path wrongly (`backend-core` instead of `backend`).
+- Not verified: graceful shutdown on `SIGTERM`, because Windows terminates child processes
+  immediately.

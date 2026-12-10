@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createClaim, listReportClaims } from '../controllers/claims.controller.js';
+import { getReportMatches } from '../controllers/matches.controller.js';
 import {
   addReportPhotos,
   createReport,
@@ -18,6 +19,7 @@ import {
   createReportSchema,
   listMyReportsSchema,
   listReportsSchema,
+  matchesSchema,
   photoParamsSchema,
   reportIdSchema,
   updateReportSchema,
@@ -39,6 +41,8 @@ reportsRouter.delete('/:id', requireAuth, validate(reportIdSchema), deleteReport
 
 reportsRouter.post('/:id/photos', requireAuth, validate(reportIdSchema), receivePhotos, addReportPhotos);
 reportsRouter.delete('/:id/photos/:photoId', requireAuth, validate(photoParamsSchema), removeReportPhoto);
+
+reportsRouter.get('/:id/matches', requireAuth, validate(matchesSchema), getReportMatches);
 
 reportsRouter.post('/:id/claims', requireAuth, validate(submitClaimSchema), createClaim);
 reportsRouter.get('/:id/claims', requireAuth, validate(reportIdSchema), listReportClaims);

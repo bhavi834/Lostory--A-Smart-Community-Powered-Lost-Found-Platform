@@ -230,7 +230,7 @@ Deletes the report, its photo files and its claims. Pending claimants are notifi
 ### `DELETE /api/reports/:id/photos/:photoId` 🔒 owner
 `200 { "data": Report }`
 
-## Matching 🟡 (Claude: `feat/matching-engine`)
+## Matching ✅
 
 ### `GET /api/reports/:id/matches` 🔒
 Possible counterparts for an **open** report (found reports for a lost report, and the reverse).
@@ -246,19 +246,24 @@ The report must be `open`; otherwise the response is `409 INVALID_STATE`.
   "data": [
     {
       "report": { "…Report": "…" },
-      "score": 82,
+      "score": 86,
       "breakdown": {
         "category":    { "weight": 0.25, "score": 1,    "reason": "Same category: wallet" },
-        "description": { "weight": 0.30, "score": 0.75, "reason": "Shared keywords: black, leather, wallet" },
-        "location":    { "weight": 0.20, "score": 0.75, "reason": "Same city (Pune), similar area" },
-        "date":        { "weight": 0.15, "score": 1,    "reason": "Reported 1 day apart" },
-        "color":       { "weight": 0.10, "score": 1,    "reason": "Same colour: black" }
+        "description": { "weight": 0.3,  "score": 0.75, "reason": "Shared keywords: black, card, college, id, leather, wallet" },
+        "location":    { "weight": 0.2,  "score": 0.67, "reason": "Same city (Pune), similar area" },
+        "date":        { "weight": 0.15, "score": 1,    "reason": "Dates are 1 day(s) apart" },
+        "color":       { "weight": 0.1,  "score": 1,    "reason": "Same colour: black" }
       }
     }
   ],
   "meta": { "count": 1, "note": "Similarity is a suggestion, not proof of ownership." }
 }
 ```
+The example is the real output for the lost wallet in *Shared object shapes* against a found report
+"Wallet found near library" ("Black leather wallet with a college ID card, left on a reading room
+desk.", Library reading room, Pune, one day later). `score` values in `breakdown` are 0–1 and rounded to two
+decimals. The total is computed from the unrounded values. Creating or editing a report notifies owners of
+matches scoring ≥ 60 (`potential_match`, at most once per pair of reports).
 
 ## Claims ✅
 

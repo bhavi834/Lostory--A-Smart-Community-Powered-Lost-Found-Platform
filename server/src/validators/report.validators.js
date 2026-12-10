@@ -66,6 +66,14 @@ export const listMyReportsSchema = {
 
 export const reportIdSchema = { params: idParams };
 
+export const matchesSchema = {
+  params: idParams,
+  query: z.object({
+    limit: z.coerce.number().int().min(1).max(25).default(10),
+    minScore: z.coerce.number().int().min(0).max(100).default(35),
+  }),
+};
+
 export const photoParamsSchema = {
   params: z.object({ id: objectId, photoId: objectId }),
 };
