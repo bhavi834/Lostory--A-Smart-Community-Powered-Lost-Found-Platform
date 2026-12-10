@@ -3,7 +3,7 @@
 Base URL: `/api` (during development the Vite dev server proxies `/api` and `/uploads` to
 `http://localhost:5000`).
 
-Status legend: ✅ implemented on `feat/backend-core` · 🟡 contract agreed, not yet implemented.
+Status legend: ✅ implemented and tested · 🟡 contract agreed, not yet implemented.
 `PROJECT_STATUS.md` records which branch each endpoint landed on.
 
 ## Conventions
@@ -220,7 +220,7 @@ Allowed transitions: `open → closed`, `open → recovered` (returned offline, 
 `200 { "data": Report }`. Errors: `403`, `404`, `409 INVALID_STATE`.
 
 ### `DELETE /api/reports/:id` 🔒 owner
-Deletes the report, its photos and its claims. Not allowed while `claim_approved`.
+Deletes the report and its photo files (and, once claims exist, its claims). Not allowed while `claim_approved`.
 `204`. Errors: `403`, `404`, `409 INVALID_STATE`.
 
 ### `POST /api/reports/:id/photos` 🔒 owner
@@ -230,7 +230,7 @@ Deletes the report, its photos and its claims. Not allowed while `claim_approved
 ### `DELETE /api/reports/:id/photos/:photoId` 🔒 owner
 `200 { "data": Report }`
 
-## Matching ✅
+## Matching 🟡 (Claude: `feat/matching-engine`)
 
 ### `GET /api/reports/:id/matches` 🔒
 Possible counterparts for an **open** report (found reports for a lost report, and the reverse).
@@ -260,7 +260,7 @@ The report must be `open`; otherwise the response is `409 INVALID_STATE`.
 }
 ```
 
-## Claims ✅
+## Claims 🟡 (Claude: `feat/ownership-claims`)
 
 ### `POST /api/reports/:id/claims` 🔒
 Claim ownership of someone else's **found** report that is `open`.
@@ -298,7 +298,7 @@ All return `200 { "data": Claim }`. Optional body `{ "note": "≤ 500 chars" }` 
 
 Wrong role → `403 FORBIDDEN`. Wrong status, or another claim already approved → `409 INVALID_STATE`.
 
-## Notifications ✅
+## Notifications 🟡 (Claude: `feat/ownership-claims`)
 
 | Method | Path | Notes |
 |---|---|---|
