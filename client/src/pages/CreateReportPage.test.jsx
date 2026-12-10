@@ -42,10 +42,8 @@ describe('CreateReportPage lost and found reporting', () => {
 
     await user.type(screen.getByLabelText(/Item title/i), 'Blue umbrella');
     await user.selectOptions(screen.getByLabelText(/Category/i), 'accessories');
-    await user.type(
-      screen.getByLabelText(/Description/i),
-      'Navy blue folding umbrella left on the bus seat.',
-    );
+    await user.click(screen.getByLabelText(/Description/i));
+    await user.paste('Navy blue folding umbrella left on the bus seat.');
     await user.type(screen.getByLabelText(/Area where found/i), 'Bus route 42');
     await user.type(screen.getByLabelText(/City/i), 'Pune');
 

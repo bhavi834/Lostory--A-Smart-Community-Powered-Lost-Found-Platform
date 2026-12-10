@@ -5,12 +5,14 @@ import { createQueryClient } from './api/queryClient.js';
 import { AppLayout } from './components/layout/AppLayout.jsx';
 import { ProtectedRoute } from './components/layout/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { ClaimsPage } from './pages/ClaimsPage.jsx';
 import { CreateReportPage } from './pages/CreateReportPage.jsx';
 import { EditReportPage } from './pages/EditReportPage.jsx';
 import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
+import { ReportClaimsPage } from './pages/ReportClaimsPage.jsx';
 import { ReportDetailPage } from './pages/ReportDetailPage.jsx';
 import { ReportsPage } from './pages/ReportsPage.jsx';
 
@@ -25,6 +27,8 @@ export function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="/reports/new" element={<CreateReportPage />} />
           <Route path="/reports/:id/edit" element={<EditReportPage />} />
+          <Route path="/reports/:id/claims" element={<ReportClaimsPage />} />
+          <Route path="/claims" element={<ClaimsPage />} />
         </Route>
         <Route path="/reports/:id" element={<ReportDetailPage />} />
         <Route path="*" element={<NotFoundPage />} />

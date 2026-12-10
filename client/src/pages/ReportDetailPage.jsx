@@ -16,6 +16,8 @@ import {
   useReport,
   useUpdateReportStatusMutation,
 } from '../api/reports.js';
+import { ClaimSubmissionCard } from '../components/claims/ClaimSubmissionCard.jsx';
+import { MatchesPanel } from '../components/reports/MatchesPanel.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 import {
   ErrorBanner,
@@ -241,6 +243,10 @@ export function ReportDetailPage() {
               {report.description}
             </p>
           </section>
+
+          <div className="mt-6">
+            <MatchesPanel report={report} />
+          </div>
         </div>
 
         <aside className="space-y-5 lg:col-span-5">
@@ -393,7 +399,9 @@ export function ReportDetailPage() {
                 )}
               </div>
             </section>
-          ) : null}
+          ) : (
+            <ClaimSubmissionCard report={report} />
+          )}
         </aside>
       </div>
 
