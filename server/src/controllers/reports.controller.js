@@ -1,6 +1,7 @@
 import { Claim } from '../models/Claim.js';
 import { MAX_PHOTOS, Report } from '../models/Report.js';
 import { rejectPendingClaims } from '../services/claim.service.js';
+import { notifyPotentialMatches } from '../services/matching.service.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex, paginate } from '../utils/pagination.js';
 import { deletePhotos, savePhotos } from '../utils/photoStorage.js';
@@ -92,6 +93,7 @@ export async function createReport(req, res) {
     throw err;
   }
 
+  await notifyPotentialMatches(report);
   await report.populate(OWNER_SUMMARY);
   res.status(201).json({ data: report });
 }
@@ -102,6 +104,7 @@ export async function updateReport(req, res) {
 
   report.set(req.validated.body);
   await report.save();
+  await notifyPotentialMatches(report);
   await report.populate(OWNER_SUMMARY);
   res.json({ data: report });
 }
