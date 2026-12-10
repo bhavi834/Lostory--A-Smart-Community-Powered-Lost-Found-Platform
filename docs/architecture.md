@@ -196,7 +196,7 @@ candidate's owner. The partial unique index above de-duplicates these.
 - `express-rate-limit`: a general API limit, plus a stricter limit on `/api/auth/login` and
   `/api/auth/register`.
 - JWT signed with `JWT_SECRET` (at least 32 chars, checked at startup) with an expiry
-  (`JWT_EXPIRES_IN`, default `7d`). The middleware re-loads the user so deleted accounts lose access.
+  (`SESSION_TTL_HOURS`, default 168 h; the cookie expires at the same time). The middleware re-loads the user so deleted accounts lose access.
 - Login returns the same `INVALID_CREDENTIALS` error for an unknown email and for a wrong password,
   and runs a bcrypt comparison in both cases to reduce timing differences.
 - Ownership checks: report mutations require `report.owner === req.user.id`. Claim actions check
