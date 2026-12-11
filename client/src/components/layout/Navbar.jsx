@@ -53,7 +53,7 @@ export function Navbar() {
           <img
             src="/lostory-logo.png"
             alt="Lostory — Every lost item has a story."
-            className="h-11 w-auto object-contain"
+            className="h-12 w-auto object-contain sm:h-14"
           />
         </Link>
 
