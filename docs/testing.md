@@ -15,3 +15,10 @@ _Pending: `client/` not created yet._
 
 ## CI (Codex)
 _Pending: `.github/workflows` not created yet._
+# CI (Codex)
+
+`.github/workflows/ci.yml` runs on pushes and pull requests with Node 22. Each package job runs
+only after its lockfile is found in the checked-out branch. The server job uses the existing
+`mongodb-memory-server` test setup; production MongoDB credentials are not needed. The client job
+runs lint, tests and a production build.
+
