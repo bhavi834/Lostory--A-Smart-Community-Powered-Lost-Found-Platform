@@ -34,3 +34,9 @@ it was verified.
 - Fixed `CLAUDE.md`, which listed the backend worktree path wrongly (`backend-core` instead of `backend`).
 - Not verified: graceful shutdown on `SIGTERM`, because Windows terminates child processes
   immediately.
+
+### 2026-12-11 · Codex · Community API
+- Added public profiles, profile editing, unique follow connections, follower notifications,
+  community feed, and database-backed dashboard counts on `feat/community-features`.
+- Added optional authentication for public profiles. Verified 84 backend tests across 7 files and
+  clean server lint; the new suite includes simultaneous follow requests and privacy checks.

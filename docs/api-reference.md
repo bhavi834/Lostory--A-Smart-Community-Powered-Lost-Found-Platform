@@ -313,10 +313,9 @@ Wrong role → `403 FORBIDDEN`. Wrong status, or another claim already approved 
 
 ---
 
-## Community 🟡 (Codex: `feat/community-features`)
+## Community ✅ (Codex: `feat/community-features`)
 
-These contracts are agreed so the frontend can build against them. Codex implements them in new
-files under `server/src/` (see `docs/parallel-development.md`).
+These contracts are implemented on `feat/community-features` in new files under `server/src/`.
 
 **PublicProfile**
 ```json

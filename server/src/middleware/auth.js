@@ -11,3 +11,9 @@ export async function requireAuth(req, res, next) {
   req.user = user;
   next();
 }
+
+export async function optionalAuth(req, res, next) {
+  const userId = readSession(req);
+  req.user = userId ? await User.findById(userId) : null;
+  next();
+}

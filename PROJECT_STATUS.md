@@ -47,7 +47,9 @@ tests (`test/application-workflows`), and review of the Gemini and Codex PRs aga
 - Not started. Brief: `docs/frontend-brief.md`.
 
 ## Codex: CI, community, integration
-- Not started. Community endpoint contracts are in `docs/api-reference.md` (🟡).
+- CI: PR #5 adds Node 22 jobs and passed its initial GitHub checks on the docs-only branch.
+- Community: `feat/community-features` implements profiles, following, feed, dashboard and tests.
+- Integration: pending.
 
 ## Code0 checkpoints
 All five are **pending**. Nothing has been run yet. See `CODE0_USAGE.md`. Suggested prompts are in
