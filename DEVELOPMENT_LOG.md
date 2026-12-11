@@ -18,3 +18,8 @@ it was verified.
   reconciling (§8).
 - Wrote the API contract, the parallel-development plan, the frontend brief, AGENTS.md and the
   status and log files.
+
+### 2026-12-11 · Codex · CI workflow
+- Fetched the latest branch tips and inspected the separate backend and frontend worktrees.
+- Added Node 22 CI jobs for backend and frontend. Each checks for its package lock after checkout,
+  so documentation-only branches finish cleanly; server tests use in-memory MongoDB.

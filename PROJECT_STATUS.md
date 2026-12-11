@@ -27,7 +27,8 @@ Each section below is edited only by its owner.
 - Not started.
 
 ## Codex: CI, community, integration
-- Not started.
+- CI workflow added on `chore/github-workflows`: Node 22, lockfile installs, lint, tests, frontend build, and safe skips for branches without a package.
+- Community and integration are pending.
 
 ## Code0 checkpoints
 All five are **pending**. See `CODE0_USAGE.md`.
