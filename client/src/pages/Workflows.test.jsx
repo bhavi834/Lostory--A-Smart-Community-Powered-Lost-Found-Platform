@@ -217,6 +217,12 @@ describe('Notifications, dashboard, community workflows, and session handling', 
       expect(deleteSpy).toHaveBeenCalledWith('/users/u2/follow');
     });
 
+    postSpy.mockRejectedValueOnce({
+      response: { status: 404, data: { error: { code: 'NOT_FOUND', message: 'User not found' } } },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Follow' }));
+    expect(await screen.findByText('Follow action failed')).toBeInTheDocument();
+
     await user.click(screen.getByRole('button', { name: 'Recovery history' }));
     expect(await screen.findByText('Recovered silver watch')).toBeInTheDocument();
   });

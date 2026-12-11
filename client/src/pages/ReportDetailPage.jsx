@@ -27,6 +27,10 @@ import { formatDate, formatRelativeTime, getCategoryLabel, getColorMeta } from '
 
 export function ReportDetailPage() {
   const { id } = useParams();
+  return <ReportDetailContent key={id} id={id} />;
+}
+
+function ReportDetailContent({ id }) {
   const navigate = useNavigate();
   const { user, isAuthenticated } = useAuth();
 
@@ -391,7 +395,18 @@ export function ReportDetailPage() {
               </div>
             </section>
           ) : (
-            <ClaimSubmissionCard report={report} />
+            <>
+              <ClaimSubmissionCard report={report} />
+              {report.type === 'found' && report.status === 'claim_approved' ? (
+                <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
+                  <h2 className="font-semibold">Claim in progress</h2>
+                  <p className="mt-1 text-amber-900">
+                    The finder has approved an ownership claim for this item and is awaiting
+                    recovery confirmation. New claims cannot be submitted while a claim is approved.
+                  </p>
+                </section>
+              ) : null}
+            </>
           )}
         </aside>
       </div>

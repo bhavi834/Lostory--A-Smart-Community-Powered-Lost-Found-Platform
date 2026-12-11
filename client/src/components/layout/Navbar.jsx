@@ -57,7 +57,7 @@ export function Navbar() {
           />
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           <NavLink to="/reports" className={navLinkClass}>
             Browse reports
           </NavLink>
@@ -79,7 +79,7 @@ export function Navbar() {
           ) : null}
         </nav>
 
-        <div className="hidden items-center gap-2.5 md:flex">
+        <div className="hidden items-center gap-2.5 lg:flex">
           <Link
             to="/reports/new"
             className="inline-flex items-center gap-1.5 rounded-lg bg-brand-violet px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-violet-deep"
@@ -141,7 +141,14 @@ export function Navbar() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            to="/reports/new"
+            className="hidden items-center gap-1.5 rounded-lg bg-brand-violet px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep sm:inline-flex"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Report item
+          </Link>
           {isAuthenticated ? (
             <Link
               to="/notifications"
@@ -180,7 +187,7 @@ export function Navbar() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-border-hairline bg-surface px-4 py-4 md:hidden"
+          className="border-t border-border-hairline bg-surface px-4 py-4 lg:hidden"
         >
           <div className="flex flex-col gap-1">
             <NavLink to="/reports" className={navLinkClass}>
