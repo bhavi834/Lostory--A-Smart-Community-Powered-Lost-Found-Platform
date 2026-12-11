@@ -28,7 +28,7 @@ _No server results recorded yet._
 | Date | Branch | Command | Result |
 |---|---|---|---|
 | 2026-12-10 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** · Vite build succeeded (`dist/assets/index-C6j82kse.js`, 495.26 kB) |
-| 2026-12-11 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** (`27.22 s`) · route-split build (`dist/assets/index-DYciAysA.js`, `395.84 kB` / `126.16 kB` gzip; `3.99 s`) |
+| 2026-12-11 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** (`15.89 s`) · route-split build (`dist/assets/index-DOJebNVv.js`, `395.84 kB` / `126.15 kB` gzip; `2.70 s`) |
 
 ## CI (Codex)
 _Pending: `.github/workflows` not created yet._
