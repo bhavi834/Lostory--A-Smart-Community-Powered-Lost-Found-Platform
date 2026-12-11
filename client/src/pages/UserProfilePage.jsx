@@ -26,6 +26,10 @@ import { formatDate } from '../utils/format.js';
 
 export function UserProfilePage() {
   const { id } = useParams();
+  return <UserProfileContent key={id} id={id} />;
+}
+
+function UserProfileContent({ id }) {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
 
@@ -36,6 +40,7 @@ export function UserProfilePage() {
   const [editing, setEditing] = useState(false);
   const [editValues, setEditValues] = useState({ name: '', bio: '', location: '' });
   const [profileSaved, setProfileSaved] = useState('');
+  const [followError, setFollowError] = useState('');
 
   const isOwnProfile = Boolean(isAuthenticated && user?.id === id);
 
@@ -95,10 +100,15 @@ export function UserProfilePage() {
 
   async function handleToggleFollow() {
     if (!profile) return;
-    if (profile.isFollowing) {
-      await unfollowMutation.mutateAsync();
-    } else {
-      await followMutation.mutateAsync();
+    setFollowError('');
+    try {
+      if (profile.isFollowing) {
+        await unfollowMutation.mutateAsync();
+      } else {
+        await followMutation.mutateAsync();
+      }
+    } catch (err) {
+      setFollowError(parseApiError(err, 'Could not update follow status.').message);
     }
   }
 
@@ -129,6 +139,12 @@ export function UserProfilePage() {
       {profileSaved ? (
         <div className="mb-4">
           <SuccessBanner message={profileSaved} onDismiss={() => setProfileSaved('')} />
+        </div>
+      ) : null}
+
+      {followError ? (
+        <div className="mb-4">
+          <ErrorBanner title="Follow action failed" message={followError} />
         </div>
       ) : null}
 
@@ -208,7 +224,7 @@ export function UserProfilePage() {
 
           <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-border-hairline pt-5 sm:grid-cols-4">
             <div className="rounded-lg bg-canvas px-4 py-3">
-              <dt className="text-xs font-medium text-ink-muted">Public reports</dt>
+              <dt className="text-xs font-medium text-ink-muted">Total reports</dt>
               <dd className="mt-0.5 text-lg font-bold text-ink">{profile.stats?.reports ?? 0}</dd>
             </div>
             <div className="rounded-lg bg-canvas px-4 py-3">
@@ -385,7 +401,7 @@ export function UserProfilePage() {
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
             }`}
           >
-            Reports
+            Open reports
           </button>
           <button
             type="button"
@@ -412,8 +428,8 @@ export function UserProfilePage() {
               />
             ) : (reportsQuery.data?.data ?? []).length === 0 ? (
               <EmptyState
-                title="No public reports yet"
-                description="This user has no open or active public reports right now."
+                title="No open reports yet"
+                description="This user has no open lost or found reports right now."
               />
             ) : (
               <>

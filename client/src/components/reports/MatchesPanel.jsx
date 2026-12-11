@@ -119,8 +119,8 @@ export function MatchesPanel({ report }) {
                 key={matched.id}
                 className="rounded-xl border border-border-hairline bg-canvas p-4"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <ReportTypeBadge type={matched.type} />
                       <Link
@@ -142,7 +142,7 @@ export function MatchesPanel({ report }) {
                     </div>
                   </div>
 
-                  <div className="rounded-lg border border-indigo-200 bg-surface px-3 py-1.5 text-right">
+                  <div className="shrink-0 self-start rounded-lg border border-indigo-200 bg-surface px-3 py-1.5 sm:text-right">
                     <p className="text-sm font-bold text-brand-plum">{score}% similarity</p>
                     <p className="text-[11px] text-ink-muted">Weighted score</p>
                   </div>

@@ -86,6 +86,7 @@ export function NotificationsPage() {
   const markReadMutation = useMarkNotificationReadMutation();
   const markAllMutation = useMarkAllNotificationsReadMutation();
   const [feedback, setFeedback] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const notifications = data?.data ?? [];
   const meta = data?.meta;
@@ -102,13 +103,23 @@ export function NotificationsPage() {
     setSearchParams(next);
   }
 
+  async function handleMarkRead(notificationId) {
+    setActionError('');
+    try {
+      await markReadMutation.mutateAsync(notificationId);
+    } catch (err) {
+      setActionError(parseApiError(err, 'Could not mark notification as read.').message);
+    }
+  }
+
   async function handleMarkAllRead() {
     setFeedback('');
+    setActionError('');
     try {
       const result = await markAllMutation.mutateAsync();
       setFeedback(`Marked ${result.updated} notification(s) as read.`);
-    } catch {
-      // Non-blocking error shown if query fails
+    } catch (err) {
+      setActionError(parseApiError(err, 'Could not mark notifications as read.').message);
     }
   }
 
@@ -163,6 +174,12 @@ export function NotificationsPage() {
       {feedback ? (
         <div className="mt-4">
           <SuccessBanner message={feedback} onDismiss={() => setFeedback('')} />
+        </div>
+      ) : null}
+
+      {actionError ? (
+        <div className="mt-4">
+          <ErrorBanner title="Notification update failed" message={actionError} />
         </div>
       ) : null}
 
@@ -223,7 +240,7 @@ export function NotificationsPage() {
                       <button
                         type="button"
                         disabled={markReadMutation.isPending}
-                        onClick={() => markReadMutation.mutate(notification.id)}
+                        onClick={() => handleMarkRead(notification.id)}
                         className="shrink-0 rounded-lg border border-border-strong bg-surface px-3 py-1 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50"
                       >
                         Mark read

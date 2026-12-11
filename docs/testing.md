@@ -51,6 +51,8 @@ Results below are copied from real runs. Nothing is recorded here until it has a
 | Date | Branch | Command | Result |
 |---|---|---|---|
 | 2026-12-10 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** · Vite build succeeded (`dist/assets/index-C6j82kse.js`, 495.26 kB) |
+| 2026-12-11 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** (`15.89 s`) · route-split build (`dist/assets/index-DOJebNVv.js`, `395.84 kB` / `126.15 kB` gzip; `2.70 s`) |
+| 2026-12-11 | `feat/frontend-ui` (`5ccc17e`) | `cd client && npm run lint && npm test && npm run build` + Playwright Chromium QA (`:5174` → `:5000`) | lint clean · **6 files, 13 tests passed** (`19.73 s`) · build (`dist/assets/index-DpAs0Vq_.js`, `395.85 kB` / `126.15 kB` gzip; `3.73 s`) · 13 screenshots + desktop/tablet/mobile (`0` overflow, `0` uncaught JS errors) |
 
 ## CI (Codex)
 `.github/workflows/ci.yml` runs on pushes and pull requests with Node 22. Each package job runs

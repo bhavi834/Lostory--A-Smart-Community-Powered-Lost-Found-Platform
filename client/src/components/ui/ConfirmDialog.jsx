@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
 function DialogContent({
@@ -14,15 +14,24 @@ function DialogContent({
   onCancel,
 }) {
   const [note, setNote] = useState('');
+  const cancelButtonRef = useRef(null);
 
   useEffect(() => {
+    const previousFocus = document.activeElement;
+    cancelButtonRef.current?.focus();
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && !isSubmitting) {
         onCancel();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      if (previousFocus instanceof HTMLElement) {
+        previousFocus.focus();
+      }
+    };
   }, [isSubmitting, onCancel]);
 
   const confirmClasses =
@@ -74,6 +83,7 @@ function DialogContent({
 
         <div className="mt-6 flex items-center justify-end gap-2.5">
           <button
+            ref={cancelButtonRef}
             type="button"
             disabled={isSubmitting}
             onClick={onCancel}

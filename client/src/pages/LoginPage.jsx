@@ -63,7 +63,7 @@ export function LoginPage() {
           <img
             src="/lostory-logo.png"
             alt="Lostory"
-            className="mx-auto h-16 w-auto object-contain"
+            className="mx-auto h-24 w-auto object-contain"
           />
           <h1 className="mt-4 text-2xl font-bold text-ink">Sign in to Lostory</h1>
           <p className="mt-1.5 text-sm text-ink-secondary">
