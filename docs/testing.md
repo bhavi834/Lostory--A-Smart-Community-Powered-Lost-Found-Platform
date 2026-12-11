@@ -29,6 +29,7 @@ _No server results recorded yet._
 |---|---|---|---|
 | 2026-12-10 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** · Vite build succeeded (`dist/assets/index-C6j82kse.js`, 495.26 kB) |
 | 2026-12-11 | `feat/frontend-ui` | `cd client && npm run lint && npm test && npm run build` | lint clean · **6 files, 13 tests passed** (`15.89 s`) · route-split build (`dist/assets/index-DOJebNVv.js`, `395.84 kB` / `126.15 kB` gzip; `2.70 s`) |
+| 2026-12-11 | `feat/frontend-ui` (`5ccc17e`) | `cd client && npm run lint && npm test && npm run build` + Playwright Chromium QA (`:5174` → `:5000`) | lint clean · **6 files, 13 tests passed** (`19.73 s`) · build (`dist/assets/index-DpAs0Vq_.js`, `395.85 kB` / `126.15 kB` gzip; `3.73 s`) · 13 screenshots + desktop/tablet/mobile (`0` overflow, `0` uncaught JS errors) |
 
 ## CI (Codex)
 _Pending: `.github/workflows` not created yet._
