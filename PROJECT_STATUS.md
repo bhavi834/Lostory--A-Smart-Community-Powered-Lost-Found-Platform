@@ -1,54 +1,48 @@
 # Project Status
 
-_Last updated: 2026-12-10 by Claude Code_
-
-Repository: https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform
+_Updated 2026-12-11 by Codex. Earlier milestones remain in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [docs/testing.md](docs/testing.md)._
 
 ## Current phase
-**Phase 1: Shared baseline.** Architecture, data model, API contract and collaboration rules are
-being committed to `main`. Parallel development starts once they are pushed.
 
-## Assigned responsibilities
-| Tool | Area | Branch(es) | Worktree |
+**Integration review and release preparation.** `main` is still the shared baseline. The backend stack, community API, CI workflow and Gemini frontend tip `85ba449` are combined on `feat/integration`. Draft [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) is open, with real backend and frontend package CI green on both push and PR. Nothing has been merged into `main`.
+
+## Branches and review
+
+| Branch | Purpose | PR | State |
 |---|---|---|---|
-| Claude Code | `server/` core: auth, reports, claims, notifications, matching, security, backend tests | `feat/backend-core` → `feat/ownership-claims` → `feat/matching-engine` | `e:\Lostory\worktrees\backend` |
-| Gemini | `client/`: UI/UX, components, branding, accessibility | `feat/frontend-ui` | `e:\Lostory\worktrees\frontend-ui` |
-| Codex | CI, community endpoints, integration, deployment, docs | `chore/github-workflows`, `feat/community-features`, `feat/integration` | `e:\Lostory\worktrees\codex` |
-| Code0 (Bhavya) | The five assessment checkpoints | – | `CODE0_USAGE.md` |
+| `chore/github-workflows` | Node 22 CI | [#5](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/5) | Open against `main`; earlier docs-only checks skipped package steps |
+| `feat/backend-core` | Auth, reports, photos, server foundation | [#1](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/1) | Open against `main` |
+| `feat/ownership-claims` | Claims and notifications | [#2](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/2) | Open, stacked on backend core |
+| `feat/matching-engine` | Explainable matching | [#3](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/3) | Open, stacked on claims |
+| `feat/community-features` | Profiles, follows, feed, dashboard | [#6](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/6) | Open, stacked on matching |
+| `feat/frontend-ui` | React application and QA | [#4](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/4) | Open against `main`; tip `85ba449` integrated |
+| `feat/integration` | Combined app, demo, release docs | [#7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) | Draft; full package CI green |
 
-Each section below is edited only by its owner.
+The merge sequence and acceptance gates are in [docs/release-checklist.md](docs/release-checklist.md). Merge commits preserve stacked ancestry. Bhavya's review and explicit authorization are required before merging into `main`.
 
-## Claude Code: backend
-- Completed: shared baseline docs (not yet pushed)
-- In progress: –
-- Pending: server foundation, auth, reports, claims, notifications, matching
+## Verified on integration
 
-## Gemini: frontend
-- Not started.
+- Server: lint clean; 84/84 tests passed across seven files.
+- Client: lint clean; 13/13 component tests passed across six files; production build succeeded with a 395.85 kB initial JS chunk.
+- Real Chrome workflow: 12 checkpoints passed against a dedicated in-memory MongoDB. Registration, session restoration, JPEG/PNG uploads, search, matching, notifications, private claims, third-user evidence privacy, approval, recovery, follow/feed/unfollow and logout were exercised.
+- Production routing smoke: four checks passed for SPA root/nested routes and JSON API/upload 404s.
+- CI: backend and frontend jobs passed on both the branch push and PR #7, with package installs, lint, tests and build actually executed.
 
-## Codex: CI, community, integration
-- Not started.
+See [docs/testing.md](docs/testing.md) for exact commands, results and the distinction between browser and component tests.
 
-## Code0 checkpoints
-All five are **pending**. See `CODE0_USAGE.md`.
+## Demo, documentation and deployment
 
-## Existing API endpoints
-None implemented yet. The contract is in `docs/api-reference.md`.
+`npm run demo` in `server/` starts a local-only, dedicated `lostory_demo` database seeded with three synthetic users, eight reports and six generated item photographs. `npm run seed:demo` is restricted to a MongoDB database named `lostory_demo`. Automated test fixtures are separate. Reviewed Gemini screenshots and five fresh live demo captures are in [docs/screenshots/](docs/screenshots/); the original claim screenshot containing private evidence was excluded.
 
-## Test results
-None yet.
+The README, architecture reference, API contract, interview notes and [deployment guide](docs/deployment.md) are prepared. Production Express can serve the built React SPA and API from one origin. **No hosted URL or live deployment has been verified.** Bhavya needs a Node host, HTTPS, MongoDB secrets and a persistent upload volume, followed by hosted smoke checks.
 
-## Recent commits
-–
+## Code0
 
-## Pull requests
-–
-
-## Requests between agents
-_Add requests here, in the form "from → to: request"._
+Activity 1 source review was delivered, with independent verification by Bhavya still pending. Activities 2 and 3 are reserved for genuine Code0 sessions. `CODE0_USAGE.md` remains Bhavya-owned; no unverified Code0 implementation or usage has been attributed to the project. Later required checkpoints also remain pending.
 
 ## Known limitations
-- Photo uploads go to local disk. Free hosting platforms often have ephemeral storage.
 
-## Blockers
-- None.
+- Local-disk photos need a persistent volume in production.
+- Matching uses lexical terms and city/area text, without synonyms or geographic distance.
+- Claim evidence is text only; recovery relies on participant confirmation.
+- Graceful shutdown needs verification on the target Linux host.

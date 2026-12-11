@@ -1,0 +1,11 @@
+{
+  "name": "lostory-browser-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "node browser-workflow.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

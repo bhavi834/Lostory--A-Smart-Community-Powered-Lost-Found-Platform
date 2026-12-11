@@ -11,6 +11,7 @@ coverage/
 # Uploaded report photos (runtime data)
 server/uploads/*
 !server/uploads/.gitkeep
+demo/runtime-uploads/
 
 *.log
 .DS_Store

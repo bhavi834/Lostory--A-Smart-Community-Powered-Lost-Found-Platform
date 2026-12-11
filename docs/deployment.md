@@ -1,0 +1,38 @@
+# Deployment plan
+
+## Target layout
+
+Serve the built React client and Express API from one HTTPS origin, with a TLS reverse proxy in front of the Node process. Use a private MongoDB connection and a persistent volume for uploads.
+
+```text
+Browser --HTTPS--> reverse proxy --HTTP/private--> Express (:5000)
+                                             |-- /api/*
+                                             |-- /uploads/* --> mounted volume
+                                             `-- static client/dist + SPA fallback
+Express --TLS/private connection--> MongoDB
+```
+
+This layout works with the existing relative `/api` and `/uploads` URLs and `SameSite=Lax` cookie. The server only serves `client/dist` when `NODE_ENV=production`, and fails startup if the build is missing. Browser navigation to a client route returns `index.html`; API and upload misses still return a JSON 404. No client secret is embedded in the Vite bundle.
+
+## Bhavya's account and host setup
+
+1. Provision one Node 22 service that can deploy the repository root and keep a writable volume mounted for photos. Configure a domain and valid HTTPS certificate at its proxy. Do not use an ephemeral filesystem for `UPLOAD_DIR`.
+2. Provision MongoDB, restrict network access to the service, and create a database/user with only this application's required access. Save the complete connection string in the host's secret manager as `MONGODB_URI`.
+3. Set `NODE_ENV=production`, `PORT` to the service's assigned port, `CLIENT_ORIGIN=https://<your-domain>`, `JWT_SECRET` to at least 32 random characters, `COOKIE_SAME_SITE=lax`, `TRUST_PROXY` to the actual number of trusted reverse proxies, and `UPLOAD_DIR` to the mounted volume's absolute path. Keep `BCRYPT_ROUNDS` at 10 or higher. Do not commit values or set them as `VITE_*` variables.
+4. Build from the repository root: `cd client && npm ci && npm run build`; then `cd ../server && npm ci --omit=dev`. Start with `cd server && npm start`. The host must keep both `client/dist` and `server/` in the deployed image or filesystem.
+5. Point the reverse proxy's HTTPS site to the Node port. Forward the original protocol and client IP only from trusted proxy hops. Redirect HTTP to HTTPS.
+
+For a container host, mount uploads at an absolute directory outside the image. For a virtual machine, use a process supervisor and back up both MongoDB and the upload volume. A database backup alone does not preserve report photos. If moving later to object storage, update `photoStorage.js` and the upload URL policy together.
+
+## Release smoke checks
+
+After deployment, verify these against the actual HTTPS URL:
+
+1. `/api/health` responds 200 and `/api/health/ready` responds 200 with MongoDB connected.
+2. `/reports` returns the SPA, and refreshing a nested report route works.
+3. Register a disposable test account; inspect that the session cookie is `HttpOnly`, `Secure`, and has the expected `SameSite` value. Reload and confirm the session restores.
+4. Upload a small JPEG and PNG report, open both photo URLs, restart the service, and confirm both remain available from the mounted volume.
+5. Check a complete lost report → match → private claim → finder approval → recovery flow with three accounts. Confirm the third account cannot read claim evidence.
+6. Confirm non-API errors do not expose stack traces and unknown API routes return the JSON error envelope.
+
+The local build, tests and Chromium workflow are documented in [testing.md](testing.md). **No public hosted URL has been accessed or verified yet.** The hosted smoke checks must be recorded before claiming deployment success.
