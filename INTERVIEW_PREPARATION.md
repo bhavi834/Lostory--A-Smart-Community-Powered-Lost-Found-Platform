@@ -114,3 +114,27 @@ Worked example (from `docs/api-reference.md`):
 3. Why does an outsider get 404 rather than 403 on a claim?
 4. What would you change to deploy the API and client on different domains?
 5. Which parts of the code were AI-assisted, and how did you verify them?
+
+## 9. Current implementation questions and answers
+
+**How does the client restore a session?** `client/src/context/AuthContext.jsx` requests `GET /api/auth/me` through the shared Axios client on startup. The cookie is sent by `withCredentials: true`; JavaScript does not read the token. `ProtectedRoute.jsx` waits for the auth check before deciding whether to redirect. The browser workflow verifies a page reload with a live session.
+
+**How are client requests and state managed?** `client/src/api/client.js` owns the Axios instance. Feature hooks in `client/src/api/` use TanStack Query for cached server data and mutations. `queryClient.js` sets a 30-second stale time, disables focus refetch, does not retry mutations, and avoids retrying 400/401/403/404/409/413/415/429 responses. Form values and dialogs stay in local React state. Auth context holds the current user, not a copy of every report.
+
+**Why lazy load routes?** `client/src/App.jsx` uses `React.lazy` and `Suspense` around page imports so a visitor does not download every authenticated workflow on the landing page. The integration build reports a 395.85 kB initial JavaScript chunk, down from the earlier 495.27 kB version. Route navigation has a loading fallback.
+
+**What is the REST contract?** `server/src/routes/index.js` mounts feature routers under `/api`; controllers return `{ data, meta? }` on success and the central error handler returns `{ error: { code, message, details? } }`. `docs/api-reference.md` records each request shape. Example: a found report is created with multipart `POST /api/reports`, then a claimant posts private evidence to `POST /api/reports/:id/claims`.
+
+**Which indexes matter most?** `Report.js` has a weighted text index for search and compound indexes for filtered matching and owner listings. `Claim.js` has a partial unique index for one active claim per claimant/report and another for at most one approved claim per report. `Connection.js` has a unique follower/following pair, and `Notification.js` has an unread-list index plus potential-match deduplication. `server/tests/support/setup.js` syncs indexes before tests.
+
+**How are dashboard numbers produced?** `server/src/controllers/users.controller.js#getDashboard` runs MongoDB `countDocuments` queries for the signed-in user's report statuses, claims, unread notifications and follow relationships. The numbers are not demo constants. `getProfile` returns only public profile fields and counts; it never includes a password hash or claim evidence.
+
+**How would you explain the match score?** `server/src/services/matching.service.js` gives category 25%, keywords 30%, location 20%, date 15% and colour 10%. It filters to open opposite-type reports from different owners before scoring. The response includes a reason for every signal. Missing colour is neutral. A high score prompts a suggestion, while ownership is established by a private claim.
+
+**What protects claim consistency and privacy?** Approval first conditionally changes an open report to `claim_approved`, so only one concurrent approver wins. A partial unique MongoDB index blocks two approved claims as a backstop. Claim endpoints check finder/claimant role; a third user gets 404 for a private claim. The integrated browser run checked the third user's page, report API and direct claim API.
+
+**What did Code0 do?** Describe only the actual, independently verified sessions in `CODE0_USAGE.md`. At this release checkpoint, Activity 1 source review has been delivered but still awaits Bhavya's verification; Activities 2 and 3 are reserved. Do not present proposed regression tests or photo controls as Code0 contributions until the genuine sessions and results are recorded.
+
+**What is the testing boundary?** Backend Vitest/Supertest uses real Express and a throwaway MongoDB. Frontend Vitest/React Testing Library uses mocked API calls, so it checks rendering and request construction. `qa/browser-workflow.mjs` drives headless Chrome against the running client and API with a dedicated demo database and verifies the end-to-end flow. Production hosting remains unverified.
+
+**Why deploy from one origin?** `server/src/app.js` serves `client/dist`, `/api` and `/uploads` in production, making the relative client URLs and `SameSite=Lax` cookie straightforward. A TLS proxy supplies HTTPS, `Secure` cookies are enabled in production, and uploads need a persistent mounted volume. See `docs/deployment.md` for the required variables and hosted smoke checks.

@@ -57,3 +57,10 @@ it was verified.
 - Adjusted navbar full-link breakpoint to `lg:` (`1024px`) so tablet widths (`768px`) do not overflow, added focus restoration to `ConfirmDialog`, added mutation error banners to `NotificationsPage` and `UserProfilePage` follow/unfollow, keyed `UserProfileContent`/`ReportDetailContent` by route `id`, and added an informative note for `claim_approved` found reports.
 - Preserved `client/src/utils/reportValidation.js`, `client/src/components/reports/PhotoPicker.jsx`, and `branding/lostory-logo.png` unchanged for Code0 Checkpoint 3 and brand integrity.
 - Verified with `cd client && npm run lint && npm test && npm run build` (0 lint errors, 6/6 files / 13/13 tests passed, build clean).
+
+### 2026-12-11 · Codex · Final integration and release preparation
+- Fetched remote branches and merged verified frontend tip `85ba449` into `feat/integration`; backend, community and CI commits remained in the integration ancestry.
+- Added a guarded synthetic demo seed, six generated item photos, and reviewed application screenshots. Excluded the original claim-review screenshot because it showed private proof.
+- Added a repeatable real-Chrome workflow over an isolated in-memory database, including a third authenticated user's claim-privacy check. All 12 checkpoints passed with no uncaught browser exception.
+- Added production same-origin SPA serving, a routing smoke check, deployment guide, final README and source-grounded interview notes.
+- Verified server lint and 84/84 tests, client lint and 13/13 tests, client production build, browser workflow and four production routing checks. Hosted deployment and final integration CI were not yet verified.

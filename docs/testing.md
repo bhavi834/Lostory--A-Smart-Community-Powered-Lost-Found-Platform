@@ -67,3 +67,25 @@ were skipped because that branch has no `server/` or `client/` directories.
 `server/tests/community.test.js` covers profile privacy and editing, concurrent/idempotent follows,
 notifications, pagination, feed filtering, dashboard counts, and exclusion of claim evidence.
 `npm run lint` passed and `npm test` passed 84 tests across 7 files on 2026-12-11.
+
+## Integrated release verification (Codex, 2026-12-11)
+
+On `feat/integration` after merging frontend commit `85ba449`:
+
+| Command | Actual result |
+|---|---|
+| `cd server && npm run lint` | Exit 0, no lint findings |
+| `cd server && npm test` | 7 files, **84/84 tests passed** |
+| `cd client && npm run lint` | Exit 0, no lint findings |
+| `cd client && npm test` | 6 files, **13/13 tests passed** |
+| `cd client && npm run build` | Success; initial JS `395.85 kB` (`126.15 kB` gzip) |
+| `cd server && npm run smoke:production` | Four checks passed: SPA root/nested route 200, missing API/upload 404 JSON |
+| `cd qa && npm run e2e` | 12 workflow checkpoints passed in headless Google Chrome, zero uncaught page exceptions |
+
+The browser workflow runs against a dedicated in-memory `lostory_demo` database started by `cd server && npm run demo`, plus `cd client && npm run dev`. Install browser QA dependencies with `cd qa && npm ci`; Google Chrome must be installed. `qa/browser-workflow.mjs` uses three authenticated users. It verifies registration, login and reload, protected-route and API denial, JPEG and PNG uploads, search/type/city filters, matching explanations, private claim submission, a third user's inability to view evidence in the page/report API/claim endpoint, notifications, finder approval, recovery, dashboard, follow/feed/unfollow, and logout. The script creates disposable QA records in the demo database. It uses real HTTP and a real browser; the client Vitest tests remain separate component tests.
+
+The first production smoke invocation overlapped the Vite rebuild and failed while `dist/index.html` was temporarily absent. Rerunning it **after** the build completed passed all four checks. Production release commands must keep build and smoke sequential.
+
+The imported Gemini QA captures were reviewed before publication. `08-ownership-claim.png` was not copied because it displayed private evidence. New screenshots `20-demo-landing.png` through `24-demo-mobile-browse.png` were captured from the running application with the synthetic photo dataset. No live account or external identity documents were used.
+
+No hosted deployment or CI run of the final integration commit has been verified yet. PR #5's green CI checks ran on a docs-only branch where both package jobs skipped their package commands. A new integration PR must run the actual package jobs before merge.

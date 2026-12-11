@@ -72,7 +72,9 @@ tests (`test/application-workflows`), and review of the Gemini and Codex PRs aga
 ## Codex: CI, community, integration
 - CI: PR #5 adds Node 22 jobs and passed its initial GitHub checks on the docs-only branch.
 - Community: `feat/community-features` implements profiles, following, feed, dashboard and tests.
-- Integration: this branch combines the feature stacks for verification; no merge to `main` yet.
+- Integration: merged frontend tip `85ba449` into `feat/integration`; backend, community and CI branches were already integrated. Server lint and 84 tests, client lint and 13 tests, client build, production routing smoke check and 12 real Chromium workflow checkpoints passed on 2026-12-11.
+- Demo: dedicated in-memory `lostory_demo` database with six generated item photos and repeatable seed commands. Imported reviewed Gemini screenshots and captured five fresh application screenshots with synthetic data. The claim-review screenshot containing evidence was excluded.
+- Release: same-origin production serving and deployment guide are prepared. An integration PR and its actual CI run are still required. No hosted URL has been verified; no merge to `main` has occurred.
 
 ## Code0 checkpoints
 All five are **pending**. Nothing has been run yet. See `CODE0_USAGE.md`. Suggested prompts are in
