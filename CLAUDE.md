@@ -3,7 +3,7 @@
 Follow **[AGENTS.md](AGENTS.md)**. It is the canonical engineering guide for this repository.
 
 Claude Code-specific notes:
-- Claude Code owns `server/` on `feat/backend-core` (worktree `e:\Lostory\worktrees\backend-core`).
+- Claude Code owns `server/` on `feat/backend-core` (worktree `e:\Lostory\worktrees\backend`).
   Do not edit `client/` or `.github/`; record cross-team requests in `PROJECT_STATUS.md`.
 - Claude Code keeps `docs/api-reference.md` and `docs/architecture.md` in sync with the backend
   implementation.

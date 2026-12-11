@@ -19,7 +19,28 @@ it was verified.
 - Wrote the API contract, the parallel-development plan, the frontend brief, AGENTS.md and the
   status and log files.
 
+### 2026-12-10 · Claude Code · Backend core, claims and matching
+- Created worktrees `e:\Lostory\worktrees\{backend,frontend-ui,codex}` and pushed `feat/frontend-ui`
+  and `chore/github-workflows` from the baseline.
+- `feat/backend-core`: Express 5 foundation, auth, reports and uploads. Verified with lint clean
+  and 39/39 tests, plus a manual boot against an in-memory MongoDB. PR #1.
+- `feat/ownership-claims` (stacked): notifications, then claims. 64/64 tests, including a
+  concurrent-approval race test. PR #2.
+- `feat/matching-engine` (stacked): weighted scoring and potential-match alerts. 79/79 tests.
+  The first run failed one assertion because the test expected the wrong area score; the
+  formula's 0.67 was correct, so the test was fixed. PR #3.
+- Each feature commit was tested on its own: work not yet committed was set aside so only the
+  staged files were tested.
+- Fixed `CLAUDE.md`, which listed the backend worktree path wrongly (`backend-core` instead of `backend`).
+- Not verified: graceful shutdown on `SIGTERM`, because Windows terminates child processes
+  immediately.
+
 ### 2026-12-11 · Codex · CI workflow
 - Fetched the latest branch tips and inspected the separate backend and frontend worktrees.
 - Added Node 22 CI jobs for backend and frontend. Each checks for its package lock after checkout,
   so documentation-only branches finish cleanly; server tests use in-memory MongoDB.
+### 2026-12-11 · Codex · Community API
+- Added public profiles, profile editing, unique follow connections, follower notifications,
+  community feed, and database-backed dashboard counts on `feat/community-features`.
+- Added optional authentication for public profiles. Verified 84 backend tests across 7 files and
+  clean server lint; the new suite includes simultaneous follow requests and privacy checks.
