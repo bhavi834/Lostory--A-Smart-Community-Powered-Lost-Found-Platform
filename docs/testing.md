@@ -37,4 +37,11 @@ Results below are copied from real runs. Nothing is recorded here until it has a
 _Pending: `client/` not created yet._
 
 ## CI (Codex)
-_Pending: `.github/workflows` not created yet._
+PR #5 adds Node 22 jobs for package lockfile installs, lint, tests and the frontend production
+build. Both jobs completed successfully on the documentation-only PR branch; package commands
+were skipped because that branch has no `server/` or `client/` directories.
+
+## Community (Codex)
+`server/tests/community.test.js` covers profile privacy and editing, concurrent/idempotent follows,
+notifications, pagination, feed filtering, dashboard counts, and exclusion of claim evidence.
+`npm run lint` passed and `npm test` passed 84 tests across 7 files on 2026-12-11.
