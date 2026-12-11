@@ -1,5 +1,7 @@
 # Parallel Development Plan
 
+> Historical branch and ownership plan from project setup. The current PR states, verification and release merge sequence are in [PROJECT_STATUS.md](../PROJECT_STATUS.md) and [release-checklist.md](release-checklist.md). The milestones below are retained to show how work was coordinated.
+
 Four tools work on Lostory: Claude Code, OpenAI Codex, Google Gemini and Code0. Bhavya operates
 Code0 in VS Code. The rules below keep their work from colliding.
 
