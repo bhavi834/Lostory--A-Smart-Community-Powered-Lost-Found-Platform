@@ -224,7 +224,7 @@ function UserProfileContent({ id }) {
 
           <dl className="mt-6 grid grid-cols-2 gap-3 border-t border-border-hairline pt-5 sm:grid-cols-4">
             <div className="rounded-lg bg-canvas px-4 py-3">
-              <dt className="text-xs font-medium text-ink-muted">Public reports</dt>
+              <dt className="text-xs font-medium text-ink-muted">Total reports</dt>
               <dd className="mt-0.5 text-lg font-bold text-ink">{profile.stats?.reports ?? 0}</dd>
             </div>
             <div className="rounded-lg bg-canvas px-4 py-3">
@@ -401,7 +401,7 @@ function UserProfileContent({ id }) {
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
             }`}
           >
-            Reports
+            Open reports
           </button>
           <button
             type="button"
@@ -428,8 +428,8 @@ function UserProfileContent({ id }) {
               />
             ) : (reportsQuery.data?.data ?? []).length === 0 ? (
               <EmptyState
-                title="No public reports yet"
-                description="This user has no open or active public reports right now."
+                title="No open reports yet"
+                description="This user has no open lost or found reports right now."
               />
             ) : (
               <>
