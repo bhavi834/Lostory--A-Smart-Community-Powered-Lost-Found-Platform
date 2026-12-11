@@ -10,8 +10,7 @@ background.
 
 - Copy it unchanged into `client/public/lostory-logo.png`. Do not crop, recolour, trace, vectorise
   or regenerate it.
-- Because the logo has a black background, put it on dark surfaces (e.g. a dark hero or nav band)
-  so it does not appear as a black rectangle on a light page.
+- Because `branding/lostory-logo.png` is an RGBA transparent PNG whose tagline (`— Every lost item has a story. —`) uses dark charcoal (`#2A2536`) and deep plum (`#371C67`), place it on crisp light surfaces (`#FFFFFF` / `#F8F9FC`) so both the wordmark and tagline keep strong contrast. Use the violet/blue palette for accents, buttons, borders, and focus rings.
 - Favicon: `<link rel="icon" type="image/png" href="/lostory-logo.png">`. It is the exact asset; it
   will look small at 16 px, which is accepted. Do not make a derived icon.
 

@@ -1,0 +1,127 @@
+import { useEffect, useState } from 'react';
+import { X } from 'lucide-react';
+
+function DialogContent({
+  title,
+  description,
+  confirmLabel,
+  tone,
+  withNote,
+  noteLabel,
+  notePlaceholder,
+  isSubmitting,
+  onConfirm,
+  onCancel,
+}) {
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !isSubmitting) {
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSubmitting, onCancel]);
+
+  const confirmClasses =
+    tone === 'danger'
+      ? 'bg-rose-700 text-white hover:bg-rose-800'
+      : 'bg-brand-violet text-white hover:bg-brand-violet-deep';
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-dialog-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4"
+    >
+      <div className="w-full max-w-md rounded-xl border border-border-hairline bg-surface p-6 shadow-lg">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="confirm-dialog-title" className="text-lg font-semibold text-ink">
+            {title}
+          </h2>
+          <button
+            type="button"
+            aria-label="Close dialog"
+            disabled={isSubmitting}
+            onClick={onCancel}
+            className="rounded-md p-1 text-ink-muted hover:bg-surface-subtle hover:text-ink"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+        {description ? <p className="mt-2 text-sm text-ink-secondary">{description}</p> : null}
+
+        {withNote ? (
+          <div className="mt-4">
+            <label htmlFor="confirm-dialog-note" className="block text-sm font-medium text-ink">
+              {noteLabel}
+            </label>
+            <textarea
+              id="confirm-dialog-note"
+              rows={3}
+              maxLength={500}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              placeholder={notePlaceholder}
+              className="mt-1.5 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted"
+            />
+            <p className="mt-1 text-right text-xs text-ink-muted">{note.length}/500</p>
+          </div>
+        ) : null}
+
+        <div className="mt-6 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={onCancel}
+            className="rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => onConfirm(note)}
+            className={`rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${confirmClasses}`}
+          >
+            {isSubmitting ? 'Working…' : confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel = 'Confirm',
+  tone = 'primary',
+  withNote = false,
+  noteLabel = 'Optional note',
+  notePlaceholder = 'Add a brief note (optional)…',
+  isSubmitting = false,
+  onConfirm,
+  onCancel,
+}) {
+  if (!open) return null;
+
+  return (
+    <DialogContent
+      title={title}
+      description={description}
+      confirmLabel={confirmLabel}
+      tone={tone}
+      withNote={withNote}
+      noteLabel={noteLabel}
+      notePlaceholder={notePlaceholder}
+      isSubmitting={isSubmitting}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
+  );
+}

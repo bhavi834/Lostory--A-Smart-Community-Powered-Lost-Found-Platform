@@ -44,7 +44,19 @@ Each section below is edited only by its owner.
 tests (`test/application-workflows`), and review of the Gemini and Codex PRs against the contract.
 
 ## Gemini: frontend
-- Not started. Brief: `docs/frontend-brief.md`.
+- Completed on `feat/frontend-ui`: React + Vite + Tailwind CSS v4 frontend in `client/` covering
+  all 22 routes/features against `docs/api-reference.md` (landing, register/login, discovery +
+  filters + pagination, report create/edit + photo upload/preview, detail, explainable matching
+  with disclaimer, private claims submission/review/approval/rejection/withdraw/cancel/recovery,
+  notifications, dashboard, my reports + recovery history, profiles, follow/unfollow, following
+  feed, responsive mobile nav, 404).
+- Honest fallback: `GET /api/dashboard`, `GET /api/feed`, `GET /api/users/:id` render explicit
+  unavailable notices on `404 ROUTE_NOT_FOUND` until Codex's `feat/community-features` lands.
+- Verification: `cd client && npm run lint && npm test && npm run build` — lint clean, 6/6 files
+  (13/13 tests) passed, production build clean.
+- Recommended Code0 Checkpoint 3 activity: `client/src/utils/reportValidation.js` and
+  `client/src/components/reports/PhotoPicker.jsx` (reserved cleanly for client-side duplicate/aspect
+  validation and drag-and-drop photo ordering without colliding with other files).
 
 ## Codex: CI, community, integration
 - CI: PR #5 adds Node 22 jobs and passed its initial GitHub checks on the docs-only branch.
