@@ -8,7 +8,7 @@
 - [x] Production routing smoke check passed for the SPA and JSON API/upload 404 responses.
 - [x] Genuine, privacy-reviewed screenshots and synthetic demo photos are documented; official logo and architecture assets remain unchanged.
 - [x] README, deployment guide, test record and interview notes describe current source code.
-- [ ] Integration PR package CI checks complete successfully after push.
+- [x] Integration PR #7 backend and frontend package CI checks passed on both push and pull request.
 - [ ] Bhavya independently verifies and records Code0 Activity 1; genuine Activities 2 and 3 run and are verified before their changes are included.
 - [ ] Bhavya provisions a hosted Node service, persistent photo volume, MongoDB, HTTPS and secrets, then records hosted smoke checks and URL.
 

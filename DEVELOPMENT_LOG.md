@@ -64,3 +64,7 @@ it was verified.
 - Added a repeatable real-Chrome workflow over an isolated in-memory database, including a third authenticated user's claim-privacy check. All 12 checkpoints passed with no uncaught browser exception.
 - Added production same-origin SPA serving, a routing smoke check, deployment guide, final README and source-grounded interview notes.
 - Verified server lint and 84/84 tests, client lint and 13/13 tests, client production build, browser workflow and four production routing checks. Hosted deployment and final integration CI were not yet verified.
+
+### 2026-12-11 · Codex · Integration review checkpoint
+- Pushed `feat/integration` at `cfb3c1a` and opened draft PR #7. The backend and frontend GitHub Actions jobs passed on both push and pull request. Logs confirm package installs, lint, 84 server tests, 13 client tests and the client production build actually ran.
+- Added explanatory comments to frontend PR #4 and CI PR #5. No PR was merged, no branch was deleted or force pushed, and no hosted deployment was claimed.

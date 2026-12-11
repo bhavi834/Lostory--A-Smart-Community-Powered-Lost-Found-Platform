@@ -88,4 +88,4 @@ The first production smoke invocation overlapped the Vite rebuild and failed whi
 
 The imported Gemini QA captures were reviewed before publication. `08-ownership-claim.png` was not copied because it displayed private evidence. New screenshots `20-demo-landing.png` through `24-demo-mobile-browse.png` were captured from the running application with the synthetic photo dataset. No live account or external identity documents were used.
 
-No hosted deployment or CI run of the final integration commit has been verified yet. PR #5's green CI checks ran on a docs-only branch where both package jobs skipped their package commands. A new integration PR must run the actual package jobs before merge.
+Draft PR #7 ran the actual package jobs on push and pull request for commit `cfb3c1a`; both backend and frontend passed. The logs show `npm ci`, lint and tests for each package, plus the client build. PR #5's earlier green checks ran on a docs-only branch where both package jobs skipped their package commands. No hosted deployment has been verified yet.
