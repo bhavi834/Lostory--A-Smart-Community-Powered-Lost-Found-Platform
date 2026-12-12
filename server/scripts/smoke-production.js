@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
 import request from 'supertest';
 
 // Exercise production routing without opening a port or touching MongoDB.
@@ -20,4 +21,11 @@ for (const path of ['/api/unknown', '/uploads/unknown']) {
   assert.equal(response.status, 404, path);
   assert.match(response.headers['content-type'], /application\/json/);
 }
-console.log('Production SPA, API and upload routing: 4 checks passed.');
+// Vite fingerprints everything in dist/assets, so those files can be cached for a year.
+const asset = readdirSync(new URL('../../client/dist/assets/', import.meta.url)).find((name) => name.endsWith('.js'));
+const assetResponse = await request(app).get(`/assets/${asset}`);
+assert.equal(assetResponse.status, 200, asset);
+assert.match(assetResponse.headers['cache-control'], /max-age=31536000.*immutable/);
+const shell = await request(app).get('/').set('Accept', 'text/html');
+assert.doesNotMatch(shell.headers['cache-control'] ?? '', /immutable/);
+console.log('Production SPA, API, upload routing and asset caching: 6 checks passed.');

@@ -184,8 +184,13 @@ function ReportDetailContent({ id }) {
         </div>
       ) : null}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+      {/*
+        Source order is the phone order: photos, the item summary (with the page's h1),
+        actions, then details and matches. Explicit placement keeps the two-column desktop
+        layout; the last row absorbs any extra height so the left column has no gaps.
+      */}
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-12 lg:grid-rows-[auto_auto_1fr] lg:gap-x-8">
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <div className="overflow-hidden rounded-xl border border-border-hairline bg-surface">
             <div className="aspect-[16/10] overflow-hidden bg-surface-subtle">
               {activePhoto ? (
@@ -227,24 +232,9 @@ function ReportDetailContent({ id }) {
             ) : null}
           </div>
 
-          <section
-            aria-labelledby="description-heading"
-            className="mt-6 rounded-xl border border-border-hairline bg-surface p-6"
-          >
-            <h2 id="description-heading" className="text-base font-semibold text-ink">
-              Item details
-            </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
-              {report.description}
-            </p>
-          </section>
-
-          <div className="mt-6">
-            <MatchesPanel report={report} />
-          </div>
         </div>
 
-        <aside className="space-y-5 lg:col-span-5">
+        <aside className="space-y-5 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1">
           <div className="rounded-xl border border-border-hairline bg-surface p-6">
             <div className="flex flex-wrap items-center gap-2">
               <ReportTypeBadge type={report.type} />
@@ -409,6 +399,22 @@ function ReportDetailContent({ id }) {
             </>
           )}
         </aside>
+
+          <section
+            aria-labelledby="description-heading"
+            className="rounded-xl border border-border-hairline bg-surface p-6 lg:col-span-7 lg:col-start-1 lg:row-start-2"
+          >
+            <h2 id="description-heading" className="text-base font-semibold text-ink">
+              Item details
+            </h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
+              {report.description}
+            </p>
+          </section>
+
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-3">
+            <MatchesPanel report={report} />
+          </div>
       </div>
 
       <ConfirmDialog
