@@ -1,6 +1,7 @@
 import { Claim } from '../models/Claim.js';
 import { MAX_PHOTOS, Report } from '../models/Report.js';
-import { rejectPendingClaims } from '../services/claim.service.js';
+import { withTransaction } from '../config/db.js';
+import { closePendingClaims, notifyClosedClaims } from '../services/claim.service.js';
 import { notifyPotentialMatches } from '../services/matching.service.js';
 import { AppError } from '../utils/AppError.js';
 import { escapeRegex, paginate } from '../utils/pagination.js';
@@ -117,19 +118,23 @@ export async function updateReportStatus(req, res) {
     throw AppError.invalidState(`A ${report.status} report cannot be changed to ${status}`);
   }
 
-  // Conditional on the status we just read, so a concurrent claim approval cannot be overwritten.
-  const updated = await Report.findOneAndUpdate(
-    { _id: report._id, status: report.status },
-    { status, recoveredAt: status === 'recovered' ? new Date() : null },
-    { returnDocument: 'after' },
-  ).populate(OWNER_SUMMARY);
+  const reason = 'The person who posted it closed the report.';
+  const { updated, closedClaims } = await withTransaction(async (session) => {
+    // Conditional on the status we just read, so a concurrent claim approval cannot be overwritten.
+    const changed = await Report.findOneAndUpdate(
+      { _id: report._id, status: report.status },
+      { status, recoveredAt: status === 'recovered' ? new Date() : null },
+      { returnDocument: 'after', session },
+    );
+    if (!changed) {
+      throw AppError.invalidState('This report was updated by another action. Refresh and try again.');
+    }
+    const closed = report.status === 'open' ? await closePendingClaims(report, reason, session) : [];
+    return { updated: changed, closedClaims: closed };
+  });
 
-  if (!updated) {
-    throw AppError.invalidState('This report was updated by another action. Refresh and try again.');
-  }
-  if (report.status === 'open') {
-    await rejectPendingClaims(report, 'The person who posted it closed the report.');
-  }
+  await notifyClosedClaims(report, closedClaims, reason);
+  await updated.populate(OWNER_SUMMARY);
   res.json({ data: updated });
 }
 
@@ -139,9 +144,23 @@ export async function deleteReport(req, res) {
     throw AppError.invalidState('Cancel the approved claim before deleting this report');
   }
 
-  await rejectPendingClaims(report, 'The report was deleted.');
-  await Claim.deleteMany({ report: report._id });
-  await report.deleteOne();
+  const reason = 'The report was deleted.';
+  const closedClaims = await withTransaction(async (session) => {
+    const closed = await closePendingClaims(report, reason, session);
+    await Claim.deleteMany({ report: report._id }, { session });
+    // Re-checks the status inside the transaction in case a claim was approved meanwhile.
+    const { deletedCount } = await Report.deleteOne(
+      { _id: report._id, status: { $ne: 'claim_approved' } },
+      { session },
+    );
+    if (deletedCount === 0) {
+      throw AppError.invalidState('Cancel the approved claim before deleting this report');
+    }
+    return closed;
+  });
+
+  await notifyClosedClaims(report, closedClaims, reason);
+  // Files are removed only after the database change is committed.
   await deletePhotos(report.photos.map((photo) => photo.filename));
   res.status(204).end();
 }

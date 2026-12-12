@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { MongoMemoryReplSet } from 'mongodb-memory-server';
 
-const mongo = await MongoMemoryServer.create({ instance: { dbName: 'lostory_demo' } });
+// A single-node replica set, because claim actions use transactions.
+const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 process.env.MONGODB_URI = mongo.getUri('lostory_demo');
 process.env.JWT_SECRET = randomBytes(48).toString('hex');
 process.env.NODE_ENV = 'development';
