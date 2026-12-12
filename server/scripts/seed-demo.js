@@ -6,6 +6,7 @@ import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { Connection } from '../src/models/Connection.js';
 import { Report } from '../src/models/Report.js';
 import { User } from '../src/models/User.js';
+import { notifyPotentialMatches } from '../src/services/matching.service.js';
 import { hashPassword } from '../src/utils/password.js';
 import { uploadDir } from '../src/utils/photoStorage.js';
 
@@ -55,14 +56,16 @@ export async function seedDemo(password) {
 
   const eventDate = new Date(Date.now() - 24 * 60 * 60 * 1000);
   for (const [type, title, description, category, color, area, photo, ownerIndex] of reports) {
-    await Report.findOneAndUpdate(
+    const report = await Report.findOneAndUpdate(
       { owner: users[ownerIndex]._id, type, title },
       { $set: {
         description, category, color, location: { area, city: 'Pune' }, eventDate,
         photos: [{ filename: filenames.get(photo) }], status: 'open', recoveredAt: null,
       } },
-      { upsert: true, runValidators: true },
+      { upsert: true, runValidators: true, returnDocument: 'after' },
     );
+    // Same alerting as reports created through the API; re-seeding never duplicates them.
+    await notifyPotentialMatches(report);
   }
 
   await Connection.updateOne(

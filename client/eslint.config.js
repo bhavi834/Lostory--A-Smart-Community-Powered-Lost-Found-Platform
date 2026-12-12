@@ -39,4 +39,9 @@ export default [
       },
     },
   },
+  {
+    // Build and test config files run in Node, not the browser.
+    files: ['*.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ];

@@ -9,13 +9,14 @@ export function ReportCard({ report }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-border-hairline bg-surface transition hover:border-brand-periwinkle">
-      <Link to={`/reports/${report.id}`} className="block aspect-[16/10] bg-surface-subtle">
+      <Link to={`/reports/${report.id}`} className="block aspect-[16/10] overflow-hidden bg-surface-subtle">
         {primaryPhoto ? (
           <img
             src={primaryPhoto}
             alt={report.title}
             className="h-full w-full object-cover"
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center px-4 text-center text-xs font-medium text-ink-muted">

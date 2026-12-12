@@ -187,7 +187,7 @@ function ReportDetailContent({ id }) {
       <div className="mt-6 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <div className="overflow-hidden rounded-xl border border-border-hairline bg-surface">
-            <div className="aspect-[16/10] bg-surface-subtle">
+            <div className="aspect-[16/10] overflow-hidden bg-surface-subtle">
               {activePhoto ? (
                 <img
                   src={activePhoto.url}
