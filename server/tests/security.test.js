@@ -82,3 +82,29 @@ describe('cross-site request protection', () => {
     expect(script.status).toBe(201);
   });
 });
+
+describe('closed reports stay private to their owner', () => {
+  it('hides a closed report from everyone except its owner', async () => {
+    const api = request(createApp());
+    const owner = await createUser();
+    const other = await createUser();
+    const report = await Report.create({ ...reportInput(), owner: owner.user._id, status: 'closed' });
+
+    expect((await api.get(`/api/reports/${report.id}`)).status).toBe(404);
+    expect((await api.get(`/api/reports/${report.id}`).set('Cookie', other.cookie)).status).toBe(404);
+    expect((await api.get(`/api/reports/${report.id}`).set('Cookie', owner.cookie)).status).toBe(200);
+  });
+
+  it('leaves closed reports out of public profile counts', async () => {
+    const api = request(createApp());
+    const owner = await createUser();
+    await Report.create({ ...reportInput(), owner: owner.user._id, status: 'closed' });
+    await Report.create({ ...reportInput(), owner: owner.user._id, status: 'open' });
+
+    const publicView = await api.get(`/api/users/${owner.user.id}`);
+    expect(publicView.body.data.stats.reports).toBe(1);
+
+    const ownView = await api.get(`/api/users/${owner.user.id}`).set('Cookie', owner.cookie);
+    expect(ownView.body.data.stats.reports).toBe(2);
+  });
+});

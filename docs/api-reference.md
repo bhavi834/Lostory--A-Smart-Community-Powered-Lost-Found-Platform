@@ -46,6 +46,7 @@ List endpoints add pagination metadata:
 | 401 | `UNAUTHENTICATED` | Missing, expired or invalid session |
 | 401 | `INVALID_CREDENTIALS` | Wrong email or password |
 | 403 | `FORBIDDEN` | Authenticated but not allowed (e.g. editing someone else's report) |
+| 403 | `CROSS_SITE_REQUEST` | A `POST`/`PATCH`/`DELETE` whose `Origin` is neither the API's own origin nor in `CLIENT_ORIGIN`, or a browser request marked `Sec-Fetch-Site: cross-site` |
 | 404 | `NOT_FOUND` | Resource does not exist, or is private to other users |
 | 404 | `ROUTE_NOT_FOUND` | Unknown endpoint |
 | 409 | `EMAIL_TAKEN` | Registration with an existing email |
@@ -147,7 +148,7 @@ Body:
 ```json
 { "name": "Asha Rao", "email": "asha@example.com", "password": "correct-horse-7" }
 ```
-- `name` 2–60 chars. `email` must be valid (stored lower-case). `password` 8–72 chars with at least
+- `name` 2–60 chars. `email` must be valid (stored lower-case). `password` at least 8 characters and at most **72 bytes** in UTF-8 (bcrypt's limit, so accents and emoji count 2–4 each), with at least
   one letter and one number.
 - `201 { "data": { "user": User } }` plus the session cookie.
 - Errors: `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`, `429 RATE_LIMITED`.
@@ -186,7 +187,7 @@ Public community browse. Closed reports are never listed here.
 Your own reports in every status, newest first. Query: `status`, `type`, `page`, `limit`.
 
 ### `GET /api/reports/:id`
-`200 { "data": Report }` · `404 NOT_FOUND`
+`200 { "data": Report }` · `404 NOT_FOUND`. A **closed** report returns 404 to everyone except its owner (send the session cookie).
 
 ### `POST /api/reports` 🔒
 Content type is either `multipart/form-data` (with photos) or `application/json` (without photos).
@@ -323,7 +324,8 @@ These contracts are implemented on `feat/community-features` in new files under 
   "stats": { "reports": 4, "recovered": 2, "followers": 10, "following": 3 },
   "isFollowing": false }
 ```
-`isFollowing` is `false` for anonymous viewers and when viewing your own profile.
+`isFollowing` is `false` for anonymous viewers and when viewing your own profile. `stats.reports`
+leaves out closed reports unless you are viewing your own profile.
 
 | Method | Path | Auth | Response |
 |---|---|---|---|

@@ -80,8 +80,11 @@ describe('community', () => {
     expect(feed.body.data[0].owner).toMatchObject({ id: followed.user.id, name: followed.user.name });
     const dashboard = await request(app).get('/api/dashboard').set('Cookie', me.cookie);
     expect(dashboard.body.data).toEqual({ reports: { open: 2, claimApproved: 1, recovered: 1, closed: 1 }, claimsToReview: 1, myActiveClaims: 0, unreadNotifications: 1, followers: 0, following: 1 });
+    // Other people's view leaves out the closed report; the owner's own view includes it.
     const profile = await request(app).get(`/api/users/${me.user.id}`);
-    expect(profile.body.data.stats).toMatchObject({ reports: 5, recovered: 1 });
+    expect(profile.body.data.stats).toMatchObject({ reports: 4, recovered: 1 });
+    const ownProfile = await request(app).get(`/api/users/${me.user.id}`).set('Cookie', me.cookie);
+    expect(ownProfile.body.data.stats).toMatchObject({ reports: 5, recovered: 1 });
     expect((await request(app).get('/api/feed?limit=0').set('Cookie', me.cookie)).status).toBe(400);
   });
 

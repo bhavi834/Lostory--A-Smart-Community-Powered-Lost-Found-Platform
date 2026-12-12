@@ -12,8 +12,11 @@ export async function getProfile(req, res) {
   if (!user) throw AppError.notFound('User');
 
   const viewerId = req.user?.id;
+  const isOwnProfile = viewerId === user.id;
+  // Closed reports are private, so other people's view of the count leaves them out.
+  const reportFilter = isOwnProfile ? { owner: user._id } : { owner: user._id, status: { $ne: 'closed' } };
   const [reports, recovered, followers, following, isFollowing] = await Promise.all([
-    Report.countDocuments({ owner: user._id }),
+    Report.countDocuments(reportFilter),
     Report.countDocuments({ owner: user._id, status: 'recovered' }),
     Connection.countDocuments({ following: user._id }),
     Connection.countDocuments({ follower: user._id }),

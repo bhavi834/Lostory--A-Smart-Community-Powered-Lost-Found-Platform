@@ -75,7 +75,9 @@ export async function listMyReports(req, res) {
 
 export async function getReport(req, res) {
   const report = await Report.findById(req.validated.params.id).populate(OWNER_SUMMARY);
-  if (!report) throw AppError.notFound('Report');
+  // Closed reports are private to their owner, even when someone has the direct link.
+  const hidden = report?.status === 'closed' && !report.owner._id.equals(req.user?._id);
+  if (!report || hidden) throw AppError.notFound('Report');
   res.json({ data: report });
 }
 

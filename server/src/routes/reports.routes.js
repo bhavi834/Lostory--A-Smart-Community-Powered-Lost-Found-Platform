@@ -12,7 +12,7 @@ import {
   updateReport,
   updateReportStatus,
 } from '../controllers/reports.controller.js';
-import { requireAuth } from '../middleware/auth.js';
+import { optionalAuth, requireAuth } from '../middleware/auth.js';
 import { receivePhotos } from '../middleware/upload.js';
 import { validate } from '../middleware/validate.js';
 import {
@@ -32,7 +32,7 @@ export const reportsRouter = Router();
 reportsRouter.get('/', validate(listReportsSchema), listReports);
 // Registered before '/:id' so "mine" is not treated as a report id.
 reportsRouter.get('/mine', requireAuth, validate(listMyReportsSchema), listMyReports);
-reportsRouter.get('/:id', validate(reportIdSchema), getReport);
+reportsRouter.get('/:id', optionalAuth, validate(reportIdSchema), getReport);
 
 reportsRouter.post('/', requireAuth, receivePhotos, validate(createReportSchema), createReport);
 reportsRouter.patch('/:id', requireAuth, validate(updateReportSchema), updateReport);

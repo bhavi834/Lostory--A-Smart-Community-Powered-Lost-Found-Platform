@@ -105,6 +105,16 @@ describe('compareReports (scoring)', () => {
     expect(breakdown.description.score).toBe(0.25);
   });
 
+  it('ignores accents in keywords and city names', () => {
+    expect([...keywords('Café near the Église')]).toEqual(['cafe', 'eglise']);
+
+    const { breakdown } = compareReports(
+      { ...lostWallet, location: { area: 'Hauptbahnhof', city: 'Zürich' } },
+      { ...foundWallet, location: { area: 'Hauptbahnhof', city: 'zurich' } },
+    );
+    expect(breakdown.location).toMatchObject({ score: 1, reason: 'Same city (Zürich), similar area' });
+  });
+
   it('normalises keywords: case, punctuation, stop words and plurals', () => {
     expect([...keywords('The KEYS, found near the Gate!')]).toEqual(['key', 'gate']);
     expect([...keywords('Batteries')]).toEqual(['battery']);
