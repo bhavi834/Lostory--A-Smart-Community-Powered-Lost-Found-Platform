@@ -35,7 +35,7 @@ export function ReportCard({ report, eager = false }) {
         </div>
 
         <h3 className="mt-2.5 text-base font-semibold leading-snug text-ink">
-          <Link to={`/reports/${report.id}`} className="hover:text-brand-violet">
+          <Link to={`/reports/${report.id}`} className="inline-block py-0.5 hover:text-brand-violet">
             {report.title}
           </Link>
         </h3>

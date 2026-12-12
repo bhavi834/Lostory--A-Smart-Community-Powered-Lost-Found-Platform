@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Lock } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useSubmitClaimMutation } from '../../api/claims.js';
 import { useMyReports } from '../../api/reports.js';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -11,10 +11,12 @@ import { ErrorBanner, SuccessBanner } from '../ui/StateNotice.jsx';
 export function ClaimSubmissionCard({ report }) {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const requestedLostReportId = searchParams.get('lostReportId') || '';
 
   const [evidence, setEvidence] = useState('');
   const [message, setMessage] = useState('');
-  const [lostReportId, setLostReportId] = useState('');
+  const [lostReportSelection, setLostReportSelection] = useState(null);
   const [clientErrors, setClientErrors] = useState({});
   const [submittedClaim, setSubmittedClaim] = useState(null);
 
@@ -26,6 +28,19 @@ export function ClaimSubmissionCard({ report }) {
     { enabled: Boolean(isAuthenticated && canClaim) },
   );
   const myOpenLostReports = myLostData?.data ?? [];
+
+  // Never trust lostReportId URL parameters blindly: only select an ID owned and open in myOpenLostReports.
+  const verifiedRequestedLostId = myOpenLostReports.some(
+    (item) => item.id === requestedLostReportId,
+  )
+    ? requestedLostReportId
+    : '';
+  const selectedLostReportId =
+    lostReportSelection !== null
+      ? myOpenLostReports.some((item) => item.id === lostReportSelection)
+        ? lostReportSelection
+        : ''
+      : verifiedRequestedLostId;
 
   const submitMutation = useSubmitClaimMutation(report.id);
 
@@ -86,12 +101,12 @@ export function ClaimSubmissionCard({ report }) {
       const claim = await submitMutation.mutateAsync({
         evidence: evidence.trim(),
         message: message.trim(),
-        lostReportId: lostReportId || undefined,
+        lostReportId: selectedLostReportId || undefined,
       });
       setSubmittedClaim(claim);
       setEvidence('');
       setMessage('');
-      setLostReportId('');
+      setLostReportSelection('');
     } catch {
       // Displayed via parsedError
     }
@@ -189,15 +204,19 @@ export function ClaimSubmissionCard({ report }) {
             <FormField
               id="claim-lost-report"
               label="Link your lost report (optional)"
-              hint="If recovery is confirmed, the linked lost report will also be marked recovered."
+              hint={
+                verifiedRequestedLostId && selectedLostReportId === verifiedRequestedLostId
+                  ? 'Pre-selected from your suggested match. If recovery is confirmed, this lost report will also be marked recovered.'
+                  : 'If recovery is confirmed, the linked lost report will also be marked recovered.'
+              }
               error={fieldErrors.lostReportId}
             >
               <select
                 id="claim-lost-report"
                 name="lostReportId"
-                value={lostReportId}
-                onChange={(event) => setLostReportId(event.target.value)}
-                className="w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink"
+                value={selectedLostReportId}
+                onChange={(event) => setLostReportSelection(event.target.value)}
+                className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink sm:min-h-10"
               >
                 <option value="">Do not link a lost report</option>
                 {myOpenLostReports.map((lostItem) => (
@@ -212,7 +231,7 @@ export function ClaimSubmissionCard({ report }) {
           <button
             type="submit"
             disabled={submitMutation.isPending}
-            className="w-full rounded-lg bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:opacity-60"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:opacity-60"
           >
             {submitMutation.isPending ? 'Submitting claim…' : 'Submit private claim'}
           </button>

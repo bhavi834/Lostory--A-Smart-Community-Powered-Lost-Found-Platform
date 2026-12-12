@@ -17,9 +17,12 @@ const SIGNAL_LABELS = {
 };
 
 export function MatchesPanel({ report }) {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const location = useLocation();
   const isOpen = report?.status === 'open';
+  const canLinkLostReport = Boolean(
+    isAuthenticated && user?.id && report?.owner?.id === user.id && report?.type === 'lost' && isOpen,
+  );
 
   const { data, isLoading, isError, error, refetch } = useReportMatches(
     report?.id,
@@ -171,10 +174,16 @@ export function MatchesPanel({ report }) {
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <Link
-                    to={`/reports/${matched.id}`}
-                    className="text-xs font-semibold text-brand-violet hover:text-brand-plum"
+                    to={
+                      canLinkLostReport && matched.type === 'found'
+                        ? `/reports/${matched.id}?lostReportId=${encodeURIComponent(report.id)}`
+                        : `/reports/${matched.id}`
+                    }
+                    className="inline-flex min-h-11 items-center py-1 text-xs font-semibold text-brand-violet hover:text-brand-plum sm:min-h-8"
                   >
-                    Inspect report →
+                    {canLinkLostReport && matched.type === 'found'
+                      ? 'Inspect & claim match →'
+                      : 'Inspect report →'}
                   </Link>
                 </div>
               </li>

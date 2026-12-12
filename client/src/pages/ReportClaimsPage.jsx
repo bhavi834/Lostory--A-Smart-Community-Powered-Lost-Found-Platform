@@ -84,7 +84,7 @@ export function ReportClaimsPage() {
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <Link
         to={`/reports/${id}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink sm:min-h-8"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to report
@@ -121,19 +121,25 @@ export function ReportClaimsPage() {
             description="When someone submits private proof of ownership for this found item, you can review it here."
           />
         ) : (
-          <div className="space-y-4">
-            {claims.map((claim) => (
-              <ClaimCard
-                key={claim.id}
-                claim={claim}
-                viewerRole="finder"
-                isBusy={claimActionMutation.isPending}
-                onSelectAction={(selectedClaim, action) =>
-                  setPendingDialog({ claim: selectedClaim, action })
-                }
-              />
-            ))}
-          </div>
+          <section aria-labelledby="submitted-claims-heading">
+            <h2 id="submitted-claims-heading" className="sr-only">
+              Submitted ownership claims
+            </h2>
+            <div className="space-y-4">
+              {claims.map((claim) => (
+                <ClaimCard
+                  key={claim.id}
+                  claim={claim}
+                  viewerRole="finder"
+                  compactReportContext
+                  isBusy={claimActionMutation.isPending}
+                  onSelectAction={(selectedClaim, action) =>
+                    setPendingDialog({ claim: selectedClaim, action })
+                  }
+                />
+              ))}
+            </div>
+          </section>
         )}
       </div>
 

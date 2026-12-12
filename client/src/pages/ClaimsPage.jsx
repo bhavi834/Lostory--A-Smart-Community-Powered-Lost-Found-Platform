@@ -81,7 +81,12 @@ export function ClaimsPage() {
             role="tab"
             aria-selected={role === 'claimant'}
             onClick={() => updateParams({ role: 'claimant', status: '' })}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                updateParams({ role: 'finder', status: '' });
+              }
+            }}
+            className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold transition sm:min-h-10 ${
               role === 'claimant'
                 ? 'bg-brand-violet text-white'
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -94,7 +99,12 @@ export function ClaimsPage() {
             role="tab"
             aria-selected={role === 'finder'}
             onClick={() => updateParams({ role: 'finder', status: '' })}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                updateParams({ role: 'claimant', status: '' });
+              }
+            }}
+            className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold transition sm:min-h-10 ${
               role === 'finder'
                 ? 'bg-brand-violet text-white'
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -115,7 +125,7 @@ export function ClaimsPage() {
             id="claims-status-filter"
             value={status}
             onChange={(event) => updateParams({ status: event.target.value })}
-            className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm text-ink"
+            className="min-h-11 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm text-ink sm:min-h-10"
           >
             <option value="">All statuses</option>
             {CLAIM_STATUSES.map((item) => (
@@ -172,7 +182,10 @@ export function ClaimsPage() {
             }
           />
         ) : (
-          <>
+          <section aria-labelledby="claims-results-heading">
+            <h2 id="claims-results-heading" className="sr-only">
+              {role === 'finder' ? 'Claims to review' : 'Submitted claims'}
+            </h2>
             <div className="space-y-4">
               {claims.map((claim) => (
                 <ClaimCard
@@ -187,7 +200,7 @@ export function ClaimsPage() {
               ))}
             </div>
             <Pagination meta={meta} onPageChange={(nextPage) => updateParams({ page: nextPage })} />
-          </>
+          </section>
         )}
       </div>
 

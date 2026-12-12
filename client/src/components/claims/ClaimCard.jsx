@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom';
 import { formatDate, formatRelativeTime } from '../../utils/format.js';
 import { ClaimStatusBadge, ReportStatusBadge } from '../ui/StatusBadge.jsx';
 
-export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false }) {
+export function ClaimCard({
+  claim,
+  viewerRole,
+  onSelectAction,
+  isBusy = false,
+  compactReportContext = false,
+}) {
   const isFinder = viewerRole === 'finder';
   const isClaimant = viewerRole === 'claimant';
 
@@ -13,14 +19,24 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
-            {claim.report?.status ? <ReportStatusBadge status={claim.report.status} /> : null}
+            {!compactReportContext && claim.report?.status ? (
+              <ReportStatusBadge status={claim.report.status} />
+            ) : null}
             <span className="text-xs text-ink-muted">
               Submitted {formatRelativeTime(claim.createdAt)}
             </span>
           </div>
 
           <h3 className="mt-2 text-base font-semibold text-ink">
-            {claim.report?.id ? (
+            {compactReportContext ? (
+              claim.claimant?.id ? (
+                <Link to={`/users/${claim.claimant.id}`} className="hover:text-brand-violet">
+                  Claim by {claim.claimant.name || 'Community member'}
+                </Link>
+              ) : (
+                `Claim by ${claim.claimant?.name || 'Community member'}`
+              )
+            ) : claim.report?.id ? (
               <Link to={`/reports/${claim.report.id}`} className="hover:text-brand-violet">
                 {claim.report.title}
               </Link>
@@ -31,32 +47,36 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
         </div>
 
         <div className="text-right text-xs text-ink-secondary">
-          <p>
-            Claimant:{' '}
-            {claim.claimant?.id ? (
-              <Link
-                to={`/users/${claim.claimant.id}`}
-                className="font-semibold text-brand-violet hover:text-brand-plum"
-              >
-                {claim.claimant.name}
-              </Link>
-            ) : (
-              'User'
-            )}
-          </p>
-          <p className="mt-0.5">
-            Finder:{' '}
-            {claim.finder?.id ? (
-              <Link
-                to={`/users/${claim.finder.id}`}
-                className="font-semibold text-brand-violet hover:text-brand-plum"
-              >
-                {claim.finder.name}
-              </Link>
-            ) : (
-              'User'
-            )}
-          </p>
+          {!compactReportContext ? (
+            <p>
+              Claimant:{' '}
+              {claim.claimant?.id ? (
+                <Link
+                  to={`/users/${claim.claimant.id}`}
+                  className="font-semibold text-brand-violet hover:text-brand-plum"
+                >
+                  {claim.claimant.name}
+                </Link>
+              ) : (
+                'User'
+              )}
+            </p>
+          ) : null}
+          {!compactReportContext ? (
+            <p className="mt-0.5">
+              Finder:{' '}
+              {claim.finder?.id ? (
+                <Link
+                  to={`/users/${claim.finder.id}`}
+                  className="font-semibold text-brand-violet hover:text-brand-plum"
+                >
+                  {claim.finder.name}
+                </Link>
+              ) : (
+                'User'
+              )}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -112,7 +132,7 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
               type="button"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'approve')}
-              className="rounded-lg bg-brand-violet px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-violet-deep disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg bg-brand-violet px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-violet-deep disabled:opacity-50 sm:min-h-9"
             >
               Approve claim
             </button>
@@ -120,7 +140,7 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
               type="button"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'reject')}
-              className="rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-900 hover:bg-rose-100 disabled:opacity-50 sm:min-h-9"
             >
               Reject claim
             </button>
@@ -132,7 +152,7 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
             type="button"
             disabled={isBusy}
             onClick={() => onSelectAction(claim, 'withdraw')}
-            className="rounded-lg border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50"
+            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-9"
           >
             Withdraw claim
           </button>
@@ -144,7 +164,7 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
               type="button"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'confirm-recovery')}
-              className="rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 sm:min-h-9"
             >
               Confirm recovery
             </button>
@@ -152,7 +172,7 @@ export function ClaimCard({ claim, viewerRole, onSelectAction, isBusy = false })
               type="button"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'cancel')}
-              className="rounded-lg border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-50"
+              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-9"
             >
               Cancel approval
             </button>

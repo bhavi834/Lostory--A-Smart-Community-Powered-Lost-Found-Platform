@@ -20,7 +20,7 @@ export function Pagination({ meta, onPageChange }) {
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-9"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Previous
@@ -29,7 +29,7 @@ export function Pagination({ meta, onPageChange }) {
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-9"
         >
           Next
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
