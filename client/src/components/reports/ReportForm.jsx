@@ -12,6 +12,7 @@ export function ReportForm({
   serverError = null,
   isSubmitting = false,
   submitLabel,
+  children = null,
   onSubmit,
 }) {
   const [values, setValues] = useState(() => ({
@@ -257,13 +258,15 @@ export function ReportForm({
 
       {mode === 'create' ? (
         <PhotoPicker files={photos} onChange={setPhotos} disabled={isSubmitting} />
-      ) : null}
+      ) : (
+        children
+      )}
 
       <div className="flex justify-end border-t border-border-hairline pt-4">
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-brand-violet px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-violet px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
         >
           {isSubmitting ? 'Saving…' : submitLabel}
         </button>
