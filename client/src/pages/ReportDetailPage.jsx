@@ -318,7 +318,7 @@ function ReportDetailContent({ id }) {
                   {report.owner?.id ? (
                     <Link
                       to={`/users/${report.owner.id}`}
-                      className="inline-flex items-center gap-1.5 font-semibold text-brand-violet hover:text-brand-plum"
+                      className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-violet hover:text-brand-plum sm:min-h-7"
                     >
                       <User className="h-3.5 w-3.5" aria-hidden="true" />
                       {report.owner.name}

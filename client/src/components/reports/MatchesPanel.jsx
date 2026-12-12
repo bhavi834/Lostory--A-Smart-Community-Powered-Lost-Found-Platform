@@ -62,7 +62,7 @@ export function MatchesPanel({ report }) {
         <Link
           to="/login"
           state={{ from: location }}
-          className="mt-4 inline-flex rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep"
+          className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep sm:min-h-10"
         >
           Sign in to view matches
         </Link>
