@@ -30,6 +30,18 @@ The merge sequence and acceptance gates are in [docs/release-checklist.md](docs/
 
 See [docs/testing.md](docs/testing.md) for exact commands, results and the distinction between browser and component tests.
 
+## Comprehensive overhaul (Claude Code, 2026-12-12)
+
+Branch `feat/comprehensive-overhaul`, based on `feat/integration` `c7d93b0`, with a PR against `feat/integration` for Codex to review and integrate. Nothing was merged, force-pushed or deleted. Full findings are in [docs/overhaul-audit.md](docs/overhaul-audit.md).
+
+- **Data integrity:** approve, cancel and recovery, plus report status changes and deletion that close claims, now run in MongoDB transactions. **MongoDB must run as a replica set** (Atlas already does); startup refuses a standalone server.
+- **Security:** 72-byte bcrypt password limit; cross-site write rejection (`CROSS_SITE_REQUEST`); closed reports private to their owner.
+- **Matching:** accents ignored; weights, thresholds and the disclaimer are unchanged; 0.67 area score re-verified.
+- **Frontend:** 16:10 photo frames restored; on phones the report summary now follows the photo; axe WCAG 2.2 AA violations fixed (now none); dialog focus trap; reduced motion.
+- **Performance:** browse-query index (10,001 → 12 documents examined; 32.1 → 1.9 ms on 20,000 reports); one-year immutable caching for fingerprinted assets.
+- **Verified:** server 98 passed + 1 Linux-only (passes in CI); client 16/16; build; production smoke 6/6; browser workflow 12/12 on the Vite preview and on a same-origin production build; no overflow at 7 widths; CI green on every commit.
+- **Code0:** Activities 2 and 3 files (`server/tests/claims.test.js`, `client/src/utils/reportValidation.js`, `client/src/components/reports/PhotoPicker.jsx`, `client/src/pages/CreateReportPage.test.jsx`) were not modified. `CODE0_USAGE.md` was not touched.
+
 ## Demo, documentation and deployment
 
 `npm run demo` in `server/` starts a local-only, dedicated `lostory_demo` database seeded with three synthetic users, eight reports and six generated item photographs. `npm run seed:demo` is restricted to a MongoDB database named `lostory_demo`. Automated test fixtures are separate. Reviewed Gemini screenshots and five fresh live demo captures are in [docs/screenshots/](docs/screenshots/); the original claim screenshot containing private evidence was excluded.
@@ -45,4 +57,5 @@ Activity 1 source review was delivered, with independent verification by Bhavya 
 - Local-disk photos need a persistent volume in production.
 - Matching uses lexical terms and city/area text, without synonyms or geographic distance.
 - Claim evidence is text only; recovery relies on participant confirmation.
-- Graceful shutdown needs verification on the target Linux host.
+- Graceful shutdown is verified on Linux in CI; it should still be observed once on the chosen host.
+- MongoDB must be a replica set (claim transactions).

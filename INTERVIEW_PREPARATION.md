@@ -26,6 +26,13 @@ Q&A:
 - *What does `SameSite=Lax` do?* The browser does not send the cookie on cross-site POSTs, which
   blocks classic CSRF. That is why the client and API should be same-site; in development the
   Vite proxy makes them same-origin.
+- *Is that the only CSRF defence?* No. `middleware/crossSite.js` rejects any non-GET `/api` request
+  whose `Origin` is not the API's own origin or a configured client origin. When a browser sends
+  no `Origin`, it rejects `Sec-Fetch-Site: cross-site`. This matters if a deployment ever needs
+  `SameSite=None`.
+- *Why limit passwords to 72 bytes, not characters?* bcrypt ignores everything after 72 bytes. An
+  emoji or accented letter takes several bytes, so a character limit let longer passwords be
+  silently truncated.
 - *Why reload the user on every request?* Deleted accounts lose access immediately. The cost is
   one indexed lookup by `_id`.
 - *Why the dummy hash in `password.js`?* Without it, "unknown email" returns faster than "wrong
@@ -66,8 +73,15 @@ State machine: `pending → approved → recovered`, `pending → rejected | wit
   2. A **partial unique index** `{ report }` where `status: 'approved'` is the database-level
      backstop.
   - Test: *approves exactly one claim when two approvals race*.
-- *Why not a transaction?* MongoDB transactions need a replica set. This invariant only needs one
-  atomic document update, so the design works on any deployment.
+- *Are approval and recovery transactional?* Yes. Each one changes several documents (claim,
+  found report, linked lost report, rival claims), so each runs in one MongoDB transaction
+  (`withTransaction` in `config/db.js`). It either commits completely or not at all, and
+  notifications are sent only after commit. The earlier design used conditional updates plus
+  compensating writes. `tests/claims.consistency.test.js` injects a failure at each step: 3 of 4
+  cases left partial state before the change.
+- *What does that cost?* Transactions need a replica set. Atlas already is one; a local `mongod`
+  needs `--replSet`. Startup checks this and refuses a standalone server with a clear message.
+  Tests and the demo use a single-node in-memory replica set.
 - *How is evidence kept private?* It is only serialised by claim endpoints, and those only answer
   the claimant and the finder. Others get **404**, so they cannot even confirm a claim exists.
   Tests check the evidence string never appears in report or notification responses.
@@ -131,10 +145,26 @@ Worked example (from `docs/api-reference.md`):
 
 **How would you explain the match score?** `server/src/services/matching.service.js` gives category 25%, keywords 30%, location 20%, date 15% and colour 10%. It filters to open opposite-type reports from different owners before scoring. The response includes a reason for every signal. Missing colour is neutral. A high score prompts a suggestion, while ownership is established by a private claim.
 
-**What protects claim consistency and privacy?** Approval first conditionally changes an open report to `claim_approved`, so only one concurrent approver wins. A partial unique MongoDB index blocks two approved claims as a backstop. Claim endpoints check finder/claimant role; a third user gets 404 for a private claim. The integrated browser run checked the third user's page, report API and direct claim API.
+**What protects claim consistency and privacy?** Approval runs in a transaction that first conditionally changes an open report to `claim_approved`, so only one concurrent approver wins and a failure part-way leaves nothing behind. A partial unique MongoDB index blocks two approved claims as a backstop. Claim endpoints check finder/claimant role; a third user gets 404 for a private claim. The integrated browser run checked the third user's page, report API and direct claim API.
 
 **What did Code0 do?** Describe only the actual, independently verified sessions in `CODE0_USAGE.md`. At this release checkpoint, Activity 1 source review has been delivered but still awaits Bhavya's verification; Activities 2 and 3 are reserved. Do not present proposed regression tests or photo controls as Code0 contributions until the genuine sessions and results are recorded.
 
 **What is the testing boundary?** Backend Vitest/Supertest uses real Express and a throwaway MongoDB. Frontend Vitest/React Testing Library uses mocked API calls, so it checks rendering and request construction. `qa/browser-workflow.mjs` drives headless Chrome against the running client and API with a dedicated demo database and verifies the end-to-end flow. Production hosting remains unverified.
 
 **Why deploy from one origin?** `server/src/app.js` serves `client/dist`, `/api` and `/uploads` in production, making the relative client URLs and `SameSite=Lax` cookie straightforward. A TLS proxy supplies HTTPS, `Secure` cookies are enabled in production, and uploads need a persistent mounted volume. See `docs/deployment.md` for the required variables and hosted smoke checks.
+
+## Overhaul talking points (see `docs/overhaul-audit.md`)
+- **How did you find defects?** Each suspected defect got a test first, and the test had to fail on the
+  old code before the fix (transactions 3/4, cross-site 3/4, dialog focus 2/3, browse index 1/1).
+- **One performance fix, measured:** the default browse query sorted every open report in memory.
+  On 20,000 reports, a `{ status, createdAt, _id }` index cut documents examined from 10,001 to 12
+  and the median from 32.1 ms to 1.9 ms.
+- **Accessibility:** axe (WCAG 2.2 AA) found invalid `<dl>` markup and an `aria-label` on a plain
+  `<span>`. Keyboard testing found a dialog that lost focus when its parent re-rendered and did not
+  keep Tab inside it. All are fixed and tested. axe now reports no violations, but automated tools
+  catch only part of what matters.
+- **Mobile:** on phones, the report title appeared below the matches panel; the source order now
+  follows the phone order, and grid placement keeps the desktop layout.
+- **What did you leave alone and why?** The 1.1 MB logo (it must stay byte-for-byte), photo
+  thumbnails (they need an image library and a migration) and replacing axios (about 13 kB gzip,
+  not worth the risk).
