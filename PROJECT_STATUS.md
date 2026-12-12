@@ -32,7 +32,7 @@ See [docs/testing.md](docs/testing.md) for exact commands, results and the disti
 
 ## Comprehensive overhaul (Claude Code, 2026-12-12)
 
-Branch `feat/comprehensive-overhaul`, based on `feat/integration` `c7d93b0`, with a PR against `feat/integration` for Codex to review and integrate. Nothing was merged, force-pushed or deleted. Full findings are in [docs/overhaul-audit.md](docs/overhaul-audit.md).
+Branch `feat/comprehensive-overhaul`, based on `feat/integration` `c7d93b0`, with [PR #9](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/9) against `feat/integration` for Codex to review and integrate. Nothing was merged, force-pushed or deleted. Full findings are in [docs/overhaul-audit.md](docs/overhaul-audit.md).
 
 - **Data integrity:** approve, cancel and recovery, plus report status changes and deletion that close claims, now run in MongoDB transactions. **MongoDB must run as a replica set** (Atlas already does); startup refuses a standalone server.
 - **Security:** 72-byte bcrypt password limit; cross-site write rejection (`CROSS_SITE_REQUEST`); closed reports private to their owner.
