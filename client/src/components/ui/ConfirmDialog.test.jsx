@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
 
 function renderDialog(props = {}) {
@@ -24,6 +24,10 @@ function renderDialog(props = {}) {
 }
 
 describe('ConfirmDialog', () => {
+  afterEach(() => {
+    document.body.style.overflow = '';
+  });
+
   it('keeps focus in the note when the parent re-renders', async () => {
     const user = userEvent.setup();
     const { rerenderDialog } = renderDialog();
@@ -64,5 +68,31 @@ describe('ConfirmDialog', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
     unmount();
     expect(opener).toHaveFocus();
+  });
+
+  it('links aria-describedby, exposes a 44px close button target, and restores body scroll lock', () => {
+    document.body.style.overflow = 'auto';
+    const { rerenderDialog, unmount } = renderDialog();
+
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-describedby', 'confirm-dialog-description');
+    expect(document.getElementById('confirm-dialog-description')).toHaveTextContent(
+      'The claimant will be told.',
+    );
+
+    const closeButton = screen.getByRole('button', { name: 'Close dialog' });
+    expect(closeButton.className).toContain('min-h-11');
+    expect(closeButton.className).toContain('min-w-11');
+
+    expect(document.body.style.overflow).toBe('hidden');
+
+    rerenderDialog({ open: false });
+    expect(document.body.style.overflow).toBe('auto');
+
+    rerenderDialog({ open: true });
+    expect(document.body.style.overflow).toBe('hidden');
+
+    unmount();
+    expect(document.body.style.overflow).toBe('auto');
   });
 });

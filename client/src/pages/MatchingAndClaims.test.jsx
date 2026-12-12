@@ -176,6 +176,8 @@ describe('Matching results, private claim submission, and finder review', () => 
     expect(
       await screen.findByText('Photo of my dog behind the college ID card.'),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Claim by Asha Rao' })).toBeInTheDocument();
+    expect(screen.queryByText(/Finder:\s*Rohan Mehta/i)).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Approve claim' }));
     const approveDialog = screen.getByRole('dialog');
@@ -198,6 +200,127 @@ describe('Matching results, private claim submission, and finder review', () => 
 
     await waitFor(() => {
       expect(postSpy).toHaveBeenCalledWith('/claims/claim1/confirm-recovery', {});
+    });
+  });
+
+  it('forwards owned lostReportId from matches to claims and ignores unowned query IDs (AUD-11)', async () => {
+    const user = userEvent.setup();
+    const myLostReport = {
+      id: 'lost-owned-1',
+      type: 'lost',
+      title: 'Blue campus backpack',
+      description: 'Navy blue canvas backpack with maths textbook.',
+      category: 'bags',
+      color: 'blue',
+      location: { area: 'Science Block', city: 'Pune' },
+      eventDate: '2026-12-08T00:00:00.000Z',
+      status: 'open',
+      photos: [],
+      owner: { id: 'claimant1', name: 'Asha Rao' },
+      createdAt: '2026-12-08T09:00:00.000Z',
+    };
+
+    const otherFoundReport = {
+      ...foundReport,
+      id: 'found-match-1',
+      title: 'Found blue backpack',
+    };
+
+    vi.spyOn(apiClient, 'get').mockImplementation((url) => {
+      if (url === '/auth/me') {
+        return Promise.resolve({
+          data: { data: { user: { id: 'claimant1', name: 'Asha Rao' } } },
+        });
+      }
+      if (url === `/reports/${myLostReport.id}`) {
+        return Promise.resolve({ data: { data: myLostReport } });
+      }
+      if (url === `/reports/${otherFoundReport.id}`) {
+        return Promise.resolve({ data: { data: otherFoundReport } });
+      }
+      if (url === `/reports/${myLostReport.id}/matches`) {
+        return Promise.resolve({
+          data: {
+            data: [
+              {
+                report: {
+                  id: otherFoundReport.id,
+                  type: 'found',
+                  title: otherFoundReport.title,
+                  location: otherFoundReport.location,
+                  eventDate: otherFoundReport.eventDate,
+                },
+                score: 91,
+                breakdown: {
+                  category: { weight: 0.25, score: 1, reason: 'Same category: bags' },
+                },
+              },
+            ],
+            meta: { count: 1, note: 'Similarity is a suggestion, not proof of ownership.' },
+          },
+        });
+      }
+      if (url === `/reports/${otherFoundReport.id}/matches`) {
+        return Promise.resolve({
+          data: { data: [], meta: { count: 0, note: 'Similarity note' } },
+        });
+      }
+      if (url === '/reports/mine') {
+        return Promise.resolve({
+          data: {
+            data: [{ id: myLostReport.id, title: myLostReport.title }],
+            meta: { page: 1, limit: 25, total: 1, totalPages: 1 },
+          },
+        });
+      }
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({
+      data: { data: { id: 'claim-linked', status: 'pending' } },
+    });
+
+    const firstView = renderWithProviders(
+      <Routes>
+        <Route path="/reports/:id" element={<ReportDetailPage />} />
+      </Routes>,
+      { route: `/reports/${myLostReport.id}` },
+    );
+
+    const claimMatchLink = await screen.findByRole('link', { name: /Inspect & claim match/i });
+    expect(claimMatchLink).toHaveAttribute(
+      'href',
+      `/reports/${otherFoundReport.id}?lostReportId=${myLostReport.id}`,
+    );
+
+    await user.click(claimMatchLink);
+    expect(await screen.findByRole('heading', { name: otherFoundReport.title })).toBeInTheDocument();
+
+    const linkedSelect = await screen.findByLabelText(/Link your lost report/i);
+    await waitFor(() => {
+      expect(linkedSelect).toHaveValue(myLostReport.id);
+    });
+    firstView.unmount();
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/reports/:id" element={<ReportDetailPage />} />
+      </Routes>,
+      { route: `/reports/${otherFoundReport.id}?lostReportId=unowned-foreign-id` },
+    );
+
+    const secondSelect = await screen.findByLabelText(/Link your lost report/i);
+    expect(secondSelect).toHaveValue('');
+
+    await user.click(screen.getByLabelText(/Private proof of ownership/i));
+    await user.paste('Has my name written inside the front pocket flap above the zipper.');
+    await user.click(screen.getByRole('button', { name: 'Submit private claim' }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith(`/reports/${otherFoundReport.id}/claims`, {
+        evidence: 'Has my name written inside the front pocket flap above the zipper.',
+        lostReportId: undefined,
+      });
     });
   });
 });
