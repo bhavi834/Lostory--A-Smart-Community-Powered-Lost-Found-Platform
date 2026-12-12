@@ -41,7 +41,14 @@ async function report(type, title, description, photoPaths) {
   assert.match(page.url(), /\/reports\/[a-f0-9]{24}$/);
   const photos = page.locator('img[alt="' + title + '"]');
   await photos.first().waitFor();
-  assert.equal(await photos.first().evaluate((img) => img.complete && img.naturalWidth > 0), true);
+  // Wait for the download to settle; a broken or missing image still fails (naturalWidth stays 0).
+  const loaded = await photos.first().evaluate((img) => (img.complete
+    ? img.naturalWidth > 0
+    : new Promise((resolve) => {
+      img.addEventListener('load', () => resolve(img.naturalWidth > 0), { once: true });
+      img.addEventListener('error', () => resolve(false), { once: true });
+    })));
+  assert.equal(loaded, true);
   return page.url();
 }
 function log(label) { console.log('PASS', label); }
@@ -111,7 +118,9 @@ try {
   await login('demo-finder@example.com');
   await go('/notifications');
   await page.getByText('submitted an ownership claim').first().waitFor();
-  log('notifications');
+  // The owner's lost report matched this finder's found report, which raises a match alert.
+  await page.getByText(new RegExp(`"QA lost wallet ${stamp}", is \\d+% similar to your report "QA brown wallet ${stamp}"`)).first().waitFor();
+  log('claim and potential-match notifications');
   await go(`/reports/${foundId}/claims`);
   await page.getByText(evidence).waitFor();
   await page.getByRole('button', { name: 'Approve claim' }).first().click();
