@@ -70,6 +70,8 @@ const reportSchema = new mongoose.Schema(
 
 reportSchema.index({ status: 1, type: 1, category: 1, eventDate: -1 });
 reportSchema.index({ owner: 1, createdAt: -1 });
+// Serves the default browse query (open reports, newest first) without an in-memory sort.
+reportSchema.index({ status: 1, createdAt: -1, _id: -1 });
 reportSchema.index(
   { title: 'text', description: 'text', 'location.area': 'text', 'location.city': 'text' },
   { weights: { title: 3 }, name: 'report_text_search' },
