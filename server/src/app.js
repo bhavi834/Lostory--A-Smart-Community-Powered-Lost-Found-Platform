@@ -45,6 +45,8 @@ export function createApp() {
 
   if (config.isProduction) {
     if (!existsSync(clientIndex)) throw new Error('Production client build is missing. Run npm run build in client/.');
+    // Vite puts a content hash in every file name under assets/, so those can be cached for good.
+    app.use('/assets', express.static(path.join(clientDist, 'assets'), { immutable: true, maxAge: '1y' }));
     app.use(express.static(clientDist, { index: false, maxAge: '1h' }));
     app.use((req, res, next) => {
       if (req.method === 'GET' && !req.path.startsWith('/api') && !req.path.startsWith('/uploads') && req.get('accept')?.includes('text/html')) {
