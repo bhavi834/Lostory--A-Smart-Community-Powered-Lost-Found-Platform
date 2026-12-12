@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config/env.js';
 import { errorHandler, routeNotFound } from './middleware/errorHandler.js';
+import { rejectCrossSiteRequests } from './middleware/crossSite.js';
 import { createApiLimiter, createAuthLimiter } from './middleware/rateLimit.js';
 import { apiRouter } from './routes/index.js';
 import { uploadDir } from './utils/photoStorage.js';
@@ -40,7 +41,7 @@ export function createApp() {
   const authLimiter = createAuthLimiter();
   app.use('/api/auth/login', authLimiter);
   app.use('/api/auth/register', authLimiter);
-  app.use('/api', createApiLimiter(), apiRouter);
+  app.use('/api', rejectCrossSiteRequests, createApiLimiter(), apiRouter);
 
   if (config.isProduction) {
     if (!existsSync(clientIndex)) throw new Error('Production client build is missing. Run npm run build in client/.');

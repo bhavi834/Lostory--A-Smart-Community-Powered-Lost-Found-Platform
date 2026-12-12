@@ -7,7 +7,7 @@ const envSchema = z
     MONGODB_URI: z.string().optional(),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long'),
     SESSION_TTL_HOURS: z.coerce.number().int().positive().default(168),
-    CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+    CLIENT_ORIGIN: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
     COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
     BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
     UPLOAD_DIR: z.string().default('uploads'),
