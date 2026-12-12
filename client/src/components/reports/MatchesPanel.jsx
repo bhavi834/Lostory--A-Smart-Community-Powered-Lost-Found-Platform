@@ -151,18 +151,19 @@ export function MatchesPanel({ report }) {
                 {breakdown ? (
                   <dl className="mt-4 grid gap-2 border-t border-border-hairline pt-3 sm:grid-cols-2">
                     {Object.entries(breakdown).map(([signalKey, detail]) => (
-                      <div key={signalKey} className="rounded-md bg-surface px-3 py-2 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <dt className="font-semibold text-ink">
-                            {SIGNAL_LABELS[signalKey] ?? signalKey} (
-                            {Math.round(detail.weight * 100)}
-                            %)
-                          </dt>
-                          <dd className="font-medium text-brand-blue">
-                            {Math.round(detail.score * 100)}%
-                          </dd>
-                        </div>
-                        <p className="mt-0.5 text-ink-secondary">{detail.reason}</p>
+                      <div
+                        key={signalKey}
+                        className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-md bg-surface px-3 py-2 text-xs"
+                      >
+                        <dt className="font-semibold text-ink">
+                          {SIGNAL_LABELS[signalKey] ?? signalKey} (
+                          {Math.round(detail.weight * 100)}
+                          %)
+                        </dt>
+                        <dd className="font-medium text-brand-blue">
+                          {Math.round(detail.score * 100)}%
+                        </dd>
+                        <dd className="col-span-2 mt-0.5 text-ink-secondary">{detail.reason}</dd>
                       </div>
                     ))}
                   </dl>

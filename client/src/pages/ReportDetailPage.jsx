@@ -247,24 +247,23 @@ function ReportDetailContent({ id }) {
             <h1 className="mt-3 text-2xl font-bold text-ink">{report.title}</h1>
 
             <dl className="mt-5 space-y-3 border-t border-border-hairline pt-4 text-sm">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-violet" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">Location</dt>
-                  <dd className="text-ink">
-                    {report.location?.area}, {report.location?.city}
-                  </dd>
-                </div>
+              {/* The icon sits inside the <dt>, so each <div> holds only a term and its value. */}
+              <div className="relative pl-6.5">
+                <dt className="text-xs font-medium text-ink-muted">
+                  <MapPin className="absolute left-0 top-0.5 h-4 w-4 text-brand-violet" aria-hidden="true" />
+                  Location
+                </dt>
+                <dd className="text-ink">
+                  {report.location?.area}, {report.location?.city}
+                </dd>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">
-                    {report.type === 'lost' ? 'Date lost' : 'Date found'}
-                  </dt>
-                  <dd className="text-ink">{formatDate(report.eventDate)}</dd>
-                </div>
+              <div className="relative pl-6.5">
+                <dt className="text-xs font-medium text-ink-muted">
+                  <Calendar className="absolute left-0 top-0.5 h-4 w-4 text-brand-blue" aria-hidden="true" />
+                  {report.type === 'lost' ? 'Date lost' : 'Date found'}
+                </dt>
+                <dd className="text-ink">{formatDate(report.eventDate)}</dd>
               </div>
 
               {colorMeta ? (

@@ -217,10 +217,13 @@ export function NotificationsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         {!notification.read ? (
-                          <span
-                            className="inline-block h-2 w-2 rounded-full bg-brand-blue"
-                            aria-label="Unread"
-                          />
+                          <>
+                            <span
+                              className="inline-block h-2 w-2 rounded-full bg-brand-blue"
+                              aria-hidden="true"
+                            />
+                            <span className="sr-only">Unread</span>
+                          </>
                         ) : (
                           <Bell className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
                         )}

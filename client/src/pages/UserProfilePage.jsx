@@ -233,30 +233,42 @@ function UserProfileContent({ id }) {
                 {profile.stats?.recovered ?? 0}
               </dd>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                setConnectionsView((prev) => (prev === 'followers' ? null : 'followers'))
-              }
-              className="rounded-lg bg-canvas px-4 py-3 text-left hover:bg-surface-subtle"
-            >
+            <div className="relative rounded-lg bg-canvas px-4 py-3 hover:bg-surface-subtle">
               <dt className="text-xs font-medium text-ink-muted">Followers</dt>
               <dd className="mt-0.5 text-lg font-bold text-brand-violet">
-                {profile.stats?.followers ?? 0}
+                {/* The ::after layer stretches the button over the whole card. */}
+                <button
+                  type="button"
+                  aria-expanded={connectionsView === 'followers'}
+                  aria-controls="profile-connections"
+                  onClick={() =>
+                    setConnectionsView((prev) => (prev === 'followers' ? null : 'followers'))
+                  }
+                  className="after:absolute after:inset-0 after:rounded-lg"
+                >
+                  {profile.stats?.followers ?? 0}
+                  <span className="sr-only"> — show followers</span>
+                </button>
               </dd>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setConnectionsView((prev) => (prev === 'following' ? null : 'following'))
-              }
-              className="rounded-lg bg-canvas px-4 py-3 text-left hover:bg-surface-subtle"
-            >
+            </div>
+            <div className="relative rounded-lg bg-canvas px-4 py-3 hover:bg-surface-subtle">
               <dt className="text-xs font-medium text-ink-muted">Following</dt>
               <dd className="mt-0.5 text-lg font-bold text-brand-blue">
-                {profile.stats?.following ?? 0}
+                {/* The ::after layer stretches the button over the whole card. */}
+                <button
+                  type="button"
+                  aria-expanded={connectionsView === 'following'}
+                  aria-controls="profile-connections"
+                  onClick={() =>
+                    setConnectionsView((prev) => (prev === 'following' ? null : 'following'))
+                  }
+                  className="after:absolute after:inset-0 after:rounded-lg"
+                >
+                  {profile.stats?.following ?? 0}
+                  <span className="sr-only"> — show following</span>
+                </button>
               </dd>
-            </button>
+            </div>
           </dl>
 
           {editing ? (
@@ -347,7 +359,7 @@ function UserProfileContent({ id }) {
           ) : null}
 
           {connectionsView ? (
-            <div className="mt-6 border-t border-border-hairline pt-5">
+            <div id="profile-connections" className="mt-6 border-t border-border-hairline pt-5">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-ink capitalize">{connectionsView}</h2>
                 <button

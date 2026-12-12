@@ -42,29 +42,37 @@ export function ReportCard({ report }) {
 
         <p className="mt-1.5 line-clamp-2 text-sm text-ink-secondary">{report.description}</p>
 
-        <dl className="mt-auto space-y-1.5 pt-4 text-xs text-ink-secondary">
-          <div className="flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+        {/* One <div> per term/value pair, as <dl> allows; icons stand in for the visible labels. */}
+        <dl className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 pt-4 text-xs text-ink-secondary">
+          <div className="col-span-2 flex items-center gap-1.5">
+            <dt>
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
+              <span className="sr-only">Location</span>
+            </dt>
             <dd className="truncate">
               {report.location?.area}, {report.location?.city}
             </dd>
           </div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <dt>
               <Calendar className="h-3.5 w-3.5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <dd>{formatDate(report.eventDate)}</dd>
-            </div>
-            {colorMeta ? (
-              <div className="flex items-center gap-1.5">
+              <span className="sr-only">{report.type === 'lost' ? 'Date lost' : 'Date found'}</span>
+            </dt>
+            <dd>{formatDate(report.eventDate)}</dd>
+          </div>
+          {colorMeta ? (
+            <div className="flex items-center gap-1.5">
+              <dt>
                 <span
                   aria-hidden="true"
-                  className="inline-block h-2.5 w-2.5 rounded-full border border-border-strong"
+                  className="block h-2.5 w-2.5 rounded-full border border-border-strong"
                   style={{ background: colorMeta.swatch }}
                 />
-                <span>{colorMeta.label}</span>
-              </div>
-            ) : null}
-          </div>
+                <span className="sr-only">Colour</span>
+              </dt>
+              <dd>{colorMeta.label}</dd>
+            </div>
+          ) : null}
         </dl>
       </div>
     </article>

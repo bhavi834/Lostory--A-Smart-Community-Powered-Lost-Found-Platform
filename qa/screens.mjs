@@ -15,6 +15,14 @@ const problems = [];
 
 async function capture(page, name, width) {
   await page.waitForLoadState('networkidle');
+  // Photos use loading="lazy"; scroll through the page so full-page shots show them.
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 600) {
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(100);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForLoadState('networkidle');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   if (overflow > 0) problems.push(`${name}@${width}: horizontal overflow ${overflow}px`);
   await page.screenshot({ path: path.join(outDir, `${label}-${name}-${width}.png`), fullPage: true });
