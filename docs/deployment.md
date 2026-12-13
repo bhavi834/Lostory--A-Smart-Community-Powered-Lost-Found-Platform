@@ -16,6 +16,51 @@ This layout works with the existing relative `/api` and `/uploads` URLs and `Sam
 
 ## Bhavya's account and host setup
 
+### Render Blueprint prepared in this repository
+
+[`render.yaml`](../render.yaml) defines one Node 22 web service on `feat/integration`, with the built React
+client served by Express, a persistent photo disk at `/var/data`, and
+`/api/health/ready` as its database-aware health check. Auto-deploy is off. The Blueprint
+uses a paid compute plan because Render requires one for a persistent disk. It has not been
+deployed or linked to an account.
+
+After genuine Code0 work is integrated and Bhavya approves any paid hosting resource:
+
+1. In MongoDB Atlas, create a replica-set cluster, a dedicated application database user,
+   and a network access rule for the chosen host. Copy the TLS `mongodb+srv://` connection
+   string, including the application database name. Keep it in the host's secret manager.
+2. In Render, create a Blueprint from this repository's `feat/integration` branch and review the
+   `render.yaml` plan and disk before accepting any paid resource. Supply `MONGODB_URI`
+   and `CLIENT_ORIGIN` when prompted. `CLIENT_ORIGIN` must be the exact HTTPS origin
+   users will visit, such as `https://lostory.onrender.com`, with no path or trailing slash.
+   If using a custom domain, use that domain as the canonical origin.
+3. Confirm the service's proxy count is one before keeping `TRUST_PROXY=1`. Review the
+   generated `JWT_SECRET` in Render's secret settings; never put it in source control.
+   The platform supplies `PORT`. Keep `COOKIE_SAME_SITE=lax` for this same-origin layout.
+4. Deploy manually after approving the plan. Set the public URL to HTTPS, then run the
+   hosted smoke checks below. Upload a test photo, restart the service, and verify the
+   same URL still serves it. Record the URL and results in PR #7. Once Bhavya approves
+   and merges #7 into `main`, switch the service branch to `main` and deploy that exact
+   merge commit manually.
+
+For Railway, create one service from the same repository and `feat/integration` branch. Use the
+Blueprint's build and start commands, attach a persistent volume mounted at
+`/var/data`, set `UPLOAD_DIR=/var/data/uploads`, and configure the same variables.
+Set the health-check path to `/api/health/ready`, enable the generated HTTPS domain,
+and set `CLIENT_ORIGIN` to that exact origin. Railway supplies `PORT`; verify its proxy
+hop count before setting `TRUST_PROXY`. Run the same hosted smoke checks. No Railway
+service or volume has been provisioned.
+
+Required production variables: `NODE_ENV=production`, `MONGODB_URI` (secret; Atlas
+replica set), `JWT_SECRET` (secret; at least 32 characters), `CLIENT_ORIGIN` (explicit
+HTTPS origin), `COOKIE_SAME_SITE=lax`, `UPLOAD_DIR` (persistent volume path), and
+`TRUST_PROXY` (actual trusted proxy hops). `PORT` comes from the host. The Blueprint
+also pins `NODE_VERSION=22` and `BCRYPT_ROUNDS=12`. Optional tuning variables are
+`SESSION_TTL_HOURS`, `RATE_LIMIT_MAX`, and `AUTH_RATE_LIMIT_MAX`; see
+[`server/.env.example`](../server/.env.example).
+
+### General host requirements
+
 1. Provision one Node 22 service that can deploy the repository root and keep a writable volume mounted for photos. Configure a domain and valid HTTPS certificate at its proxy. Do not use an ephemeral filesystem for `UPLOAD_DIR`.
 2. Provision MongoDB **as a replica set**, because claim actions use multi-document transactions. Every Atlas cluster, including the free tier, is a replica set. A self-hosted `mongod` needs `--replSet` and a one-time `rs.initiate()`. The server checks this at startup and exits with an explanation if the database is standalone. Restrict network access to the service, and create a database/user with only this application's required access. Save the complete connection string in the host's secret manager as `MONGODB_URI`.
 3. Set `NODE_ENV=production`, `PORT` to the service's assigned port, `CLIENT_ORIGIN=https://<your-domain>` (required: production refuses to start without it), `JWT_SECRET` to at least 32 random characters, `COOKIE_SAME_SITE=lax`, `TRUST_PROXY` to the actual number of trusted reverse proxies, and `UPLOAD_DIR` to the mounted volume's absolute path. Keep `BCRYPT_ROUNDS` at 10 or higher. `RATE_LIMIT_MAX` (default 300 requests per 15 minutes per IP) is shared by everyone behind one address, so raise it for a campus or office NAT. Do not commit values or set them as `VITE_*` variables.

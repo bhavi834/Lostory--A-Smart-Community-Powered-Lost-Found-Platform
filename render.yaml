@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: lostory
+    runtime: node
+    plan: 0.5c-512mb
+    branch: feat/integration
+    autoDeployTrigger: off
+    buildCommand: npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server --omit=dev
+    startCommand: npm start --prefix server
+    healthCheckPath: /api/health/ready
+    disk:
+      name: lostory-photos
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: COOKIE_SAME_SITE
+        value: lax
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: TRUST_PROXY
+        value: 1
+      - key: BCRYPT_ROUNDS
+        value: 12

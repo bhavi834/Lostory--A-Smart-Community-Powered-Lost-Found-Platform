@@ -7,18 +7,18 @@
 - [x] Chrome workflow 13/13 with three users on a same-origin production build; axe WCAG 2.2 A/AA clean; no overflow at seven widths.
 - [x] Official logo and architecture assets unchanged (SHA-256 checked).
 - [x] Code0-reserved files and `CODE0_USAGE.md` unchanged by the integration.
-- [ ] CI green on the final pushed `feat/integration` commit (recorded on PR #7).
+- [x] CI green on `58450e1`: run `49085152746` completed backend and frontend package installs, lint, tests and client build. Recheck after any later integration commit.
 - [ ] Bhavya independently verifies and records Code0 Activity 1; genuine Activities 2 and 3 run and are verified before their changes are included.
 - [ ] Bhavya chooses and provisions a host with a persistent photo volume, MongoDB (replica set), HTTPS and secrets, then records hosted smoke checks and the URL ([deployment](deployment.md)).
 
 ## Main merge plan
 
-Checked on 2026-12-13: `main` (`e501914`) and the head of every open PR (#1–#6, #8, #9, #10) are ancestors of the `feat/integration` head. [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) therefore contains all of them, and merging it cannot conflict with `main`.
+Checked on 2026-12-13: `main` (`e501914`) and the heads of all development PRs #1–#6 and #10 are ancestors of `feat/integration` at `58450e1`. PRs #8 and #9 are already merged there. [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) contains all accepted work. The older PRs remain open against their original bases until Bhavya approves closing them as superseded; none should be merged directly into `main` before final release approval.
 
 1. Wait for genuine Code0 Activity 2 and 3 work, if it is to be included. Base those branches on the latest `feat/integration`, open PRs against it, review, and merge them there first.
 2. Confirm CI is green on the final `feat/integration` commit and that the PR #7 diff is the expected one.
 3. Bhavya marks PR #7 ready for review and, **only with Bhavya's explicit approval**, merges it into `main` with a **merge commit** (not squash or rebase, which would rewrite the reviewed history).
-4. Afterwards, PRs whose head is now in their base branch may close automatically as merged. Close any that remain open with a comment pointing to PR #7. Delete no branches until the assessment is complete.
+4. After Bhavya approves the superseded-PR resolution, close remaining development PRs with individual audit comments pointing to #7. If approval comes only after #7 merges, verify which PRs GitHub has closed automatically and comment on the remainder. Delete no branches until the assessment is complete.
 
 The older one-PR-at-a-time sequence (#5, #1, #2, #3, #6, #4) is no longer needed: it would reach the same tree with more retargeting and more chances of duplicate commits.
 
