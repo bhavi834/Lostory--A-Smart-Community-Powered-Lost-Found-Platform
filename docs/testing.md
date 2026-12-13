@@ -97,7 +97,7 @@ Branch `feat/comprehensive-overhaul`. Findings, fixes and measurements are in
 
 | File | What it proves |
 |---|---|
-| `server/tests/claims.consistency.test.js` | A failure injected at any step of approve, cancel or recovery, or while a report change closes claims, leaves no partial state (3 of 4 failed before transactions) |
+| `server/tests/claims.consistency.test.js` | A failure injected at any step of approve, cancel or recovery, or while a report change closes claims, leaves no partial state (3 of 4 failed before transactions). Cancel and recovery on an unlocked report return 409 with nothing written. A claim submitted while its report is closed or deleted is refused, not left pending |
 | `server/tests/security.test.js` | 72-byte bcrypt limit (accents allowed below it); cross-site writes rejected by `Origin`/`Sec-Fetch-Site`, same-site and non-browser requests allowed; closed reports hidden from non-owners and from public profile counts |
 | `server/tests/shutdown.test.js` | Real server process: health 200, then SIGTERM gives exit code 0 and the shutdown log line. Skipped on Windows; passes in CI on Linux (run 48950186583: `✓ tests/shutdown.test.js (1 test)`) |
 | `server/tests/indexes.test.js` | The default browse query uses an index, with no in-memory SORT stage (fails without the new index) |
@@ -109,7 +109,7 @@ Branch `feat/comprehensive-overhaul`. Findings, fixes and measurements are in
 ### Recorded runs
 | Command | Actual result |
 |---|---|
-| `cd server && npm run lint && npm test` (Windows) | lint clean · 11 files: **98 passed, 1 skipped** (shutdown is Linux-only) |
+| `cd server && npm run lint && npm test` (Windows) | lint clean · 11 files: **102 passed, 1 skipped** (shutdown is Linux-only) |
 | CI, every commit on the branch | backend and frontend jobs green; the Linux backend job runs the shutdown test |
 | `cd client && npm run lint && npm test` | lint clean · 7 files, **16/16 passed** |
 | `cd client && npm run build` | main chunk `396.14 kB` (`126.24 kB` gzip) |
@@ -130,3 +130,13 @@ event; a broken image still fails.
   requests per 15 minutes. For local QA runs only, start the API with a higher `RATE_LIMIT_MAX`.
 - **Disk space:** each in-memory MongoDB uses a temporary `mongo-mem-*` folder (about 200 MB). A
   killed process leaves its folder behind; remove the ones no running `mongod` uses.
+
+### Concurrency stress (not committed; 2026-12-13)
+Real HTTP against a single-node replica set, with temporary data on `E:`:
+- 10 rounds × 8 parallel approvals of different claims on one report, and 10 rounds × 8 of the same
+  claim: every round gave exactly one 200, seven 409s and one notification.
+- 30 rounds of 4 claim submissions racing a report close, and 30 racing a delete: 0 inconsistent
+  rounds. The previous code was inconsistent in 30/30 for both.
+
+This scratch check is not a Code0 activity. Code0's Reserved Activity 2 (a committed concurrent
+same-claim approval regression in `claims.test.js`) remains Code0's.

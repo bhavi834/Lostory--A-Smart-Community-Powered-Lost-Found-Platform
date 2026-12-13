@@ -172,6 +172,14 @@ and the remaining pending claims on the item are rejected, all in one transactio
 are sent only after the transaction commits. `tests/claims.consistency.test.js` injects a failure
 at each step and checks that nothing partial is left behind.
 
+Submitting a claim is also a transaction. It creates the claim and conditionally writes the
+report (`status: 'open'`), so a concurrent close or delete either rejects the new claim or makes
+the submission fail with 409. A claim is never left pending on a closed or deleted report.
+
+**Limitation:** notifications are written after commit and are not part of the transaction. A
+failed notification is logged and does not undo the action; if the process crashes between
+commit and notification, that alert is lost. The claim and report state stays consistent.
+
 ## 6. Matching engine
 
 `services/matching.service.js` compares a report with **open** reports of the **opposite type**,

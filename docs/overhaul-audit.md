@@ -135,6 +135,41 @@ signed in, at 390 and 1,440 px. Fixed in `ddfbb55`:
   1.9 ms median**, with no SORT stage. `server/tests/indexes.test.js` asserts the plan and fails
   without the index.
 
+### 13. A claim could be left pending on a report that was being closed or deleted (P1)
+- **Evidence:** `submitClaim` checked that the report was open, then created the claim in a
+  separate step. A close or delete in between left a pending claim on a closed report, or an
+  orphaned claim on a deleted one, and the request still returned 201. Measured with real parallel
+  HTTP requests against a replica set (4 submissions racing 1 close or delete, 30 rounds each): the
+  previous code was inconsistent in **30/30** rounds for both. Two deterministic tests in
+  `claims.consistency.test.js` failed (201 instead of 409).
+- **Fix:** the claim is created in a transaction that also conditionally writes the report
+  (`status: 'open'`). A concurrent close or delete writes the same document, so MongoDB serialises
+  them: either the claim lands first and the close rejects it, or the submission gets 409 and
+  nothing is stored. After the fix: **0/30** inconsistent rounds for both races, and the tests pass.
+
+### 14. Cancel and recovery assumed the report was locked (P3)
+- **Evidence:** if an approved claim's report was not `claim_approved` (for example after a manual
+  database edit), recovery crashed with **500** (`closePendingClaims(null)`). Cancel returned
+  **200** with the claim cancelled and the report left unchanged.
+- **Fix:** both throw 409 (`INVALID_STATE`) inside the transaction, so nothing is written. Two
+  regression tests cover this; both failed before the fix (500 and 200).
+
+### Transaction verification (independent re-run, 2026-12-13)
+- Mongoose `connection.transaction()` wraps the driver's `withTransaction`. It retries transient
+  write conflicts, resets document state between attempts and always ends the session. The
+  transaction callbacks only issue session-bound queries and never mutate shared in-memory state,
+  so a retry repeats no side effect.
+- Stress run with real HTTP against a single-node replica set: 10 rounds of 8 simultaneous
+  approvals of **different** claims on one report, and 10 rounds of 8 simultaneous approvals of the
+  **same** claim. Every round gave exactly one 200 and seven 409s, one approved claim, the report
+  locked, and exactly **one** approval notification.
+- An unreachable database exits with code 1 after the 10 s server-selection timeout. A standalone
+  `mongod` is rejected at startup with setup instructions.
+- **Notifications are not atomic with the transaction.** They are written after commit. A
+  notification failure is logged and does not undo the action, and a crash between commit and
+  notification loses that notification. The claim and report state is always consistent; only the
+  alert can be missing.
+
 ### 12. Smaller fixes
 - `client/vite.config.js` reads `LOSTORY_API_URL`, so a second preview can proxy to an API on another
   port without touching the copy on 5173. Node globals were added to ESLint for `*.config.js`.
@@ -179,7 +214,7 @@ signed in, at 390 and 1,440 px. Fixed in `ddfbb55`:
 ## After
 | Check | Result |
 |---|---|
-| `server`: `npm run lint && npm test` | lint clean · 11 files: 98 passed, 1 skipped (shutdown, Windows only; it runs in CI) |
+| `server`: `npm run lint && npm test` | Windows: lint clean · 11 files: **102 passed, 1 skipped** (shutdown is Linux-only). Linux (CI): the shutdown test runs too |
 | `client`: `npm run lint && npm test` | lint clean · 7 files, 16/16 passed |
 | `client`: `npm run build` | main chunk 396.14 kB (126.24 kB gzip) |
 | `server`: `npm run smoke:production` | 6 checks passed |
