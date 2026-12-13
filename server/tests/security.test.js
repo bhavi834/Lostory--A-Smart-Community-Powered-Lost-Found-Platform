@@ -2,6 +2,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { isTrustedRequest } from '../src/middleware/crossSite.js';
 import { Report } from '../src/models/Report.js';
 import { createUser, reportInput } from './support/factories.js';
 
@@ -130,5 +131,29 @@ describe('production configuration', () => {
   it('accepts production with an explicit CLIENT_ORIGIN', async () => {
     const result = await loadConfigWith({ NODE_ENV: 'production', CLIENT_ORIGIN: 'https://lostory.example' });
     expect(result.status).toBe(0);
+  });
+});
+
+describe('cross-site rules when cookies are sent cross-site (SameSite=None)', () => {
+  const fakeRequest = (headers, cookies = {}) => ({
+    protocol: 'https',
+    cookies,
+    get: (name) => ({ host: 'api.lostory.example', ...headers })[name.toLowerCase()],
+  });
+  const none = { sameSite: 'none', clientOrigins: ['https://lostory.example'] };
+  const lax = { sameSite: 'lax', clientOrigins: ['https://lostory.example'] };
+  const session = { lostory_token: 'signed-token' };
+
+  it('rejects a cookie-carrying write that has no Origin header', () => {
+    expect(isTrustedRequest(fakeRequest({}, session), none)).toBe(false);
+  });
+
+  it('still accepts the configured client origin and cookie-less clients', () => {
+    expect(isTrustedRequest(fakeRequest({ origin: 'https://lostory.example' }, session), none)).toBe(true);
+    expect(isTrustedRequest(fakeRequest({}), none)).toBe(true);
+  });
+
+  it('keeps the SameSite=Lax default lenient for header-less requests', () => {
+    expect(isTrustedRequest(fakeRequest({}, session), lax)).toBe(true);
   });
 });
