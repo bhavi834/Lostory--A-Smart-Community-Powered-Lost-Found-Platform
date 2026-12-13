@@ -28,6 +28,7 @@ export function EditReportPage() {
   const [queuedPhotos, setQueuedPhotos] = useState([]);
   const [photoFeedback, setPhotoFeedback] = useState('');
   const [photoError, setPhotoError] = useState('');
+  const [partialSaveNotice, setPartialSaveNotice] = useState('');
 
   if (isLoading) {
     return (
@@ -84,6 +85,8 @@ export function EditReportPage() {
     : null;
 
   async function handleUpdate(payload) {
+    setPartialSaveNotice('');
+    setPhotoError('');
     try {
       await updateMutation.mutateAsync({
         title: payload.title,
@@ -93,15 +96,32 @@ export function EditReportPage() {
         location: payload.location,
         eventDate: payload.eventDate,
       });
-      navigate(`/reports/${report.id}`);
     } catch {
-      // Displayed via serverError
+      // Displayed via serverError on ReportForm; queuedPhotos stay untouched.
+      return;
     }
+
+    if (queuedPhotos.length > 0) {
+      try {
+        await addPhotosMutation.mutateAsync(queuedPhotos);
+        setQueuedPhotos([]);
+      } catch (err) {
+        const message = parseApiError(err, 'Could not upload queued photos.').message;
+        setPhotoError(message);
+        setPartialSaveNotice(
+          'Your report details were saved, but the queued photos could not be uploaded. Nothing was discarded—retry uploading below or remove the pending photos.',
+        );
+        return;
+      }
+    }
+
+    navigate(`/reports/${report.id}`);
   }
 
   async function handleUploadPhotos() {
     if (queuedPhotos.length === 0) return;
     setPhotoError('');
+    setPartialSaveNotice('');
     setPhotoFeedback('');
     try {
       await addPhotosMutation.mutateAsync(queuedPhotos);
@@ -124,12 +144,13 @@ export function EditReportPage() {
   }
 
   const existingPhotos = report.photos ?? [];
+  const isBusy = updateMutation.isPending || addPhotosMutation.isPending;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <Link
         to={`/reports/${report.id}`}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
+        className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink sm:min-h-8"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to report
@@ -140,6 +161,12 @@ export function EditReportPage() {
         <p className="mt-1 text-sm text-ink-secondary">
           Updating your report automatically re-checks for matching listings.
         </p>
+
+        {partialSaveNotice ? (
+          <div className="mt-4">
+            <ErrorBanner title="Details saved, photo upload failed" message={partialSaveNotice} />
+          </div>
+        ) : null}
 
         <div className="mt-6">
           <ReportForm
@@ -155,89 +182,102 @@ export function EditReportPage() {
               eventDate: formatDateInput(report.eventDate),
             }}
             serverError={serverError}
-            isSubmitting={updateMutation.isPending}
-            submitLabel="Save changes"
+            isSubmitting={isBusy}
+            submitLabel={
+              queuedPhotos.length > 0
+                ? `Save changes & upload ${queuedPhotos.length} photo${queuedPhotos.length === 1 ? '' : 's'}`
+                : 'Save changes'
+            }
             onSubmit={handleUpdate}
-          />
+          >
+            <section
+              aria-labelledby="manage-photos-heading"
+              className="border-t border-border-hairline pt-6"
+            >
+              <h2 id="manage-photos-heading" className="text-base font-semibold text-ink">
+                Manage photos ({existingPhotos.length}/{MAX_PHOTOS})
+              </h2>
+
+              {photoFeedback ? (
+                <div className="mt-3">
+                  <SuccessBanner message={photoFeedback} onDismiss={() => setPhotoFeedback('')} />
+                </div>
+              ) : null}
+
+              {photoError ? (
+                <div className="mt-3">
+                  <ErrorBanner title="Photo update failed" message={photoError} />
+                </div>
+              ) : null}
+
+              {existingPhotos.length > 0 ? (
+                <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {existingPhotos.map((photo, index) => (
+                    <li
+                      key={photo.id}
+                      className="overflow-hidden rounded-lg border border-border-hairline bg-canvas"
+                    >
+                      <div className="aspect-square bg-surface-subtle">
+                        <img
+                          src={photo.url}
+                          alt={`${report.title} ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div className="flex justify-end px-2 py-1.5">
+                        <button
+                          type="button"
+                          disabled={removePhotoMutation.isPending || isBusy}
+                          onClick={() => handleRemoveExistingPhoto(photo.id)}
+                          aria-label={`Delete photo ${index + 1}`}
+                          className="inline-flex min-h-11 items-center gap-1 rounded px-2.5 py-1.5 text-xs font-medium text-rose-800 hover:bg-rose-50 disabled:opacity-50 sm:min-h-8 sm:py-1"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Delete
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-ink-secondary">No photos currently attached.</p>
+              )}
+
+              {existingPhotos.length < MAX_PHOTOS ? (
+                <div className="mt-5 border-t border-border-hairline pt-5">
+                  <PhotoPicker
+                    files={queuedPhotos}
+                    onChange={(nextFiles) => {
+                      setQueuedPhotos(nextFiles);
+                      setPartialSaveNotice('');
+                    }}
+                    existingCount={existingPhotos.length}
+                    disabled={isBusy}
+                    helperText={`You can add up to ${MAX_PHOTOS - existingPhotos.length} more photo(s).`}
+                  />
+                  {queuedPhotos.length > 0 ? (
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={handleUploadPhotos}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60 sm:min-h-10"
+                      >
+                        <Upload className="h-4 w-4 text-brand-blue" aria-hidden="true" />
+                        {addPhotosMutation.isPending ? 'Uploading…' : 'Upload queued photos only'}
+                      </button>
+                      <p className="text-xs text-ink-muted">
+                        Pending photos upload separately right after text details save when you
+                        submit.
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </section>
+          </ReportForm>
         </div>
       </div>
-
-      <section
-        aria-labelledby="manage-photos-heading"
-        className="rounded-xl border border-border-hairline bg-surface p-6 sm:p-8"
-      >
-        <h2 id="manage-photos-heading" className="text-lg font-semibold text-ink">
-          Manage photos ({existingPhotos.length}/{MAX_PHOTOS})
-        </h2>
-
-        {photoFeedback ? (
-          <div className="mt-3">
-            <SuccessBanner message={photoFeedback} onDismiss={() => setPhotoFeedback('')} />
-          </div>
-        ) : null}
-
-        {photoError ? (
-          <div className="mt-3">
-            <ErrorBanner title="Photo update failed" message={photoError} />
-          </div>
-        ) : null}
-
-        {existingPhotos.length > 0 ? (
-          <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {existingPhotos.map((photo, index) => (
-              <li
-                key={photo.id}
-                className="overflow-hidden rounded-lg border border-border-hairline bg-canvas"
-              >
-                <div className="aspect-square bg-surface-subtle">
-                  <img
-                    src={photo.url}
-                    alt={`${report.title} ${index + 1}`}
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <div className="flex justify-end px-2 py-1.5">
-                  <button
-                    type="button"
-                    disabled={removePhotoMutation.isPending}
-                    onClick={() => handleRemoveExistingPhoto(photo.id)}
-                    aria-label={`Delete photo ${index + 1}`}
-                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-rose-800 hover:bg-rose-50 disabled:opacity-50"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Delete
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-ink-secondary">No photos currently attached.</p>
-        )}
-
-        {existingPhotos.length < MAX_PHOTOS ? (
-          <div className="mt-5 border-t border-border-hairline pt-5">
-            <PhotoPicker
-              files={queuedPhotos}
-              onChange={setQueuedPhotos}
-              existingCount={existingPhotos.length}
-              disabled={addPhotosMutation.isPending}
-              helperText={`You can add up to ${MAX_PHOTOS - existingPhotos.length} more photo(s).`}
-            />
-            {queuedPhotos.length > 0 ? (
-              <button
-                type="button"
-                disabled={addPhotosMutation.isPending}
-                onClick={handleUploadPhotos}
-                className="mt-4 inline-flex items-center gap-2 rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue-deep disabled:opacity-60"
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                {addPhotosMutation.isPending ? 'Uploading…' : 'Upload selected photos'}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </section>
     </div>
   );
 }

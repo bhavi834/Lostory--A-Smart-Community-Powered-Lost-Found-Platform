@@ -390,4 +390,96 @@ describe('Notifications, dashboard, community workflows, and session handling', 
 
     expect(await screen.findByRole('heading', { name: 'Sign in to Lostory' })).toBeInTheDocument();
   });
+
+  it('keeps Browse reports inactive on /reports/new and /reports/:id/edit and active only on /reports (AUD-09)', async () => {
+    vi.spyOn(apiClient, 'get').mockImplementation((url) => {
+      if (url === '/auth/me') {
+        return Promise.resolve({ data: { data: { user: { id: 'u1', name: 'Asha Rao' } } } });
+      }
+      if (url === '/notifications') {
+        return Promise.resolve({ data: { data: [], meta: { unreadCount: 0 } } });
+      }
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    const user = userEvent.setup();
+    const firstNav = renderWithProviders(
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/reports" element={<h1>Browse destination</h1>} />
+          <Route path="/reports/new" element={<h1>New report route</h1>} />
+          <Route path="/reports/:id/edit" element={<h1>Edit report route</h1>} />
+        </Route>
+      </Routes>,
+      { route: '/reports/new' },
+    );
+
+    expect(await screen.findByRole('heading', { name: 'New report route' })).toBeInTheDocument();
+    const primaryNav = screen.getByRole('navigation', { name: 'Primary' });
+    const browseLink = within(primaryNav).getByRole('link', { name: 'Browse reports' });
+    expect(browseLink).not.toHaveAttribute('aria-current', 'page');
+
+    const reportButtons = screen.getAllByRole('link', { name: 'Report item' });
+    expect(reportButtons[0]).toHaveAttribute('aria-current', 'page');
+
+    await user.click(browseLink);
+    expect(await screen.findByRole('heading', { name: 'Browse destination' })).toBeInTheDocument();
+    expect(browseLink).toHaveAttribute('aria-current', 'page');
+    firstNav.unmount();
+
+    renderWithProviders(
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/reports/:id/edit" element={<h1>Edit target</h1>} />
+        </Route>
+      </Routes>,
+      { route: '/reports/rep1/edit' },
+    );
+    expect(await screen.findByRole('heading', { name: 'Edit target' })).toBeInTheDocument();
+    const secondNav = screen.getByRole('navigation', { name: 'Primary' });
+    expect(within(secondNav).getByRole('link', { name: 'Browse reports' })).not.toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it('requests explicit status=open on UserProfilePage Open reports tab while keeping closed private (AUD-15)', async () => {
+    const getSpy = vi.spyOn(apiClient, 'get').mockImplementation((url) => {
+      if (url === '/auth/me') {
+        return Promise.resolve({ data: { data: { user: { id: 'u1', name: 'Asha Rao' } } } });
+      }
+      if (url === '/users/u2') {
+        return Promise.resolve({
+          data: {
+            data: {
+              id: 'u2',
+              name: 'Rohan Mehta',
+              createdAt: '2026-12-01T10:00:00.000Z',
+              stats: { reports: 1, recovered: 0, followers: 0, following: 0 },
+              isFollowing: false,
+            },
+          },
+        });
+      }
+      if (url === '/reports') {
+        return Promise.resolve({ data: { data: [], meta: { page: 1, limit: 6, total: 0, totalPages: 1 } } });
+      }
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/users/:id" element={<UserProfilePage />} />
+      </Routes>,
+      { route: '/users/u2' },
+    );
+
+    expect(await screen.findByText('Rohan Mehta')).toBeInTheDocument();
+    await waitFor(() => {
+      const openCall = getSpy.mock.calls.find(
+        ([url, cfg]) => url === '/reports' && cfg?.params?.status === 'open',
+      );
+      expect(openCall?.[1]?.params).toEqual({ owner: 'u2', status: 'open', page: 1, limit: 6 });
+    });
+  });
 });

@@ -48,7 +48,7 @@ export function MyReportsPage() {
 
         <Link
           to="/reports/new"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep sm:min-h-10"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           New report
@@ -59,8 +59,9 @@ export function MyReportsPage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            aria-pressed={status === ''}
             onClick={() => updateParams({ status: '' })}
-            className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+            className={`inline-flex min-h-11 items-center rounded-lg px-3.5 py-1.5 text-sm font-semibold sm:min-h-9 ${
               status === ''
                 ? 'bg-brand-violet text-white'
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -72,8 +73,9 @@ export function MyReportsPage() {
             <button
               key={item.value}
               type="button"
+              aria-pressed={status === item.value}
               onClick={() => updateParams({ status: item.value })}
-              className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+              className={`inline-flex min-h-11 items-center rounded-lg px-3.5 py-1.5 text-sm font-semibold sm:min-h-9 ${
                 status === item.value
                   ? 'bg-brand-violet text-white'
                   : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -92,7 +94,7 @@ export function MyReportsPage() {
             id="my-reports-type"
             value={type}
             onChange={(event) => updateParams({ type: event.target.value })}
-            className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm text-ink"
+            className="min-h-11 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-sm text-ink sm:min-h-9"
           >
             <option value="">All types</option>
             {REPORT_TYPES.map((item) => (
@@ -104,7 +106,10 @@ export function MyReportsPage() {
         </div>
       </div>
 
-      <div className="mt-6">
+      <section aria-labelledby="my-reports-results-heading" className="mt-6">
+        <h2 id="my-reports-results-heading" className="sr-only">
+          Your filtered reports
+        </h2>
         {isLoading ? (
           <LoadingState label="Loading your reports…" />
         ) : isError ? (
@@ -124,7 +129,7 @@ export function MyReportsPage() {
             action={
               <Link
                 to="/reports/new"
-                className="rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep"
+                className="inline-flex min-h-11 items-center rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep sm:min-h-10"
               >
                 Create your first report
               </Link>
@@ -133,14 +138,14 @@ export function MyReportsPage() {
         ) : (
           <>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {reports.map((report) => (
-                <ReportCard key={report.id} report={report} />
+              {reports.map((report, index) => (
+                <ReportCard key={report.id} report={report} eager={index < 6} />
               ))}
             </div>
             <Pagination meta={meta} onPageChange={(nextPage) => updateParams({ page: nextPage })} />
           </>
         )}
-      </div>
+      </section>
     </div>
   );
 }

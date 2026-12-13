@@ -147,7 +147,7 @@ function ReportDetailContent({ id }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/reports"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ink-secondary hover:text-ink sm:min-h-9"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to reports
@@ -156,7 +156,7 @@ function ReportDetailContent({ id }) {
         <button
           type="button"
           onClick={handleCopyShareLink}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-subtle"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-subtle sm:min-h-9"
         >
           {copiedLink ? (
             <>
@@ -197,6 +197,7 @@ function ReportDetailContent({ id }) {
                 <img
                   src={activePhoto.url}
                   alt={report.title}
+                  decoding="async"
                   className="h-full w-full object-contain bg-slate-950/5"
                 />
               ) : (
@@ -206,8 +207,37 @@ function ReportDetailContent({ id }) {
               )}
             </div>
 
+            {activePhoto ? (
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-hairline px-3 py-2 text-xs text-ink-muted">
+                <span>
+                  {photos.length > 1
+                    ? `Photo ${selectedPhotoIndex + 1} of ${photos.length}`
+                    : 'Attached photo'}
+                </span>
+                <a
+                  href={activePhoto.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center font-semibold text-brand-violet hover:text-brand-plum sm:min-h-7"
+                >
+                  Open full photo
+                </a>
+              </div>
+            ) : null}
+
             {photos.length > 1 ? (
-              <div className="flex gap-2 overflow-x-auto border-t border-border-hairline p-3">
+              <div
+                className="flex gap-2 overflow-x-auto border-t border-border-hairline p-3"
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    setSelectedPhotoIndex((prev) => (prev + 1) % photos.length);
+                  } else if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    setSelectedPhotoIndex((prev) => (prev - 1 + photos.length) % photos.length);
+                  }
+                }}
+              >
                 {photos.map((photo, index) => (
                   <button
                     key={photo.id}
@@ -224,6 +254,8 @@ function ReportDetailContent({ id }) {
                     <img
                       src={photo.url}
                       alt={`${report.title} preview ${index + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </button>
@@ -286,7 +318,7 @@ function ReportDetailContent({ id }) {
                   {report.owner?.id ? (
                     <Link
                       to={`/users/${report.owner.id}`}
-                      className="inline-flex items-center gap-1.5 font-semibold text-brand-violet hover:text-brand-plum"
+                      className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-violet hover:text-brand-plum sm:min-h-7"
                     >
                       <User className="h-3.5 w-3.5" aria-hidden="true" />
                       {report.owner.name}
@@ -321,7 +353,7 @@ function ReportDetailContent({ id }) {
                 {report.status === 'open' ? (
                   <Link
                     to={`/reports/${report.id}/edit`}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle sm:min-h-10"
                   >
                     <Edit3 className="h-4 w-4" aria-hidden="true" />
                     Edit details &amp; photos
@@ -331,7 +363,7 @@ function ReportDetailContent({ id }) {
                 {report.type === 'found' ? (
                   <Link
                     to={`/reports/${report.id}/claims`}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep sm:min-h-10"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     Review ownership claims
@@ -343,14 +375,14 @@ function ReportDetailContent({ id }) {
                     <button
                       type="button"
                       onClick={() => setConfirmAction('recover')}
-                      className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100 sm:min-h-10"
                     >
                       Mark as recovered
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmAction('close')}
-                      className="rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle"
+                      className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle sm:min-h-10"
                     >
                       Close report
                     </button>
@@ -361,7 +393,7 @@ function ReportDetailContent({ id }) {
                   <button
                     type="button"
                     onClick={() => setConfirmAction('reopen')}
-                    className="rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue-deep"
+                    className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue-deep sm:min-h-10"
                   >
                     Reopen report
                   </button>
@@ -371,7 +403,7 @@ function ReportDetailContent({ id }) {
                   <button
                     type="button"
                     onClick={() => setConfirmAction('delete')}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50"
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50 sm:min-h-10"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                     Delete report

@@ -53,20 +53,20 @@ export function LandingPage() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 to="/reports/new?type=lost"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand-violet px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-violet px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep sm:min-h-10"
               >
                 Report a lost item
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 to="/reports/new?type=found"
-                className="inline-flex items-center gap-2 rounded-lg bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-deep"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand-blue px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-blue-deep sm:min-h-10"
               >
                 Report a found item
               </Link>
               <Link
                 to="/reports"
-                className="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-subtle"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-surface-subtle sm:min-h-10"
               >
                 Browse open reports
               </Link>
@@ -74,15 +74,39 @@ export function LandingPage() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-xl border border-border-hairline bg-canvas p-6 sm:p-8">
-              <div className="rounded-lg border border-border-hairline bg-surface p-6 text-center">
-                <img
-                  src="/lostory-logo.png"
-                  alt="Lostory — Every lost item has a story."
-                  className="mx-auto h-36 w-auto object-contain sm:h-44"
-                />
+            <div className="rounded-xl border border-border-hairline bg-canvas p-5 sm:p-6">
+              <div className="rounded-lg border border-border-hairline bg-surface p-5">
+                <div className="flex items-center justify-between gap-2 border-b border-border-hairline pb-3">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-brand-plum">
+                    Recovery workflow
+                  </span>
+                  <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-brand-violet">
+                    Private proof
+                  </span>
+                </div>
+
+                <ol className="mt-4 space-y-3 text-xs">
+                  <li className="rounded-lg border border-border-hairline bg-canvas p-3">
+                    <p className="font-semibold text-ink">1. Structured public report</p>
+                    <p className="mt-0.5 text-ink-secondary">
+                      Category, area, date, and photos without exposing personal email addresses.
+                    </p>
+                  </li>
+                  <li className="rounded-lg border border-border-hairline bg-canvas p-3">
+                    <p className="font-semibold text-ink">2. Transparent match ranking</p>
+                    <p className="mt-0.5 text-ink-secondary">
+                      Opposite-type reports compared on category, keywords, location, colour, and date.
+                    </p>
+                  </li>
+                  <li className="rounded-lg border border-border-hairline bg-canvas p-3">
+                    <p className="font-semibold text-ink">3. Private verification &amp; recovery</p>
+                    <p className="mt-0.5 text-ink-secondary">
+                      Owners send identifying proof only the finder can review before confirming return.
+                    </p>
+                  </li>
+                </ol>
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-ink-secondary">
+              <p className="mt-3.5 text-xs leading-relaxed text-ink-secondary">
                 Privacy by design: public reports never expose your email address, and claim proof
                 is restricted strictly to the claimant and finder.
               </p>
@@ -133,7 +157,7 @@ export function LandingPage() {
           </div>
           <Link
             to="/reports"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-violet hover:text-brand-plum"
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-violet hover:text-brand-plum sm:min-h-9"
           >
             View all reports
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -156,7 +180,7 @@ export function LandingPage() {
               action={
                 <Link
                   to="/reports/new"
-                  className="rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep sm:min-h-10"
                 >
                   Create a report
                 </Link>
@@ -164,8 +188,8 @@ export function LandingPage() {
             />
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {recentReports.map((report) => (
-                <ReportCard key={report.id} report={report} />
+              {recentReports.map((report, index) => (
+                <ReportCard key={report.id} report={report} eager={index < 3} />
               ))}
             </div>
           )}

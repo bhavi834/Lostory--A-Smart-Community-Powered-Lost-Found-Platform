@@ -41,7 +41,7 @@ export function ErrorBanner({ title = 'Something went wrong', message, onRetry =
           <button
             type="button"
             onClick={onRetry}
-            className="shrink-0 rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-900 hover:bg-rose-100 sm:min-h-9"
           >
             Try again
           </button>
@@ -90,7 +90,7 @@ export function SuccessBanner({ message, onDismiss = null }) {
         <button
           type="button"
           onClick={onDismiss}
-          className="text-xs font-semibold text-emerald-800 underline hover:text-emerald-950"
+          className="inline-flex min-h-11 items-center px-2 text-xs font-semibold text-emerald-800 underline hover:text-emerald-950 sm:min-h-8"
         >
           Dismiss
         </button>

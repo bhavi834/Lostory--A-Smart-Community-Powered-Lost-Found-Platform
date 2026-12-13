@@ -58,12 +58,12 @@ function NotificationLinks({ notification }) {
   if (links.length === 0) return null;
 
   return (
-    <div className="mt-2.5 flex flex-wrap gap-3">
+    <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
       {links.map((item) => (
         <Link
           key={item.to + item.label}
           to={item.to}
-          className="text-xs font-semibold text-brand-violet hover:text-brand-plum"
+          className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-violet hover:text-brand-plum sm:min-h-7"
         >
           {item.label} →
         </Link>
@@ -138,7 +138,7 @@ export function NotificationsPage() {
             type="button"
             disabled={markAllMutation.isPending}
             onClick={handleMarkAllRead}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-9"
           >
             <CheckCheck className="h-4 w-4 text-brand-violet" aria-hidden="true" />
             Mark all read ({unreadCount})
@@ -149,8 +149,9 @@ export function NotificationsPage() {
       <div className="mt-5 flex items-center gap-2 border-b border-border-hairline pb-4">
         <button
           type="button"
+          aria-pressed={!unreadOnly}
           onClick={() => updateParams({ unread: '' })}
-          className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+          className={`inline-flex min-h-11 items-center rounded-lg px-3.5 py-1.5 text-sm font-semibold sm:min-h-9 ${
             !unreadOnly
               ? 'bg-brand-violet text-white'
               : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -160,8 +161,9 @@ export function NotificationsPage() {
         </button>
         <button
           type="button"
+          aria-pressed={unreadOnly}
           onClick={() => updateParams({ unread: 'true' })}
-          className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+          className={`inline-flex min-h-11 items-center rounded-lg px-3.5 py-1.5 text-sm font-semibold sm:min-h-9 ${
             unreadOnly
               ? 'bg-brand-violet text-white'
               : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -244,7 +246,7 @@ export function NotificationsPage() {
                         type="button"
                         disabled={markReadMutation.isPending}
                         onClick={() => handleMarkRead(notification.id)}
-                        className="shrink-0 rounded-lg border border-border-strong bg-surface px-3 py-1 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-9"
                       >
                         Mark read
                       </button>

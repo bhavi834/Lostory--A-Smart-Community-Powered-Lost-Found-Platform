@@ -107,7 +107,7 @@ export function LoginPage() {
               aria-invalid={Boolean(fieldErrors.email)}
               aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
               placeholder="asha@example.com"
-              className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted"
+              className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted sm:min-h-10"
             />
           </FormField>
 
@@ -128,14 +128,14 @@ export function LoginPage() {
                 }}
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={fieldErrors.password ? 'login-password-error' : undefined}
-                className="w-full rounded-lg border border-border-strong bg-surface py-2 pr-10 pl-3.5 text-sm text-ink"
+                className="min-h-11 w-full rounded-lg border border-border-strong bg-surface py-2 pr-12 pl-3.5 text-sm text-ink sm:min-h-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink"
+                className="absolute inset-y-0 right-0 flex min-w-11 items-center justify-center px-3 text-ink-muted hover:text-ink"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={loginMutation.isPending}
-            className="w-full rounded-lg bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:cursor-not-allowed disabled:opacity-60"
+            className="min-h-11 w-full rounded-lg bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loginMutation.isPending ? 'Signing in…' : 'Sign in'}
           </button>

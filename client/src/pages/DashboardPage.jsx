@@ -49,14 +49,14 @@ export function DashboardPage() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/reports/new?type=lost"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-violet px-4 py-2 text-sm font-semibold text-white hover:bg-brand-violet-deep sm:min-h-10"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Report lost
           </Link>
           <Link
             to="/reports/new?type=found"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue-deep"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-blue px-4 py-2 text-sm font-semibold text-white hover:bg-brand-blue-deep sm:min-h-10"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Report found
@@ -145,7 +145,7 @@ export function DashboardPage() {
             </h2>
             <Link
               to="/my-reports"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-violet hover:text-brand-plum"
+              className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-brand-violet hover:text-brand-plum sm:min-h-8"
             >
               View all
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function DashboardPage() {
                       </div>
                       <Link
                         to={`/reports/${report.id}`}
-                        className="mt-1 block truncate text-sm font-semibold text-ink hover:text-brand-violet"
+                        className="mt-1 block truncate py-1 text-sm font-semibold text-ink hover:text-brand-violet"
                       >
                         {report.title}
                       </Link>
@@ -190,7 +190,7 @@ export function DashboardPage() {
                     </div>
                     <Link
                       to={`/reports/${report.id}`}
-                      className="text-xs font-semibold text-brand-blue hover:underline"
+                      className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-blue hover:underline sm:min-h-8"
                     >
                       Open →
                     </Link>
@@ -212,7 +212,7 @@ export function DashboardPage() {
               </h2>
               <Link
                 to="/claims?role=finder"
-                className="text-xs font-semibold text-brand-violet hover:text-brand-plum"
+                className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-violet hover:text-brand-plum sm:min-h-8"
               >
                 All claims →
               </Link>
@@ -248,7 +248,7 @@ export function DashboardPage() {
                       {claim.report?.id ? (
                         <Link
                           to={`/reports/${claim.report.id}/claims`}
-                          className="mt-2 inline-block text-xs font-semibold text-brand-violet hover:underline"
+                          className="mt-1 inline-flex min-h-11 items-center text-xs font-semibold text-brand-violet hover:underline sm:min-h-8"
                         >
                           Review private proof →
                         </Link>
@@ -270,7 +270,7 @@ export function DashboardPage() {
               </h2>
               <Link
                 to="/notifications"
-                className="text-xs font-semibold text-brand-violet hover:text-brand-plum"
+                className="inline-flex min-h-11 items-center text-xs font-semibold text-brand-violet hover:text-brand-plum sm:min-h-8"
               >
                 View all →
               </Link>

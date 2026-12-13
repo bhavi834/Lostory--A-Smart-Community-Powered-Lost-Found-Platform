@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { formatDate, getCategoryLabel, getColorMeta } from '../../utils/format.js';
 import { ReportStatusBadge, ReportTypeBadge } from '../ui/StatusBadge.jsx';
 
-export function ReportCard({ report }) {
+export function ReportCard({ report, eager = false }) {
   const primaryPhoto = report.photos?.[0]?.url;
   const colorMeta = getColorMeta(report.color);
 
@@ -15,7 +15,7 @@ export function ReportCard({ report }) {
             src={primaryPhoto}
             alt={report.title}
             className="h-full w-full object-cover"
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
             decoding="async"
           />
         ) : (
@@ -35,7 +35,7 @@ export function ReportCard({ report }) {
         </div>
 
         <h3 className="mt-2.5 text-base font-semibold leading-snug text-ink">
-          <Link to={`/reports/${report.id}`} className="hover:text-brand-violet">
+          <Link to={`/reports/${report.id}`} className="inline-block py-0.5 hover:text-brand-violet">
             {report.title}
           </Link>
         </h3>

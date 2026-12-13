@@ -25,6 +25,8 @@ function DialogContent({
 
   useEffect(() => {
     const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     cancelButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
@@ -52,6 +54,7 @@ function DialogContent({
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
       if (previousFocus instanceof HTMLElement) {
         previousFocus.focus();
       }
@@ -68,11 +71,12 @@ function DialogContent({
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4"
+      aria-describedby={description ? 'confirm-dialog-description' : undefined}
+      className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-slate-950/45 p-4"
     >
       <div
         ref={panelRef}
-        className="w-full max-w-md rounded-xl border border-border-hairline bg-surface p-6 shadow-lg"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-border-hairline bg-surface p-6 shadow-lg"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="confirm-dialog-title" className="text-lg font-semibold text-ink">
@@ -83,12 +87,16 @@ function DialogContent({
             aria-label="Close dialog"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="rounded-md p-1 text-ink-muted hover:bg-surface-subtle hover:text-ink"
+            className="-m-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-subtle hover:text-ink"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        {description ? <p className="mt-2 text-sm text-ink-secondary">{description}</p> : null}
+        {description ? (
+          <p id="confirm-dialog-description" className="mt-2 text-sm text-ink-secondary">
+            {description}
+          </p>
+        ) : null}
 
         {withNote ? (
           <div className="mt-4">
@@ -114,7 +122,7 @@ function DialogContent({
             type="button"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-50"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-10"
           >
             Cancel
           </button>
@@ -122,7 +130,7 @@ function DialogContent({
             type="button"
             disabled={isSubmitting}
             onClick={() => onConfirm(note)}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${confirmClasses}`}
+            className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 sm:min-h-10 ${confirmClasses}`}
           >
             {isSubmitting ? 'Working…' : confirmLabel}
           </button>

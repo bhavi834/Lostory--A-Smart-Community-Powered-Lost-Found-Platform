@@ -6,7 +6,7 @@ import { useUnreadNotificationCount } from '../../api/notifications.js';
 import { useAuth } from '../../hooks/useAuth.js';
 
 function navLinkClass({ isActive }) {
-  return `rounded-lg px-3 py-2 text-sm font-medium transition ${
+  return `inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium transition lg:min-h-9 ${
     isActive
       ? 'bg-indigo-50 text-brand-plum'
       : 'text-ink-secondary hover:bg-surface-subtle hover:text-ink'
@@ -58,7 +58,7 @@ export function Navbar() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          <NavLink to="/reports" className={navLinkClass}>
+          <NavLink to="/reports" end className={navLinkClass}>
             Browse reports
           </NavLink>
           {isAuthenticated ? (
@@ -80,13 +80,17 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2.5 lg:flex">
-          <Link
+          <NavLink
             to="/reports/new"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-violet px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-violet-deep"
+            className={({ isActive }) =>
+              `inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-brand-violet px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-brand-violet-deep ${
+                isActive ? 'bg-brand-violet-deep ring-2 ring-brand-periwinkle/50' : ''
+              }`
+            }
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Report item
-          </Link>
+          </NavLink>
 
           {isAuthenticated ? (
             <>
@@ -95,7 +99,7 @@ export function Navbar() {
                 aria-label={
                   unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'
                 }
-                className="relative rounded-lg border border-border-hairline p-2 text-ink-secondary transition hover:bg-surface-subtle hover:text-ink"
+                className="relative inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border-hairline p-2 text-ink-secondary transition hover:bg-surface-subtle hover:text-ink"
               >
                 <Bell className="h-4 w-4" aria-hidden="true" />
                 {unreadCount > 0 ? (
@@ -107,7 +111,7 @@ export function Navbar() {
 
               <Link
                 to={`/users/${user.id}`}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-hairline px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-subtle"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-hairline px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-surface-subtle"
               >
                 <User className="h-4 w-4 text-brand-violet" aria-hidden="true" />
                 <span className="max-w-28 truncate">{user.name}</span>
@@ -118,7 +122,7 @@ export function Navbar() {
                 onClick={handleLogout}
                 disabled={logoutMutation.isPending}
                 aria-label="Sign out"
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-subtle hover:text-ink disabled:opacity-50"
+                className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1 rounded-lg px-2.5 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-subtle hover:text-ink disabled:opacity-50"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -127,13 +131,13 @@ export function Navbar() {
             <>
               <Link
                 to="/login"
-                className="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-subtle hover:text-ink"
+                className="inline-flex min-h-9 items-center rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition hover:bg-surface-subtle hover:text-ink"
               >
                 Sign in
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg border border-border-strong px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-surface-subtle"
+                className="inline-flex min-h-9 items-center rounded-lg border border-border-strong px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-surface-subtle"
               >
                 Create account
               </Link>
@@ -144,7 +148,7 @@ export function Navbar() {
         <div className="flex items-center gap-2 lg:hidden">
           <Link
             to="/reports/new"
-            className="hidden items-center gap-1.5 rounded-lg bg-brand-violet px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep sm:inline-flex"
+            className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand-violet px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep sm:inline-flex"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Report item
@@ -155,7 +159,7 @@ export function Navbar() {
               aria-label={
                 unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'
               }
-              className="relative rounded-lg border border-border-hairline p-2 text-ink-secondary"
+              className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-hairline p-2 text-ink-secondary"
             >
               <Bell className="h-4 w-4" aria-hidden="true" />
               {unreadCount > 0 ? (
@@ -172,7 +176,7 @@ export function Navbar() {
             aria-controls="mobile-navigation"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             onClick={() => setOpenRouteKey((prev) => (prev === routeKey ? null : routeKey))}
-            className="rounded-lg border border-border-hairline p-2 text-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-hairline p-2 text-ink"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -190,7 +194,7 @@ export function Navbar() {
           className="border-t border-border-hairline bg-surface px-4 py-4 lg:hidden"
         >
           <div className="flex flex-col gap-1">
-            <NavLink to="/reports" className={navLinkClass}>
+            <NavLink to="/reports" end className={navLinkClass}>
               Browse reports
             </NavLink>
             <NavLink to="/reports/new" className={navLinkClass}>
@@ -221,7 +225,7 @@ export function Navbar() {
                   type="button"
                   onClick={handleLogout}
                   disabled={logoutMutation.isPending}
-                  className="mt-2 flex items-center gap-2 rounded-lg border border-border-hairline px-3 py-2 text-left text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+                  className="mt-2 flex min-h-11 items-center gap-2 rounded-lg border border-border-hairline px-3 py-2 text-left text-sm font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   Sign out
@@ -231,13 +235,13 @@ export function Navbar() {
               <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border-hairline pt-3">
                 <Link
                   to="/login"
-                  className="rounded-lg border border-border-strong px-3 py-2 text-center text-sm font-medium text-ink"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border-strong px-3 py-2 text-center text-sm font-medium text-ink"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-lg bg-brand-violet px-3 py-2 text-center text-sm font-semibold text-white"
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-violet px-3 py-2 text-center text-sm font-semibold text-white"
                 >
                   Create account
                 </Link>

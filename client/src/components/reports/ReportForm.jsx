@@ -12,6 +12,7 @@ export function ReportForm({
   serverError = null,
   isSubmitting = false,
   submitLabel,
+  children = null,
   onSubmit,
 }) {
   const [values, setValues] = useState(() => ({
@@ -135,7 +136,7 @@ export function ReportForm({
               ? 'Blue umbrella found near library steps'
               : 'Black leather wallet with college ID'
           }
-          className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted"
+          className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted sm:min-h-10"
         />
       </FormField>
 
@@ -148,7 +149,7 @@ export function ReportForm({
             value={values.category}
             onChange={(event) => updateField('category', event.target.value)}
             aria-invalid={Boolean(fieldErrors.category)}
-            className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink"
+            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink sm:min-h-10"
           >
             <option value="">Select a category…</option>
             {CATEGORIES.map((item) => (
@@ -165,7 +166,7 @@ export function ReportForm({
             name="color"
             value={values.color}
             onChange={(event) => updateField('color', event.target.value)}
-            className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink"
+            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink sm:min-h-10"
           >
             <option value="">Not specified</option>
             {COLORS.map((item) => (
@@ -216,7 +217,7 @@ export function ReportForm({
             onChange={(event) => updateField('area', event.target.value, 'location.area')}
             aria-invalid={Boolean(fieldErrors['location.area'])}
             placeholder="Central Library, 2nd floor"
-            className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted"
+            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted sm:min-h-10"
           />
         </FormField>
 
@@ -231,7 +232,7 @@ export function ReportForm({
             onChange={(event) => updateField('city', event.target.value, 'location.city')}
             aria-invalid={Boolean(fieldErrors['location.city'])}
             placeholder="Pune"
-            className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted"
+            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted sm:min-h-10"
           />
         </FormField>
       </div>
@@ -251,19 +252,21 @@ export function ReportForm({
           value={values.eventDate}
           onChange={(event) => updateField('eventDate', event.target.value)}
           aria-invalid={Boolean(fieldErrors.eventDate)}
-          className="w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink sm:max-w-xs"
+          className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink sm:min-h-10 sm:max-w-xs"
         />
       </FormField>
 
       {mode === 'create' ? (
         <PhotoPicker files={photos} onChange={setPhotos} disabled={isSubmitting} />
-      ) : null}
+      ) : (
+        children
+      )}
 
       <div className="flex justify-end border-t border-border-hairline pt-4">
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-brand-violet px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-violet px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-violet-deep disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-10"
         >
           {isSubmitting ? 'Saving…' : submitLabel}
         </button>

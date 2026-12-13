@@ -45,7 +45,12 @@ function UserProfileContent({ id }) {
   const isOwnProfile = Boolean(isAuthenticated && user?.id === id);
 
   const profileQuery = useUserProfile(id);
-  const reportsQuery = useReports({ owner: id, page: reportsPage, limit: 6 });
+  const reportsQuery = useReports({
+    owner: id,
+    status: 'open',
+    page: reportsPage,
+    limit: 6,
+  });
   const historyQuery = useReports({
     owner: id,
     status: 'recovered',
@@ -182,7 +187,7 @@ function UserProfileContent({ id }) {
                 <button
                   type="button"
                   onClick={openEditForm}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle sm:min-h-10"
                 >
                   <Edit3 className="h-4 w-4" aria-hidden="true" />
                   Edit profile
@@ -192,7 +197,7 @@ function UserProfileContent({ id }) {
                   type="button"
                   disabled={followMutation.isPending || unfollowMutation.isPending}
                   onClick={handleToggleFollow}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 sm:min-h-10 ${
                     profile.isFollowing
                       ? 'border border-border-strong bg-surface text-ink hover:bg-surface-subtle'
                       : 'bg-brand-violet text-white hover:bg-brand-violet-deep'
@@ -214,7 +219,7 @@ function UserProfileContent({ id }) {
                 <Link
                   to="/login"
                   state={{ from: location }}
-                  className="rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle sm:min-h-10"
                 >
                   Sign in to follow
                 </Link>
@@ -244,9 +249,9 @@ function UserProfileContent({ id }) {
                   onClick={() =>
                     setConnectionsView((prev) => (prev === 'followers' ? null : 'followers'))
                   }
-                  className="after:absolute after:inset-0 after:rounded-lg"
+                  className="flex min-h-11 w-full items-center justify-between text-left after:absolute after:inset-0 after:rounded-lg sm:min-h-8"
                 >
-                  {profile.stats?.followers ?? 0}
+                  <span>{profile.stats?.followers ?? 0}</span>
                   <span className="sr-only"> — show followers</span>
                 </button>
               </dd>
@@ -262,9 +267,9 @@ function UserProfileContent({ id }) {
                   onClick={() =>
                     setConnectionsView((prev) => (prev === 'following' ? null : 'following'))
                   }
-                  className="after:absolute after:inset-0 after:rounded-lg"
+                  className="flex min-h-11 w-full items-center justify-between text-left after:absolute after:inset-0 after:rounded-lg sm:min-h-8"
                 >
-                  {profile.stats?.following ?? 0}
+                  <span>{profile.stats?.following ?? 0}</span>
                   <span className="sr-only"> — show following</span>
                 </button>
               </dd>
@@ -402,12 +407,16 @@ function UserProfileContent({ id }) {
         </section>
       ) : null}
 
-      <section className="mt-8">
-        <div className="flex gap-2 border-b border-border-hairline pb-4">
+      <section aria-labelledby="profile-reports-heading" className="mt-8">
+        <h2 id="profile-reports-heading" className="sr-only">
+          {activeTab === 'reports' ? 'Open reports' : 'Recovery history'}
+        </h2>
+        <div className="flex flex-wrap gap-2 border-b border-border-hairline pb-4">
           <button
             type="button"
+            aria-pressed={activeTab === 'reports'}
             onClick={() => setActiveTab('reports')}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+            className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold sm:min-h-10 ${
               activeTab === 'reports'
                 ? 'bg-brand-violet text-white'
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -417,8 +426,9 @@ function UserProfileContent({ id }) {
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'recovered'}
             onClick={() => setActiveTab('recovered')}
-            className={`rounded-lg px-4 py-2 text-sm font-semibold ${
+            className={`inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold sm:min-h-10 ${
               activeTab === 'recovered'
                 ? 'bg-brand-violet text-white'
                 : 'border border-border-strong bg-surface text-ink-secondary hover:text-ink'
@@ -446,8 +456,8 @@ function UserProfileContent({ id }) {
             ) : (
               <>
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {reportsQuery.data.data.map((report) => (
-                    <ReportCard key={report.id} report={report} />
+                  {reportsQuery.data.data.map((report, index) => (
+                    <ReportCard key={report.id} report={report} eager={index < 3} />
                   ))}
                 </div>
                 <Pagination meta={reportsQuery.data.meta} onPageChange={setReportsPage} />
@@ -469,8 +479,8 @@ function UserProfileContent({ id }) {
           ) : (
             <>
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {historyQuery.data.data.map((report) => (
-                  <ReportCard key={report.id} report={report} />
+                {historyQuery.data.data.map((report, index) => (
+                  <ReportCard key={report.id} report={report} eager={index < 3} />
                 ))}
               </div>
               <Pagination meta={historyQuery.data.meta} onPageChange={setHistoryPage} />
