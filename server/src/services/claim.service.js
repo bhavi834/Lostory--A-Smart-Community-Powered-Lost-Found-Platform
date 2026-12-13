@@ -74,13 +74,29 @@ export async function submitClaim(user, reportId, { evidence, message, lostRepor
 
   let claim;
   try {
-    claim = await Claim.create({
-      report: report._id,
-      claimant: user._id,
-      finder: report.owner,
-      lostReport: lostReportId ?? null,
-      evidence,
-      message,
+    claim = await withTransaction(async (session) => {
+      const [created] = await Claim.create(
+        [
+          {
+            report: report._id,
+            claimant: user._id,
+            finder: report.owner,
+            lostReport: lostReportId ?? null,
+            evidence,
+            message,
+          },
+        ],
+        { session },
+      );
+      // Writing to the report makes a concurrent close or delete conflict with this
+      // transaction, so a claim can never be left pending on a report that is no longer open.
+      const { matchedCount } = await Report.updateOne(
+        { _id: report._id, status: 'open' },
+        { $set: { updatedAt: new Date() } },
+        { session, timestamps: false },
+      );
+      if (matchedCount === 0) throw AppError.invalidState('This item is no longer accepting claims');
+      return created;
     });
   } catch (err) {
     if (err.code === 11000) {
@@ -191,6 +207,8 @@ export async function cancelApprovedClaim(user, claimId, note) {
       { status: 'open' },
       { returnDocument: 'after', session },
     );
+    // Throwing aborts the transaction, so the claim stays approved.
+    if (!reopenedReport) throw AppError.invalidState('This item is not awaiting handover');
     return { cancelled: cancelledClaim, report: reopenedReport };
   });
 
@@ -198,7 +216,7 @@ export async function cancelApprovedClaim(user, claimId, note) {
     recipient: otherParty(claim, user),
     actor: user._id,
     type: 'claim_cancelled',
-    message: `${user.name} cancelled the approved claim for "${report?.title ?? 'an item'}".`,
+    message: `${user.name} cancelled the approved claim for "${report.title}".`,
     report: claim.report,
     claim: claim._id,
   });
@@ -223,6 +241,7 @@ export async function confirmRecovery(user, claimId) {
       { status: 'recovered', recoveredAt },
       { returnDocument: 'after', session },
     );
+    if (!recoveredReport) throw AppError.invalidState('This item is not awaiting handover');
     if (claim.lostReport) {
       await Report.updateOne(
         { _id: claim.lostReport, owner: claim.claimant, status: 'open' },

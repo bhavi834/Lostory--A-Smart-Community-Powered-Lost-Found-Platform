@@ -102,4 +102,65 @@ describe('multi-document claim actions are all-or-nothing', () => {
     expect((await Report.findById(foundReport.id)).status).toBe('open');
     expect((await Claim.findById(claimId)).status).toBe('pending');
   });
+
+  it('refuses recovery with 409, not a crash, when the item is no longer awaiting handover', async () => {
+    await act(finder, 'approve');
+    // Simulate drift between the claim and its report (e.g. a manual database edit).
+    await Report.updateOne({ _id: foundReport.id }, { status: 'open' });
+
+    const res = await act(finder, 'confirm-recovery');
+
+    expect(res.status).toBe(409);
+    expect((await Claim.findById(claimId)).status).toBe('approved');
+    expect((await Report.findById(lostReport.id)).status).toBe('open');
+  });
+
+  it('refuses to cancel with 409 when the report is not locked by the approved claim', async () => {
+    await act(finder, 'approve');
+    await Report.updateOne({ _id: foundReport.id }, { status: 'recovered' });
+
+    const res = await act(finder, 'cancel');
+
+    expect(res.status).toBe(409);
+    expect((await Claim.findById(claimId)).status).toBe('approved');
+    expect((await Report.findById(foundReport.id)).status).toBe('recovered');
+  });
+});
+
+describe('claims submitted while the report is closing', () => {
+  // Reproduces the interleaving deterministically: the report is closed (or deleted) after the
+  // submission checked that it was open, but before the claim was written.
+  function closeReportBeforeClaimIsWritten(change) {
+    const original = Claim.create.bind(Claim);
+    return vi.spyOn(Claim, 'create').mockImplementation(async (...args) => {
+      await change();
+      return original(...args);
+    });
+  }
+
+  it('does not leave a pending claim on a report that was closed meanwhile', async () => {
+    const report = await createReport(finder.user, { type: 'found', title: 'Found umbrella' });
+    closeReportBeforeClaimIsWritten(() => Report.updateOne({ _id: report._id }, { status: 'closed' }));
+
+    const res = await api
+      .post(`/api/reports/${report.id}/claims`)
+      .set('Cookie', claimant.cookie)
+      .send({ evidence: EVIDENCE });
+
+    expect(res.status).toBe(409);
+    expect(await Claim.countDocuments({ report: report._id })).toBe(0);
+  });
+
+  it('does not leave an orphaned claim on a report that was deleted meanwhile', async () => {
+    const report = await createReport(finder.user, { type: 'found', title: 'Found scarf' });
+    closeReportBeforeClaimIsWritten(() => Report.deleteOne({ _id: report._id }));
+
+    const res = await api
+      .post(`/api/reports/${report.id}/claims`)
+      .set('Cookie', claimant.cookie)
+      .send({ evidence: EVIDENCE });
+
+    expect(res.status).toBe(409);
+    expect(await Claim.countDocuments({ report: report._id })).toBe(0);
+  });
 });
