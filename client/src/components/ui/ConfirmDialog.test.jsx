@@ -95,4 +95,34 @@ describe('ConfirmDialog', () => {
     unmount();
     expect(document.body.style.overflow).toBe('auto');
   });
+
+  it('keeps focus inside while every control is disabled during submission', async () => {
+    const user = userEvent.setup();
+    render(<button type="button">Behind the modal</button>);
+    const { rerenderDialog } = renderDialog({ withNote: false });
+    const panel = screen.getByRole('dialog').firstElementChild;
+
+    // The focused button becomes disabled, which drops focus to <body> in a real browser.
+    rerenderDialog({ withNote: false, isSubmitting: true });
+    expect(panel).toHaveFocus();
+
+    await user.tab();
+    expect(panel).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(panel).toHaveFocus();
+
+    // Focus forced onto the page behind is pulled back into the dialog.
+    screen.getByRole('button', { name: 'Behind the modal' }).focus();
+    expect(panel).toHaveFocus();
+  });
+
+  it('returns focus to the first control once submission ends', async () => {
+    const user = userEvent.setup();
+    const { rerenderDialog } = renderDialog({ withNote: false, isSubmitting: true });
+    rerenderDialog({ withNote: false, isSubmitting: false });
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toHaveFocus();
+  });
 });
+

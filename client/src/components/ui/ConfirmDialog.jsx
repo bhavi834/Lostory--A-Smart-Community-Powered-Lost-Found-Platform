@@ -29,6 +29,16 @@ function DialogContent({
     document.body.style.overflow = 'hidden';
     cancelButtonRef.current?.focus();
 
+    const enabledControls = () =>
+      [...panelRef.current.querySelectorAll('button, textarea, input, select, a[href]')].filter(
+        (el) => !el.disabled,
+      );
+    // While every control is disabled (submitting), the panel itself holds focus.
+    const focusInside = (last = false) => {
+      const controls = enabledControls();
+      (last ? controls.at(-1) : controls[0])?.focus() ?? panelRef.current.focus();
+    };
+
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && !latest.current.isSubmitting) {
         latest.current.onCancel();
@@ -36,30 +46,43 @@ function DialogContent({
       }
       // Keep Tab inside the modal: wrap from the last control to the first and back.
       if (event.key !== 'Tab' || !panelRef.current) return;
-      const focusable = [
-        ...panelRef.current.querySelectorAll('button, textarea, input, select, a[href]'),
-      ].filter((el) => !el.disabled);
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable.at(-1);
+      const controls = enabledControls();
       const inside = panelRef.current.contains(document.activeElement);
-      if (event.shiftKey && (document.activeElement === first || !inside)) {
+      if (!controls.length) {
         event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        panelRef.current.focus();
+      } else if (event.shiftKey && (document.activeElement === controls[0] || !inside)) {
         event.preventDefault();
-        first.focus();
+        controls.at(-1).focus();
+      } else if (!event.shiftKey && (document.activeElement === controls.at(-1) || !inside)) {
+        event.preventDefault();
+        controls[0].focus();
       }
     };
+    // Catches focus that leaves by any other route (e.g. a screen reader's virtual cursor).
+    const handleFocusIn = (event) => {
+      if (panelRef.current && !panelRef.current.contains(event.target)) focusInside();
+    };
     window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('focusin', handleFocusIn);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('focusin', handleFocusIn);
       document.body.style.overflow = previousOverflow;
       if (previousFocus instanceof HTMLElement) {
         previousFocus.focus();
       }
     };
   }, []);
+
+  // Disabling the focused button leaves focus on a dead control (or on <body>, depending on the
+  // browser); park it on the panel so Tab and screen readers stay inside the dialog.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (isSubmitting && panelRef.current && (!panelRef.current.contains(active) || active.disabled)) {
+      panelRef.current.focus();
+    }
+  }, [isSubmitting]);
 
   const confirmClasses =
     tone === 'danger'
@@ -76,7 +99,8 @@ function DialogContent({
     >
       <div
         ref={panelRef}
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl border border-border-hairline bg-surface p-6 shadow-lg"
+        tabIndex={-1}
+        className="max-h-[90vh] outline-none w-full max-w-md overflow-y-auto rounded-xl border border-border-hairline bg-surface p-6 shadow-lg"
       >
         <div className="flex items-start justify-between gap-4">
           <h2 id="confirm-dialog-title" className="text-lg font-semibold text-ink">
