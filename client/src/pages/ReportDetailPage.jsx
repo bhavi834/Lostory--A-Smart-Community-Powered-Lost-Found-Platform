@@ -184,10 +184,15 @@ function ReportDetailContent({ id }) {
         </div>
       ) : null}
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+      {/*
+        Source order is the phone order: photos, the item summary (with the page's h1),
+        actions, then details and matches. Explicit placement keeps the two-column desktop
+        layout; the last row absorbs any extra height so the left column has no gaps.
+      */}
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-12 lg:grid-rows-[auto_auto_1fr] lg:gap-x-8">
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1">
           <div className="overflow-hidden rounded-xl border border-border-hairline bg-surface">
-            <div className="aspect-[16/10] bg-surface-subtle">
+            <div className="aspect-[16/10] overflow-hidden bg-surface-subtle">
               {activePhoto ? (
                 <img
                   src={activePhoto.url}
@@ -227,24 +232,9 @@ function ReportDetailContent({ id }) {
             ) : null}
           </div>
 
-          <section
-            aria-labelledby="description-heading"
-            className="mt-6 rounded-xl border border-border-hairline bg-surface p-6"
-          >
-            <h2 id="description-heading" className="text-base font-semibold text-ink">
-              Item details
-            </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
-              {report.description}
-            </p>
-          </section>
-
-          <div className="mt-6">
-            <MatchesPanel report={report} />
-          </div>
         </div>
 
-        <aside className="space-y-5 lg:col-span-5">
+        <aside className="space-y-5 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1">
           <div className="rounded-xl border border-border-hairline bg-surface p-6">
             <div className="flex flex-wrap items-center gap-2">
               <ReportTypeBadge type={report.type} />
@@ -257,24 +247,23 @@ function ReportDetailContent({ id }) {
             <h1 className="mt-3 text-2xl font-bold text-ink">{report.title}</h1>
 
             <dl className="mt-5 space-y-3 border-t border-border-hairline pt-4 text-sm">
-              <div className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-violet" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">Location</dt>
-                  <dd className="text-ink">
-                    {report.location?.area}, {report.location?.city}
-                  </dd>
-                </div>
+              {/* The icon sits inside the <dt>, so each <div> holds only a term and its value. */}
+              <div className="relative pl-6.5">
+                <dt className="text-xs font-medium text-ink-muted">
+                  <MapPin className="absolute left-0 top-0.5 h-4 w-4 text-brand-violet" aria-hidden="true" />
+                  Location
+                </dt>
+                <dd className="text-ink">
+                  {report.location?.area}, {report.location?.city}
+                </dd>
               </div>
 
-              <div className="flex items-start gap-2.5">
-                <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" aria-hidden="true" />
-                <div>
-                  <dt className="text-xs font-medium text-ink-muted">
-                    {report.type === 'lost' ? 'Date lost' : 'Date found'}
-                  </dt>
-                  <dd className="text-ink">{formatDate(report.eventDate)}</dd>
-                </div>
+              <div className="relative pl-6.5">
+                <dt className="text-xs font-medium text-ink-muted">
+                  <Calendar className="absolute left-0 top-0.5 h-4 w-4 text-brand-blue" aria-hidden="true" />
+                  {report.type === 'lost' ? 'Date lost' : 'Date found'}
+                </dt>
+                <dd className="text-ink">{formatDate(report.eventDate)}</dd>
               </div>
 
               {colorMeta ? (
@@ -409,6 +398,22 @@ function ReportDetailContent({ id }) {
             </>
           )}
         </aside>
+
+          <section
+            aria-labelledby="description-heading"
+            className="rounded-xl border border-border-hairline bg-surface p-6 lg:col-span-7 lg:col-start-1 lg:row-start-2"
+          >
+            <h2 id="description-heading" className="text-base font-semibold text-ink">
+              Item details
+            </h2>
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
+              {report.description}
+            </p>
+          </section>
+
+          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-3">
+            <MatchesPanel report={report} />
+          </div>
       </div>
 
       <ConfirmDialog

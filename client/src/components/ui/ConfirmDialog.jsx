@@ -15,14 +15,38 @@ function DialogContent({
 }) {
   const [note, setNote] = useState('');
   const cancelButtonRef = useRef(null);
+  const panelRef = useRef(null);
+  // Parents pass inline callbacks, so read the latest values through a ref. Re-running the
+  // focus effect on every parent render would pull focus out of the note field.
+  const latest = useRef({ isSubmitting, onCancel });
+  useEffect(() => {
+    latest.current = { isSubmitting, onCancel };
+  });
 
   useEffect(() => {
     const previousFocus = document.activeElement;
     cancelButtonRef.current?.focus();
 
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && !isSubmitting) {
-        onCancel();
+      if (event.key === 'Escape' && !latest.current.isSubmitting) {
+        latest.current.onCancel();
+        return;
+      }
+      // Keep Tab inside the modal: wrap from the last control to the first and back.
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = [
+        ...panelRef.current.querySelectorAll('button, textarea, input, select, a[href]'),
+      ].filter((el) => !el.disabled);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      const inside = panelRef.current.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -32,7 +56,7 @@ function DialogContent({
         previousFocus.focus();
       }
     };
-  }, [isSubmitting, onCancel]);
+  }, []);
 
   const confirmClasses =
     tone === 'danger'
@@ -46,7 +70,10 @@ function DialogContent({
       aria-labelledby="confirm-dialog-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4"
     >
-      <div className="w-full max-w-md rounded-xl border border-border-hairline bg-surface p-6 shadow-lg">
+      <div
+        ref={panelRef}
+        className="w-full max-w-md rounded-xl border border-border-hairline bg-surface p-6 shadow-lg"
+      >
         <div className="flex items-start justify-between gap-4">
           <h2 id="confirm-dialog-title" className="text-lg font-semibold text-ink">
             {title}

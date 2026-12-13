@@ -4,8 +4,8 @@ Results below are copied from real runs. Nothing is recorded here until it has a
 
 ## Server (Claude Code)
 - Stack: Vitest + Supertest + `mongodb-memory-server`.
-- Every test run starts its own throwaway in-memory MongoDB, so a personal or production database
-  is never touched. The first run downloads a MongoDB binary (~100 MB) into the npm cache.
+- Every test run starts its own throwaway in-memory MongoDB **single-node replica set** (claim
+  actions use transactions), so a personal or production database is never touched. The first run downloads a MongoDB binary (~100 MB) into the npm cache.
 - Command: `cd server && npm test`
 
 ### Coverage by file
@@ -30,8 +30,8 @@ Results below are copied from real runs. Nothing is recorded here until it has a
 - `JWT_SECRET=short` → process exits with code 1 and lists the invalid variable.
 - `GET /api/health` → 200, `GET /api/health/ready` → 200, `POST /api/auth/register` with
   `Origin: http://localhost:5173` → 201 with `Access-Control-Allow-Origin` and `-Credentials: true`.
-- **Not verified:** graceful shutdown. On Windows, `SIGTERM` terminates the child process immediately,
-  so the handler cannot run there. It has to be checked on Linux or the deployment host.
+- Graceful shutdown could not be verified on Windows, where `SIGTERM` terminates a child process
+  immediately. It is now verified on Linux in CI by `tests/shutdown.test.js` (see below).
 
 ## Client (Gemini)
 - Stack: Vitest + React Testing Library + jsdom.
@@ -89,3 +89,54 @@ The first production smoke invocation overlapped the Vite rebuild and failed whi
 The imported Gemini QA captures were reviewed before publication. `08-ownership-claim.png` was not copied because it displayed private evidence. New screenshots `20-demo-landing.png` through `24-demo-mobile-browse.png` were captured from the running application with the synthetic photo dataset. No live account or external identity documents were used.
 
 Draft PR #7 ran the actual package jobs on push and pull request for commit `cfb3c1a`; both backend and frontend passed. The logs show `npm ci`, lint and tests for each package, plus the client build. PR #5's earlier green checks ran on a docs-only branch where both package jobs skipped their package commands. No hosted deployment has been verified yet.
+
+## Comprehensive overhaul (Claude Code, 2026-12-12)
+
+Branch `feat/comprehensive-overhaul`. Findings, fixes and measurements are in
+[overhaul-audit.md](overhaul-audit.md). New and changed test files:
+
+| File | What it proves |
+|---|---|
+| `server/tests/claims.consistency.test.js` | A failure injected at any step of approve, cancel or recovery, or while a report change closes claims, leaves no partial state (3 of 4 failed before transactions). Cancel and recovery on an unlocked report return 409 with nothing written. A claim submitted while its report is closed or deleted is refused, not left pending |
+| `server/tests/security.test.js` | 72-byte bcrypt limit (accents allowed below it); cross-site writes rejected by `Origin`/`Sec-Fetch-Site`, same-site and non-browser requests allowed; closed reports hidden from non-owners and from public profile counts |
+| `server/tests/shutdown.test.js` | Real server process: health 200, then SIGTERM gives exit code 0 and the shutdown log line. Skipped on Windows; passes in CI on Linux (run 48950186583: `✓ tests/shutdown.test.js (1 test)`) |
+| `server/tests/indexes.test.js` | The default browse query uses an index, with no in-memory SORT stage (fails without the new index) |
+| `server/tests/matching.test.js` | Adds: accents are ignored in keywords and city names |
+| `client/src/components/ui/ConfirmDialog.test.jsx` | Focus stays in the note field across parent re-renders; Tab and Shift+Tab stay inside the dialog; Escape closes it and returns focus (2 of 3 failed on the previous component) |
+| `qa/a11y.mjs` | axe-core WCAG 2.2 A/AA audit of 13 screens at 390 and 1440 px |
+| `qa/screens.mjs`, `qa/measure-cards.mjs` | Screenshot and overflow audit at any widths (`QA_WIDTHS`); photo frame ratio measurement |
+
+### Recorded runs
+| Command | Actual result |
+|---|---|
+| `cd server && npm run lint && npm test` (Windows) | lint clean · 11 files: **104 passed, 1 skipped** (shutdown is Linux-only) |
+| CI, every commit on the branch | backend and frontend jobs green; the Linux backend job runs the shutdown test |
+| `cd client && npm run lint && npm test` | lint clean · 7 files, **16/16 passed** |
+| `cd client && npm run build` | main chunk `396.14 kB` (`126.24 kB` gzip) |
+| `cd server && npm run smoke:production` | **6 checks passed** (adds: `/assets/*` immutable, HTML shell not immutable) |
+| `qa/browser-workflow.mjs` against the Vite preview (in-memory replica set) | **12/12 checkpoints** |
+| `qa/browser-workflow.mjs` against `NODE_ENV=production` on one origin (helmet CSP, `Secure` cookie) | **12/12 checkpoints** |
+| `qa/screens.mjs` against the production build at 320, 360, 390, 768, 1024, 1440, 1920 | 84 screenshots; **no horizontal overflow, no page errors, no CSP violations**; console errors were only the 35 expected 401s from the anonymous `/api/auth/me` probe |
+| `qa/a11y.mjs` against the production build | **no WCAG 2.2 A/AA violations** (before: `definition-list`, `dlitem`, `aria-prohibited-attr`) |
+
+The browser workflow's checkpoint for the finder now also requires the potential-match alert
+raised by the owner's lost report. Its photo check now waits for the image's `load` or `error`
+event; a broken image still fails.
+
+### Environment notes
+- **Vitest on Windows:** a lowercase drive path (`e:\...`) can make Vitest load twice ("failed to
+  find the runner", or 0 tests). Run from `E:\...`.
+- **Rate limits during QA:** repeated browser audits against one API exceed the default 300
+  requests per 15 minutes. For local QA runs only, start the API with a higher `RATE_LIMIT_MAX`.
+- **Disk space:** each in-memory MongoDB uses a temporary `mongo-mem-*` folder (about 200 MB). A
+  killed process leaves its folder behind; remove the ones no running `mongod` uses.
+
+### Concurrency stress (not committed; 2026-12-13)
+Real HTTP against a single-node replica set, with temporary data on `E:`:
+- 10 rounds × 8 parallel approvals of different claims on one report, and 10 rounds × 8 of the same
+  claim: every round gave exactly one 200, seven 409s and one notification.
+- 30 rounds of 4 claim submissions racing a report close, and 30 racing a delete: 0 inconsistent
+  rounds. The previous code was inconsistent in 30/30 for both.
+
+This scratch check is not a Code0 activity. Code0's Reserved Activity 2 (a committed concurrent
+same-claim approval regression in `claims.test.js`) remains Code0's.

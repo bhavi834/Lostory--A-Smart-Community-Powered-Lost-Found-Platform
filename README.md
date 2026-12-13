@@ -45,11 +45,11 @@ The score is `25% category + 30% keywords + 20% location + 15% date proximity + 
 
 ### Security and privacy
 
-Passwords are bcrypt hashed. The signed JWT is sent in an httpOnly cookie with `SameSite=Lax` by default and `Secure` in production. Auth routes have a tighter rate limit. Zod validates input, upload signatures and sizes are checked, and Helmet sets security headers. Claim evidence is returned only through authorized claim endpoints to the finder and claimant; other authenticated users receive 404 for a claim they do not own. Conditional report updates and MongoDB partial unique indexes protect claim approval consistency. Photos currently use local disk, so a production host needs a persistent volume.
+Passwords are bcrypt hashed. The signed JWT is sent in an httpOnly cookie with `SameSite=Lax` by default and `Secure` in production. Auth routes have a tighter rate limit. Zod validates input, upload signatures and sizes are checked, and Helmet sets security headers. Passwords are limited to 72 bytes, because bcrypt ignores anything beyond that. State-changing API requests from another site are rejected (`Origin`/`Sec-Fetch-Site` check), as a second CSRF defence alongside the cookie. Claim evidence is returned only through authorized claim endpoints to the finder and claimant; other authenticated users receive 404 for a claim they do not own. Closed reports are visible only to their owner. Approving, cancelling and recovering a claim each change several documents, so each runs in a **MongoDB transaction**: it happens completely or not at all. Conditional status filters and partial unique indexes stop two concurrent approvals. Photos currently use local disk, so a production host needs a persistent volume.
 
 ## Run locally
 
-Requirements: **Node.js 22**, npm and MongoDB for normal development. On Windows PowerShell, use `Copy-Item` in place of `cp`.
+Requirements: **Node.js 22**, npm and MongoDB **running as a replica set** for normal development, because claim actions use transactions. MongoDB Atlas (including the free tier) already is one. For a local `mongod`, start it with `--replSet rs0` and run `rs.initiate()` once in `mongosh`. The server refuses to start against a standalone instance and explains why. On Windows PowerShell, use `Copy-Item` in place of `cp`.
 
 ```bash
 cd server
@@ -87,7 +87,7 @@ cd ../client && npm run lint && npm test && npm run build
 
 For the real browser workflow, start `npm run demo` in `server/` and `npm run dev` in `client/`, then run `cd qa && npm ci && npm run e2e` with Google Chrome installed. Playwright is a QA-only dependency. The script creates disposable records in the dedicated demo database.
 
-Server tests use a throwaway `mongodb-memory-server` database and need no external MongoDB. Client tests use jsdom and mocked API calls, so they are **component tests**. See [recorded verification and limits](docs/testing.md).
+Server tests use a throwaway single-node `mongodb-memory-server` replica set and need no external MongoDB. Client tests use jsdom and mocked API calls, so they are **component tests**. `cd qa && node a11y.mjs` runs an axe WCAG 2.2 AA audit against a running app. See [recorded verification and limits](docs/testing.md) and the [overhaul audit](docs/overhaul-audit.md).
 
 ## Deployment
 
@@ -100,7 +100,18 @@ No public hosted deployment has been verified yet.
 - Local photo storage requires a persistent mounted volume in production; it is not suitable for an ephemeral filesystem.
 - Matching is lexical and uses city/area text rather than geographic distance or synonyms.
 - Claims use text evidence only. Recovery is confirmed by a participant; there is no external identity verification.
-- Multi-document claim recovery uses conditional updates rather than MongoDB transactions. The single-approved-claim invariant has an atomic report update and unique-index backstop, but other multi-document writes need operational monitoring.
+- MongoDB must run as a replica set (Atlas, or a local `--replSet`), because claim actions use transactions.
+- Photos are served at their uploaded size; there are no thumbnails yet. The header uses the original 1.1 MB logo, which is kept byte-for-byte.
+- Notifications are written after the claim transaction commits, so a crash at that moment can lose an alert. Claim and report state stays consistent.
+- Closing a report hides it, but a photo URL someone already saw stays reachable, and earlier notifications keep the report's title.
+- In production, `CLIENT_ORIGIN` must be set explicitly; the server will not start without it.
+- The API rate limit is per IP. Raise `RATE_LIMIT_MAX` if many users share one address (for example a campus NAT).
+
+## AI disclosure
+
+- **Logo:** `branding/lostory-logo.png` is AI-generated. Its PNG metadata carries an OpenAI C2PA provenance manifest. It is used unchanged (verified by SHA-256) and has not been redrawn, cropped or regenerated.
+- **Demo photos:** the six item photos in `demo/photos/` were generated for the synthetic demo dataset. They are not photographs of real items ([details](demo/README.md)).
+- **Code and documents:** written with AI coding assistants (Claude Code, OpenAI Codex, Google Gemini) under Bhavya's direction, as described below. The matching engine is deterministic rule-based scoring. It is not machine learning and does not call any external AI service.
 
 ## Assessment and contributors
 

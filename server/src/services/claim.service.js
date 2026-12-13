@@ -1,3 +1,4 @@
+import { withTransaction } from '../config/db.js';
 import { ACTIVE_CLAIM_STATUSES, Claim } from '../models/Claim.js';
 import { Report } from '../models/Report.js';
 import { AppError } from '../utils/AppError.js';
@@ -34,14 +35,14 @@ function otherParty(claim, user) {
  * Moves a claim between statuses with a conditional update, so two concurrent
  * actions on the same claim cannot both succeed.
  */
-async function transitionClaim(claim, from, to, changes = {}) {
+async function transitionClaim(claim, from, to, changes = {}, session = null) {
   if (claim.status !== from) {
     throw AppError.invalidState(`This claim is ${claim.status}, not ${from}`);
   }
   const updated = await Claim.findOneAndUpdate(
     { _id: claim._id, status: from },
     { status: to, active: ACTIVE_CLAIM_STATUSES.includes(to), ...changes },
-    { returnDocument: 'after' },
+    { returnDocument: 'after', session },
   );
   if (!updated) {
     throw AppError.invalidState('This claim was updated by someone else. Refresh and try again.');
@@ -73,13 +74,29 @@ export async function submitClaim(user, reportId, { evidence, message, lostRepor
 
   let claim;
   try {
-    claim = await Claim.create({
-      report: report._id,
-      claimant: user._id,
-      finder: report.owner,
-      lostReport: lostReportId ?? null,
-      evidence,
-      message,
+    claim = await withTransaction(async (session) => {
+      const [created] = await Claim.create(
+        [
+          {
+            report: report._id,
+            claimant: user._id,
+            finder: report.owner,
+            lostReport: lostReportId ?? null,
+            evidence,
+            message,
+          },
+        ],
+        { session },
+      );
+      // Writing to the report makes a concurrent close or delete conflict with this
+      // transaction, so a claim can never be left pending on a report that is no longer open.
+      const { matchedCount } = await Report.updateOne(
+        { _id: report._id, status: 'open' },
+        { $set: { updatedAt: new Date() } },
+        { session, timestamps: false },
+      );
+      if (matchedCount === 0) throw AppError.invalidState('This item is no longer accepting claims');
+      return created;
     });
   } catch (err) {
     if (err.code === 11000) {
@@ -106,26 +123,25 @@ export async function approveClaim(user, claimId, note) {
     throw AppError.invalidState(`This claim is ${claim.status}, not pending`);
   }
 
-  // Locking the report first means only one claim per item can ever win approval.
-  const report = await Report.findOneAndUpdate(
-    { _id: claim.report, status: 'open' },
-    { status: 'claim_approved' },
-    { returnDocument: 'after' },
-  );
-  if (!report) {
-    throw AppError.invalidState('Another claim is already approved, or the item is no longer open');
-  }
-
-  let approved;
-  try {
-    approved = await transitionClaim(claim, 'pending', 'approved', {
-      reviewNote: note ?? null,
-      decidedAt: new Date(),
-    });
-  } catch (err) {
-    await Report.updateOne({ _id: report._id, status: 'claim_approved' }, { status: 'open' });
-    throw err;
-  }
+  const { approved, report } = await withTransaction(async (session) => {
+    // Locking the report first means only one claim per item can ever win approval.
+    const lockedReport = await Report.findOneAndUpdate(
+      { _id: claim.report, status: 'open' },
+      { status: 'claim_approved' },
+      { returnDocument: 'after', session },
+    );
+    if (!lockedReport) {
+      throw AppError.invalidState('Another claim is already approved, or the item is no longer open');
+    }
+    const approvedClaim = await transitionClaim(
+      claim,
+      'pending',
+      'approved',
+      { reviewNote: note ?? null, decidedAt: new Date() },
+      session,
+    );
+    return { approved: approvedClaim, report: lockedReport };
+  });
 
   await notify({
     recipient: claim.claimant,
@@ -177,20 +193,30 @@ export async function withdrawClaim(user, claimId) {
 
 export async function cancelApprovedClaim(user, claimId, note) {
   const claim = await findClaimForParticipant(claimId, user);
-  const cancelled = await transitionClaim(claim, 'approved', 'cancelled', {
-    reviewNote: note ?? claim.reviewNote,
+
+  const { cancelled, report } = await withTransaction(async (session) => {
+    const cancelledClaim = await transitionClaim(
+      claim,
+      'approved',
+      'cancelled',
+      { reviewNote: note ?? claim.reviewNote },
+      session,
+    );
+    const reopenedReport = await Report.findOneAndUpdate(
+      { _id: claim.report, status: 'claim_approved' },
+      { status: 'open' },
+      { returnDocument: 'after', session },
+    );
+    // Throwing aborts the transaction, so the claim stays approved.
+    if (!reopenedReport) throw AppError.invalidState('This item is not awaiting handover');
+    return { cancelled: cancelledClaim, report: reopenedReport };
   });
-  const report = await Report.findOneAndUpdate(
-    { _id: claim.report, status: 'claim_approved' },
-    { status: 'open' },
-    { returnDocument: 'after' },
-  );
 
   await notify({
     recipient: otherParty(claim, user),
     actor: user._id,
     type: 'claim_cancelled',
-    message: `${user.name} cancelled the approved claim for "${report?.title ?? 'an item'}".`,
+    message: `${user.name} cancelled the approved claim for "${report.title}".`,
     report: claim.report,
     claim: claim._id,
   });
@@ -200,21 +226,34 @@ export async function cancelApprovedClaim(user, claimId, note) {
 export async function confirmRecovery(user, claimId) {
   const claim = await findClaimForParticipant(claimId, user);
   const recoveredAt = new Date();
-  const recovered = await transitionClaim(claim, 'approved', 'recovered', { recoveredAt });
+  const reason = 'The item has been returned to its owner.';
 
-  const report = await Report.findOneAndUpdate(
-    { _id: claim.report, status: 'claim_approved' },
-    { status: 'recovered', recoveredAt },
-    { returnDocument: 'after' },
-  );
-  if (claim.lostReport) {
-    await Report.updateOne(
-      { _id: claim.lostReport, owner: claim.claimant, status: 'open' },
-      { status: 'recovered', recoveredAt },
+  const { recovered, report, closedClaims } = await withTransaction(async (session) => {
+    const recoveredClaim = await transitionClaim(
+      claim,
+      'approved',
+      'recovered',
+      { recoveredAt },
+      session,
     );
-  }
-  await rejectPendingClaims(report, 'The item has been returned to its owner.');
+    const recoveredReport = await Report.findOneAndUpdate(
+      { _id: claim.report, status: 'claim_approved' },
+      { status: 'recovered', recoveredAt },
+      { returnDocument: 'after', session },
+    );
+    if (!recoveredReport) throw AppError.invalidState('This item is not awaiting handover');
+    if (claim.lostReport) {
+      await Report.updateOne(
+        { _id: claim.lostReport, owner: claim.claimant, status: 'open' },
+        { status: 'recovered', recoveredAt },
+        { session },
+      );
+    }
+    const closed = await closePendingClaims(recoveredReport, reason, session);
+    return { recovered: recoveredClaim, report: recoveredReport, closedClaims: closed };
+  });
 
+  await notifyClosedClaims(report, closedClaims, reason);
   await notify({
     recipient: otherParty(claim, user),
     actor: user._id,
@@ -226,17 +265,27 @@ export async function confirmRecovery(user, claimId) {
   return recovered;
 }
 
-/** Closes every pending claim on a report that is leaving the open state, telling each claimant. */
-export async function rejectPendingClaims(report, reason) {
-  const pending = await Claim.find({ report: report._id, status: 'pending' }).select('claimant');
-  if (pending.length === 0) return;
+/**
+ * Rejects every pending claim on a report that is leaving the open state. Runs inside the
+ * caller's transaction and returns the closed claims so claimants can be told after commit.
+ */
+export async function closePendingClaims(report, reason, session) {
+  const pending = await Claim.find({ report: report._id, status: 'pending' })
+    .select('claimant')
+    .session(session);
+  if (pending.length === 0) return [];
 
   await Claim.updateMany(
     { _id: { $in: pending.map((claim) => claim._id) }, status: 'pending' },
     { status: 'rejected', active: false, reviewNote: reason, decidedAt: new Date() },
+    { session },
   );
+  return pending;
+}
+
+export async function notifyClosedClaims(report, closedClaims, reason) {
   await Promise.all(
-    pending.map((claim) =>
+    closedClaims.map((claim) =>
       notify({
         recipient: claim.claimant,
         actor: report.owner,

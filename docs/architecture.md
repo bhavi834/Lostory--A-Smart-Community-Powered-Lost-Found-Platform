@@ -57,11 +57,12 @@ The "strictly vertical" rule from the reference becomes a code rule:
 |---|---|---|
 | Auth transport | JWT in an `httpOnly`, `SameSite=Lax` cookie | The token is never readable by JavaScript, so an XSS bug cannot steal it. Logout can clear it server-side. |
 | Same-origin API | Vite dev proxy `/api` → `:5000`; same-site deployment in production | Keeps `SameSite=Lax` cookies working and avoids CSRF exposure that `SameSite=None` would add. |
+| Cross-site writes | `middleware/crossSite.js` on `/api` | Non-GET requests must come from the API's own origin or a configured `CLIENT_ORIGIN` (checked via `Origin`, or via `Sec-Fetch-Site` when there is no `Origin`); otherwise 403 `CROSS_SITE_REQUEST`. This is a second CSRF layer, needed when `COOKIE_SAME_SITE=none`. |
 | Validation | Zod schemas per route (`body`, `query`, `params`) | One source of truth for input shape. Coerces types, so no raw user objects reach Mongo queries (prevents operator injection). |
 | Password hashing | `bcryptjs` (bcrypt algorithm, cost 12) | Same algorithm as native `bcrypt` without a native build step, which often fails on Windows and on free hosting. |
 | Matching | Deterministic weighted scoring computed on request | Explainable and reproducible, needs no paid AI API, and needs no extra collection that could go stale. See §6. |
 | Photo storage | Local disk (`server/uploads/`) with type, size and magic-byte checks | Proportionate to the assessment. Known limitation: free hosts often have ephemeral disks. Swapping in object storage only affects `upload.js`. |
-| Race safety for claims | Conditional atomic updates plus partial unique indexes | Works on a standalone MongoDB, unlike multi-document transactions, which need a replica set. |
+| Claim consistency | MongoDB transactions, conditional status filters and partial unique indexes | Approve, cancel, recover, report status changes and report deletion each change several documents, so each runs in one transaction (`withTransaction` in `config/db.js`) and either fully happens or not at all. Conditional filters still make a concurrent loser get 409. **Transactions need a replica set:** startup refuses a standalone `mongod`. Atlas is a replica set; locally use `--replSet rs0` and `rs.initiate()`, and tests and the demo use a single-node `MongoMemoryReplSet`. |
 | Express version | Express 5 | Rejected promises in async handlers reach the error handler automatically, and the default query parser does not build nested objects from `?a[$ne]=`. |
 
 ## 4. Data model
@@ -116,7 +117,7 @@ Indexes:
 Indexes:
 - **Partial unique** `{ report, claimant }` where `active: true`: one live claim per person per item.
 - **Partial unique** `{ report }` where `status: 'approved'`: at most one approved claim per item,
-  enforced by the database as a backstop to the atomic status update.
+  enforced by the database as a backstop to the conditional status update.
 - `{ finder, status, createdAt }` and `{ claimant, status, createdAt }`: claim inboxes.
 
 Privacy: `evidence` is only returned by claim endpoints, and claim endpoints only answer the claimant
@@ -159,14 +160,25 @@ and the finder. Anyone else gets `404`, so they cannot even confirm that a claim
     ├──finder reject──▶ rejected└──either party cancel──▶ cancelled  (report back to open)
     └──claimant withdraw──▶ withdrawn
 ```
-Approval is a two-step atomic operation:
+Approval runs as one transaction with two conditional steps:
 1. `reports.findOneAndUpdate({ _id, status: 'open' }, { status: 'claim_approved' })`. If no
    document matches, someone else already won and the request gets `409`.
 2. `claims.findOneAndUpdate({ _id, status: 'pending' }, { status: 'approved' })`. If the claimant
-   withdrew in the meantime, step 1 is reverted and the request gets `409`.
+   withdrew in the meantime, the request gets `409` and the transaction aborts, so step 1 is
+   discarded. There are no compensating writes.
 
-On recovery, the found report and the claimant's linked lost report (if any) both become `recovered`.
-The remaining pending claims on the item are rejected.
+On recovery, the found report and the claimant's linked lost report (if any) both become `recovered`,
+and the remaining pending claims on the item are rejected, all in one transaction. Notifications
+are sent only after the transaction commits. `tests/claims.consistency.test.js` injects a failure
+at each step and checks that nothing partial is left behind.
+
+Submitting a claim is also a transaction. It creates the claim and conditionally writes the
+report (`status: 'open'`), so a concurrent close or delete either rejects the new claim or makes
+the submission fail with 409. A claim is never left pending on a closed or deleted report.
+
+**Limitation:** notifications are written after commit and are not part of the transaction. A
+failed notification is logged and does not undo the action; if the process crashes between
+commit and notification, that alert is lost. The claim and report state stays consistent.
 
 ## 6. Matching engine
 
@@ -177,7 +189,7 @@ excluding the same owner. Weights come from the project brief:
 |---|---|---|
 | Category | 25% | Same category = 1. Related pair (e.g. wallet ↔ bag, jewellery ↔ accessories) = 0.5. Either is `other` = 0.5. Otherwise 0, and the candidate is **excluded** as incompatible. |
 | Description & keywords | 30% | Keywords = title + description, lower-cased, stop-words removed, light plural stemming. Score = overlap coefficient `|A∩B| / max(min(|A|,|B|), 4)`. The floor of 4 stops a one-word report from scoring 100%. |
-| Location | 20% | Different city = 0. Same city = 0.5 + 0.5 × overlap of area keywords. |
+| Location | 20% | Different city = 0. Same city = 0.5 + 0.5 × overlap coefficient of area keywords, `|A∩B| / max(min(|A|,|B|), 1)`. Example: {central, library, 2nd, floor} vs {library, reading, room} share 1 of 3, so 0.5 + 0.5 × 1/3 = 0.67. Cities and keywords are compared without accents ("Zürich" = "Zurich"). |
 | Date proximity | 15% | Within 1 day = 1, then a linear fall to 0 at 30 days. A found date cannot be more than 2 days before the lost date, and candidates more than 60 days apart are excluded. |
 | Colour | 10% | Same = 1, related (grey/silver, gold/yellow, brown/beige, multicolour/any) = 0.5, different = 0. **Missing on either side = 0.5 (neutral)**, so leaving a field blank is not treated as a mismatch. |
 

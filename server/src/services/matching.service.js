@@ -51,9 +51,14 @@ function stem(word) {
   return word;
 }
 
+// Lower-cases and strips accents ("Café" → "cafe", "Zürich" → "zurich") by splitting each
+// letter from its combining marks and dropping the marks.
+function normalise(text) {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
 export function keywords(text) {
-  const words = text
-    .toLowerCase()
+  const words = normalise(text)
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length > 1 && !STOP_WORDS.has(word));
   return new Set(words.map(stem));
@@ -89,8 +94,8 @@ function scoreDescription(source, candidate) {
 }
 
 function scoreLocation(a, b) {
-  const cityA = a.city.trim().toLowerCase();
-  const cityB = b.city.trim().toLowerCase();
+  const cityA = normalise(a.city.trim());
+  const cityB = normalise(b.city.trim());
   if (cityA !== cityB) return { score: 0, reason: `Different cities: ${a.city} and ${b.city}` };
 
   const areaA = keywords(a.area);

@@ -7,7 +7,7 @@ const envSchema = z
     MONGODB_URI: z.string().optional(),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long'),
     SESSION_TTL_HOURS: z.coerce.number().int().positive().default(168),
-    CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
+    CLIENT_ORIGIN: z.string().default('http://localhost:5173,http://127.0.0.1:5173'),
     COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
     BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
     UPLOAD_DIR: z.string().default('uploads'),
@@ -27,8 +27,15 @@ const envSchema = z
 
 function loadConfig() {
   const result = envSchema.safeParse(process.env);
-  if (!result.success) {
-    const problems = result.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`);
+  const problems = result.success
+    ? []
+    : result.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`);
+  // The default only suits local development; production must name its own HTTPS origin(s),
+  // or a page on localhost would be trusted for credentialed, state-changing requests.
+  if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_ORIGIN?.trim()) {
+    problems.push('  - CLIENT_ORIGIN: must be set explicitly in production (e.g. https://lostory.example)');
+  }
+  if (problems.length) {
     throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);
   }
 

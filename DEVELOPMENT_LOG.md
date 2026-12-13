@@ -68,3 +68,12 @@ it was verified.
 ### 2026-12-11 · Codex · Integration review checkpoint
 - Pushed `feat/integration` at `cfb3c1a` and opened draft PR #7. The backend and frontend GitHub Actions jobs passed on both push and pull request. Logs confirm package installs, lint, 84 server tests, 13 client tests and the client production build actually ran.
 - Added explanatory comments to frontend PR #4 and CI PR #5. No PR was merged, no branch was deleted or force pushed, and no hosted deployment was claimed.
+
+### 2026-12-12 · Claude Code · Comprehensive overhaul
+- Created worktree `worktrees/overhaul` on `feat/comprehensive-overhaul` from `feat/integration` `c7d93b0`. Ran previews on ports 5280/5200 and 5300 against in-memory databases; the app on 5173 was not touched.
+- Wrote a failing test before each fix: claim transactions (3/4 failed before), 72-byte passwords and cross-site writes (3/4), closed-report privacy, accent-insensitive matching, dialog focus (2/3), browse index (1/1). Graceful shutdown now has a Linux CI test.
+- Fixed the 16:10 photo frames, the mobile report-detail order, invalid definition lists and ARIA, dialog focus handling and reduced motion. axe WCAG 2.2 AA now reports no violations on 13 screens.
+- Seeded demo match alerts; extended the browser workflow; added `qa/a11y.mjs`; ran the workflow against a same-origin production build with helmet CSP.
+- Corrected the frontend brief's logo description (the PNG is transparent, not black). Restored the README's AI disclosure (the logo carries an OpenAI C2PA manifest). Assets are unchanged.
+- Code0 reserved files and `CODE0_USAGE.md` were left untouched.
+- Disk note: 12 orphaned `mongo-mem-*` folders from interrupted runs had filled the system drive. Only folders with no running `mongod` were removed.

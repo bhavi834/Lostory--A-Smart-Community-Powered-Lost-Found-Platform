@@ -1,15 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import mongoose from 'mongoose';
 import { afterAll, afterEach, beforeAll, inject } from 'vitest';
+import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
 
-// Must be set before any app module reads the config.
-const uploadDir = await mkdtemp(path.join(tmpdir(), 'lostory-uploads-'));
-process.env.UPLOAD_DIR = uploadDir;
-
-const { connectDatabase, disconnectDatabase } = await import('../../src/config/db.js');
+// Read by src/config/env.js, which test files import only after this setup file has run.
+process.env.UPLOAD_DIR = inject('uploadDir');
 
 beforeAll(async () => {
   await connectDatabase(inject('mongoUri'), { dbName: `lostory-test-${randomUUID()}` });
@@ -25,5 +20,4 @@ afterEach(async () => {
 afterAll(async () => {
   await mongoose.connection.dropDatabase();
   await disconnectDatabase();
-  await rm(uploadDir, { recursive: true, force: true });
 });
