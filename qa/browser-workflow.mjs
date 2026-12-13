@@ -92,6 +92,22 @@ try {
   await page.getByText(`QA brown wallet ${stamp}`).first().waitFor();
   assert.match(await page.locator('body').innerText(), /Category|Description|Location/);
   log('matching score and explanation');
+
+  // Edit the lost report: new description, its JPEG replaced by a PNG, all saved together.
+  const lostId = lostUrl.split('/').at(-1);
+  const editedDescription = 'Brown leather wallet lost near the Central Library entrance, with a metro card.';
+  await go(`/reports/${lostId}/edit`);
+  await page.locator('textarea[name=description]').fill(editedDescription);
+  await page.getByRole('button', { name: 'Delete photo 1' }).click();
+  await page.getByText('Photo removed.').waitFor();
+  await page.locator('input[type=file]').setInputFiles([png]);
+  await page.getByRole('button', { name: /^Save changes/ }).click();
+  await page.waitForURL((url) => url.pathname === `/reports/${lostId}`);
+  await page.getByText(editedDescription).waitFor();
+  const lostPhotos = (await context.request.get(`${base}/api/reports/${lostId}`).then((r) => r.json())).data.photos;
+  assert.equal(lostPhotos.length, 1);
+  assert.match(lostPhotos[0].url, /\.png$/);
+  log('report editing and photo management');
   await page.goto(foundUrl);
   await page.locator('textarea[name=evidence]').fill(evidence);
   await page.getByLabel('Link your lost report (optional)').selectOption({ label: `QA lost wallet ${stamp}` });
@@ -112,8 +128,13 @@ try {
   assert.equal(thirdClaim.status(), 404);
   const thirdReports = await thirdContext.request.get(base + `/api/reports/${foundId}`);
   assert.equal((await thirdReports.text()).includes(evidence), false);
-  await thirdContext.close();
   log('third authenticated user cannot read ownership evidence');
+  // The third user submits a weaker claim of their own, which the finder will reject.
+  const thirdEvidence = `QA third-party claim ${stamp}: I think the wallet has a library card in it.`;
+  await thirdPage.locator('textarea[name=evidence]').fill(thirdEvidence);
+  await thirdPage.getByRole('button', { name: 'Submit private claim' }).click();
+  await thirdPage.getByText('Ownership claim submitted').waitFor();
+  await thirdContext.close();
 
   await login('demo-finder@example.com');
   await go('/notifications');
@@ -123,10 +144,17 @@ try {
   log('claim and potential-match notifications');
   await go(`/reports/${foundId}/claims`);
   await page.getByText(evidence).waitFor();
-  await page.getByRole('button', { name: 'Approve claim' }).first().click();
+  await page.locator('article').filter({ hasText: thirdEvidence }).getByRole('button', { name: 'Reject claim' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reject claim' }).click();
+  await page.getByText('Claim rejected.').waitFor();
+  await page.locator('article').filter({ hasText: evidence }).getByRole('button', { name: 'Approve claim' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Approve claim' }).click();
   await page.getByText('Claim approved.').waitFor();
-  log('finder approval');
+  const thirdApi = await browser.newContext({ storageState: thirdState });
+  const thirdNotes = await thirdApi.request.get(base + '/api/notifications').then((r) => r.json());
+  assert.ok(thirdNotes.data.some((n) => n.type === 'claim_rejected'));
+  await thirdApi.close();
+  log('finder rejects one claim and approves another');
   await logout();
 
   await login('demo-owner@example.com');
@@ -135,7 +163,9 @@ try {
   await page.getByRole('dialog').getByRole('button', { name: 'Confirm recovery' }).click();
   await page.getByText('Recovery confirmed!').waitFor();
   await go('/dashboard');
-  assert.match(await page.locator('body').innerText(), /Recovered/);
+  await page.getByText('Loading account summary…').waitFor({ state: 'detached' });
+  // The owner now has at least one recovered report (the linked lost wallet).
+  assert.match(await page.locator('body').innerText(), /Recovered\s+[1-9]/);
   log('recovery and dashboard statistics');
   await page.goto(base + lostUrl.slice(base.length));
   await page.getByText('Recovered').first().waitFor();
