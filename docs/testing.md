@@ -109,7 +109,7 @@ Branch `feat/comprehensive-overhaul`. Findings, fixes and measurements are in
 ### Recorded runs
 | Command | Actual result |
 |---|---|
-| `cd server && npm run lint && npm test` (Windows) | lint clean · 11 files: **102 passed, 1 skipped** (shutdown is Linux-only) |
+| `cd server && npm run lint && npm test` (Windows) | lint clean · 11 files: **104 passed, 1 skipped** (shutdown is Linux-only) |
 | CI, every commit on the branch | backend and frontend jobs green; the Linux backend job runs the shutdown test |
 | `cd client && npm run lint && npm test` | lint clean · 7 files, **16/16 passed** |
 | `cd client && npm run build` | main chunk `396.14 kB` (`126.24 kB` gzip) |

@@ -27,8 +27,15 @@ const envSchema = z
 
 function loadConfig() {
   const result = envSchema.safeParse(process.env);
-  if (!result.success) {
-    const problems = result.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`);
+  const problems = result.success
+    ? []
+    : result.error.issues.map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`);
+  // The default only suits local development; production must name its own HTTPS origin(s),
+  // or a page on localhost would be trusted for credentialed, state-changing requests.
+  if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_ORIGIN?.trim()) {
+    problems.push('  - CLIENT_ORIGIN: must be set explicitly in production (e.g. https://lostory.example)');
+  }
+  if (problems.length) {
     throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);
   }
 

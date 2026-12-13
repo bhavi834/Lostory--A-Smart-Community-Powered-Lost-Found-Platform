@@ -1,3 +1,4 @@
+import path from 'node:path';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -106,5 +107,28 @@ describe('closed reports stay private to their owner', () => {
 
     const ownView = await api.get(`/api/users/${owner.user.id}`).set('Cookie', owner.cookie);
     expect(ownView.body.data.stats.reports).toBe(2);
+  });
+});
+
+describe('production configuration', () => {
+  // Loads the config module in a separate process, because it reads the environment once.
+  async function loadConfigWith(env) {
+    const { spawnSync } = await import('node:child_process');
+    return spawnSync(process.execPath, ['-e', "import('./src/config/env.js')"], {
+      cwd: path.join(import.meta.dirname, '..'),
+      env: { PATH: process.env.PATH, MONGODB_URI: 'mongodb://127.0.0.1/x', JWT_SECRET: 'k'.repeat(40), ...env },
+      encoding: 'utf8',
+    });
+  }
+
+  it('refuses to start in production without an explicit CLIENT_ORIGIN', async () => {
+    const result = await loadConfigWith({ NODE_ENV: 'production' });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('CLIENT_ORIGIN: must be set explicitly in production');
+  });
+
+  it('accepts production with an explicit CLIENT_ORIGIN', async () => {
+    const result = await loadConfigWith({ NODE_ENV: 'production', CLIENT_ORIGIN: 'https://lostory.example' });
+    expect(result.status).toBe(0);
   });
 });

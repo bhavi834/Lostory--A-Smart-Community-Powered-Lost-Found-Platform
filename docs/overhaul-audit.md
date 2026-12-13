@@ -154,6 +154,23 @@ signed in, at 390 and 1,440 px. Fixed in `ddfbb55`:
 - **Fix:** both throw 409 (`INVALID_STATE`) inside the transaction, so nothing is written. Two
   regression tests cover this; both failed before the fix (500 and 200).
 
+### 15. Production trusted the localhost development origins by default (P3)
+- **Evidence (Sourcery review on PR #9):** with `CLIENT_ORIGIN` unset, production fell back to
+  `http://localhost:5173,http://127.0.0.1:5173`. Those origins would pass CORS and the cross-site
+  check.
+- **Fix:** startup refuses `NODE_ENV=production` without an explicit `CLIENT_ORIGIN`. A test in
+  `security.test.js` starts the config module in a child process; it failed before the change.
+
+### Sourcery review on PR #9: items not changed
+| Comment | Decision |
+|---|---|
+| Cancellation leaves the report locked; pending claims survive report closure | Fixed (items 13 and 14) |
+| Legacy passwords over 72 bytes stay truncatable (High) | The proposed login byte check does not help: an attacker would submit the 72-byte prefix itself. Only accounts registered **before** this change could have such passwords, and no deployment has existed, so there are none. If a deployment ever had them, those users would need a password reset |
+| Requests without `Origin` and without `Sec-Fetch-Site` pass the cross-site check | Current browsers send `Origin` on cross-site POST, PATCH and DELETE, and the cookie defaults to `SameSite=Lax`. Requests without either header come from non-browser clients, which have no victim cookie. Recorded as a limitation; a CSRF token would close it fully |
+| Photos of a closed report stay reachable by URL | Photos are public static files with unguessable random names. Closing hides the report but does not revoke a URL someone already saw. Recorded as a limitation |
+| Old notifications keep the title of a later-closed report | Recorded as a limitation; notifications are a history of what the recipient was told |
+| `ConfirmDialog` lets Tab escape while every control is disabled during submission | The file is being changed in PR #10 (Gemini). One-line fix handed to Codex: call `event.preventDefault()` before returning when there are no focusable controls |
+
 ### Transaction verification (independent re-run, 2026-12-13)
 - Mongoose `connection.transaction()` wraps the driver's `withTransaction`. It retries transient
   write conflicts, resets document state between attempts and always ends the session. The
@@ -214,7 +231,7 @@ signed in, at 390 and 1,440 px. Fixed in `ddfbb55`:
 ## After
 | Check | Result |
 |---|---|
-| `server`: `npm run lint && npm test` | Windows: lint clean · 11 files: **102 passed, 1 skipped** (shutdown is Linux-only). Linux (CI): the shutdown test runs too |
+| `server`: `npm run lint && npm test` | Windows: lint clean · 11 files: **104 passed, 1 skipped** (shutdown is Linux-only). Linux (CI): all tests run, including shutdown |
 | `client`: `npm run lint && npm test` | lint clean · 7 files, 16/16 passed |
 | `client`: `npm run build` | main chunk 396.14 kB (126.24 kB gzip) |
 | `server`: `npm run smoke:production` | 6 checks passed |

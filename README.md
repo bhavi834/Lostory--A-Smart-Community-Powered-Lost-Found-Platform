@@ -102,6 +102,9 @@ No public hosted deployment has been verified yet.
 - Claims use text evidence only. Recovery is confirmed by a participant; there is no external identity verification.
 - MongoDB must run as a replica set (Atlas, or a local `--replSet`), because claim actions use transactions.
 - Photos are served at their uploaded size; there are no thumbnails yet. The header uses the original 1.1 MB logo, which is kept byte-for-byte.
+- Notifications are written after the claim transaction commits, so a crash at that moment can lose an alert. Claim and report state stays consistent.
+- Closing a report hides it, but a photo URL someone already saw stays reachable, and earlier notifications keep the report's title.
+- In production, `CLIENT_ORIGIN` must be set explicitly; the server will not start without it.
 - The API rate limit is per IP. Raise `RATE_LIMIT_MAX` if many users share one address (for example a campus NAT).
 
 ## AI disclosure
