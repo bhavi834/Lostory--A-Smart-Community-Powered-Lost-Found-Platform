@@ -140,3 +140,40 @@ Real HTTP against a single-node replica set, with temporary data on `E:`:
 
 This scratch check is not a Code0 activity. Code0's Reserved Activity 2 (a committed concurrent
 same-claim approval regression in `claims.test.js`) remains Code0's.
+
+## Final v2.1 integration (Claude Code, 2026-12-13)
+
+`feat/integration` after merging PR #9 (`850d0df`), PR #10 (`895243f`) and PR #8 (`56d2bc7`),
+plus the fixes below. All numbers are from this one branch; they are not added across branches.
+
+| Command | Actual result |
+|---|---|
+| `cd server && npm run lint && npm test` (Windows) | lint clean · 11 files: **107 passed, 1 skipped** (shutdown test is Linux-only) |
+| `cd client && npm run lint && npm test` | lint clean · 9 files: **28/28 passed** |
+| `cd client && npm run build` | main chunk `398.51 kB` (`126.67 kB` gzip) |
+| `cd server && npm run smoke:production` | **6 checks passed** |
+| `qa/browser-workflow.mjs` against `NODE_ENV=production` on one origin, three users | **13/13 checkpoints** |
+| `qa/a11y.mjs` against the production build | **no WCAG 2.2 A/AA violations** |
+| `qa/screens.mjs` at 320, 360, 390, 768, 1024, 1440, 1920 | 84 screenshots; no horizontal overflow, no page errors; console errors were only the expected anonymous 401s from `/api/auth/me` |
+| SHA-256 of `branding/lostory-logo.png`, `client/public/lostory-logo.png`, `docs/assets/lostory-architecture.png` | unchanged (`e4c62849…96cb`, `e4c62849…96cb`, `e4ab35f3…15ba`) |
+
+**New in the browser workflow:** report editing with photo removal and a PNG upload (checked
+through the API); a third user submits a claim that the finder rejects, and that user receives
+`claim_rejected` while the owner's claim is approved; the dashboard check waits for the account
+summary to finish loading.
+
+**Fixes made during integration, each with a failing check first:**
+- `ConfirmDialog`: while the confirm action was submitting, every button was disabled and Tab
+  moved focus out of the modal. Two new component tests failed on the merged version, and a
+  real Chrome keyboard check (the status request delayed by 4 s, then Tab and Shift+Tab) left the
+  dialog on all 7 key presses. After the fix the panel takes focus while submitting and a
+  `focusin` guard keeps focus inside: 6/6 dialog tests and 7/7 Chrome checks pass.
+- Cross-site writes with `COOKIE_SAME_SITE=none`: a write with the session cookie and no `Origin`
+  or `Sec-Fetch-Site` header was accepted. Three new unit tests in `security.test.js` cover it.
+- `client/vitest.config.js` sets `testTimeout: 15000`. On a fully loaded Windows machine, some page
+  tests exceeded the 5 s default; every one of them passed alone and with the longer timeout.
+
+**Concurrency stress (scratch script, not committed, not a Code0 activity)** against the
+integrated server: 10 rounds of 8 parallel approvals of different claims and 10 of the same
+claim each gave exactly one 200; 30 submit-vs-close and 30 submit-vs-delete rounds had 0
+inconsistent results.

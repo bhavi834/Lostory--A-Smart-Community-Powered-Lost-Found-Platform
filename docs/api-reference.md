@@ -15,6 +15,8 @@ Status legend: ✅ implemented and tested · 🟡 contract agreed, not yet imple
   through the proxy).
 - 🔒 = authentication required. Without a valid cookie the response is `401 UNAUTHENTICATED`.
 - To find out whether a user is signed in, call `GET /api/auth/me` on page load.
+- Cross-origin clients must be listed in `CLIENT_ORIGIN` (comma-separated). With
+  `NODE_ENV=production` the server refuses to start unless `CLIENT_ORIGIN` is set explicitly.
 
 ### Success responses
 ```json
@@ -46,7 +48,7 @@ List endpoints add pagination metadata:
 | 401 | `UNAUTHENTICATED` | Missing, expired or invalid session |
 | 401 | `INVALID_CREDENTIALS` | Wrong email or password |
 | 403 | `FORBIDDEN` | Authenticated but not allowed (e.g. editing someone else's report) |
-| 403 | `CROSS_SITE_REQUEST` | A `POST`/`PATCH`/`DELETE` whose `Origin` is neither the API's own origin nor in `CLIENT_ORIGIN`, or a browser request marked `Sec-Fetch-Site: cross-site` |
+| 403 | `CROSS_SITE_REQUEST` | A `POST`/`PATCH`/`DELETE` whose `Origin` is neither the API's own origin nor in `CLIENT_ORIGIN`, or a browser request marked `Sec-Fetch-Site: cross-site`. When `COOKIE_SAME_SITE=none`, a write that carries the session cookie but no `Origin` header is also rejected |
 | 404 | `NOT_FOUND` | Resource does not exist, or is private to other users |
 | 404 | `ROUTE_NOT_FOUND` | Unknown endpoint |
 | 409 | `EMAIL_TAKEN` | Registration with an existing email |
@@ -277,7 +279,7 @@ Claim ownership of someone else's **found** report that is `open`.
 ```
 `201 { "data": Claim }`. Notifies the finder.
 Errors: `400` (bad input, or `lostReportId` is not your own open lost report), `403 FORBIDDEN`
-(claiming your own report), `404`, `409 INVALID_STATE` (not a found report, or not open),
+(claiming your own report), `404`, `409 INVALID_STATE` (not a found report, or not open, including a report closed or deleted while the claim was being submitted),
 `409 DUPLICATE_CLAIM`.
 
 ### `GET /api/reports/:id/claims` 🔒 finder only

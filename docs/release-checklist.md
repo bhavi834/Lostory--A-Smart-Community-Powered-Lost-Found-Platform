@@ -1,30 +1,28 @@
 # Assessment release checklist
 
-## Integrated branch acceptance
+## Integrated branch acceptance (v2.1, 2026-12-13)
 
-- [x] Latest verified frontend tip `85ba449` merged into `feat/integration` without rewriting the backend/community/CI ancestry.
-- [x] Server lint, 84 backend tests, client lint, 13 component tests and client production build passed locally.
-- [x] Real Chrome workflow passed with a dedicated in-memory database, three authenticated users, JPEG and PNG uploads, claim privacy and recovery.
-- [x] Production routing smoke check passed for the SPA and JSON API/upload 404 responses.
-- [x] Genuine, privacy-reviewed screenshots and synthetic demo photos are documented; official logo and architecture assets remain unchanged.
-- [x] README, deployment guide, test record and interview notes describe current source code.
-- [x] Integration PR #7 backend and frontend package CI checks passed on both push and pull request.
+- [x] PR #9 (`850d0df`), PR #10 (`895243f`) and PR #8 (`56d2bc7`) merged into `feat/integration` with merge commits; no history was rewritten.
+- [x] Server lint and 107 tests (1 Linux-only skip), client lint and 28 tests, build, production smoke 6/6 on the integrated source ([testing](testing.md#final-v21-integration-claude-code-2026-12-13)).
+- [x] Chrome workflow 13/13 with three users on a same-origin production build; axe WCAG 2.2 A/AA clean; no overflow at seven widths.
+- [x] Official logo and architecture assets unchanged (SHA-256 checked).
+- [x] Code0-reserved files and `CODE0_USAGE.md` unchanged by the integration.
+- [ ] CI green on the final pushed `feat/integration` commit (recorded on PR #7).
 - [ ] Bhavya independently verifies and records Code0 Activity 1; genuine Activities 2 and 3 run and are verified before their changes are included.
-- [ ] Bhavya provisions a hosted Node service, persistent photo volume, MongoDB, HTTPS and secrets, then records hosted smoke checks and URL.
+- [ ] Bhavya chooses and provisions a host with a persistent photo volume, MongoDB (replica set), HTTPS and secrets, then records hosted smoke checks and the URL ([deployment](deployment.md)).
 
-## PR merge sequence
+## Main merge plan
 
-The repository allows merge commits, squash merges and rebases. **Use merge commits for the stacked feature PRs** so their original ancestry is retained without force pushes or duplicate commits in later PRs. Do not delete branches until the assessment is complete.
+Checked on 2026-12-13: `main` (`e501914`) and the head of every open PR (#1–#6, #8, #9, #10) are ancestors of the `feat/integration` head. [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) therefore contains all of them, and merging it cannot conflict with `main`.
 
-1. Merge [#5 CI](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/5) into `main`. Its existing green checks only proved the workflow could run on a docs-only branch; package commands were skipped.
-2. Merge [#1 backend core](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/1) into `main` after its package CI runs on the updated base.
-3. Retarget [#2 claims](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/2) from `feat/backend-core` to `main`, then merge with a merge commit after checks and review.
-4. Retarget [#3 matching](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/3) from `feat/ownership-claims` to `main`, then merge with a merge commit.
-5. Retarget [#6 community](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/6) from `feat/matching-engine` to `main`, then merge with a merge commit.
-6. Merge [#4 frontend](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/4) into `main` with a merge commit after its actual package CI has run. The current skipped Sourcery review is not a client build result.
-7. Retarget the integration PR to the resulting `main`, inspect the now-small diff, rerun CI and review, then merge only with Bhavya's explicit authorization. Incorporate verified Code0 commits before this step if they exist.
+1. Wait for genuine Code0 Activity 2 and 3 work, if it is to be included. Base those branches on the latest `feat/integration`, open PRs against it, review, and merge them there first.
+2. Confirm CI is green on the final `feat/integration` commit and that the PR #7 diff is the expected one.
+3. Bhavya marks PR #7 ready for review and, **only with Bhavya's explicit approval**, merges it into `main` with a **merge commit** (not squash or rebase, which would rewrite the reviewed history).
+4. Afterwards, PRs whose head is now in their base branch may close automatically as merged. Close any that remain open with a comment pointing to PR #7. Delete no branches until the assessment is complete.
 
-If a base-branch update makes a PR show duplicate commits, pause and inspect `git merge-base` and `git log` before changing the branch. Do not squash a lower stacked PR and then force push a dependent branch as a shortcut.
+The older one-PR-at-a-time sequence (#5, #1, #2, #3, #6, #4) is no longer needed: it would reach the same tree with more retargeting and more chances of duplicate commits.
+
+If a base-branch update makes a PR show unexpected commits, pause and inspect `git merge-base` and `git log` before changing the branch. Never force push.
 
 ## Submission gate
 

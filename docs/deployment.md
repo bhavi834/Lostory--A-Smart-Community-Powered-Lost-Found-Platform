@@ -26,6 +26,29 @@ Fingerprinted client files under `/assets/` are served with `Cache-Control: max-
 
 For a container host, mount uploads at an absolute directory outside the image. For a virtual machine, use a process supervisor and back up both MongoDB and the upload volume. A database backup alone does not preserve report photos. If moving later to object storage, update `photoStorage.js` and the upload URL policy together.
 
+## Hosting options checked (2026-12-13, nothing purchased)
+
+Prices change; confirm on the provider's page before choosing. No account, service or paid
+resource has been created.
+
+| Need | Option | What the provider documents |
+|---|---|---|
+| MongoDB replica set | MongoDB Atlas free (M0) cluster | Every Atlas cluster is a replica set, so transactions work |
+| Node service + persistent photos | Render web service with a persistent disk | Disks attach only to **paid** services (about $0.25/GB per month); one instance per disk; no zero-downtime deploys with a disk |
+| Node service + persistent photos | Railway service with a volume | About $0.15/GB per month; trial accounts get a small volume, and trial volumes are deleted 30 days after the credits expire |
+
+A free web tier without a disk is not enough: uploaded photos would be lost on every restart or
+deploy. Choosing one of the paid options is Bhavya's decision.
+
+**Cross-site front end:** the recommended layout is one origin, with `COOKIE_SAME_SITE=lax`. If the
+client is ever hosted on a different site, set `COOKIE_SAME_SITE=none` (the cookie is then `Secure`)
+and list that site in `CLIENT_ORIGIN`. The server then also requires an allowed `Origin` header on
+every write that carries the session cookie.
+
+**Existing databases:** a database created before the 72-byte password rule may hold accounts
+whose passwords are compared only up to byte 72. Reset those accounts before production use; a
+fresh database is not affected.
+
 ## Release smoke checks
 
 After deployment, verify these against the actual HTTPS URL:

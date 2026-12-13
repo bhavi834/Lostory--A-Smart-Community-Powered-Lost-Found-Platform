@@ -1,10 +1,18 @@
 # Project Status
 
-_Updated 2026-12-11 by Codex. Earlier milestones remain in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [docs/testing.md](docs/testing.md)._
+_Updated 2026-12-13 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [docs/testing.md](docs/testing.md)._
 
 ## Current phase
 
-**Integration review and release preparation.** `main` is still the shared baseline. The backend stack, community API, CI workflow and Gemini frontend tip `85ba449` are combined on `feat/integration`. Draft [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) is open, with real backend and frontend package CI green on both push and PR. Nothing has been merged into `main`.
+**v2.1 integrated; awaiting Code0 work, hosting and Bhavya's approval.** PRs #9 (overhaul), #10 (frontend final polish) and #8 (product-experience audit) are merged into `feat/integration` with merge commits. Every open PR head and `main` are ancestors of `feat/integration`, so draft [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) carries the whole release. Nothing has been merged into `main`. The merge plan is in [docs/release-checklist.md](docs/release-checklist.md#main-merge-plan).
+
+## v2.1 integration (Claude Code, 2026-12-13)
+
+- **Merged:** PR #9 `850d0df`, PR #10 `895243f`, PR #8 `56d2bc7` (screenshots reviewed: synthetic demo data only).
+- **Fixed during integration:** `ConfirmDialog` let focus leave the modal while submitting (component tests and a real Chrome keyboard check); cross-site writes with `SameSite=None` and no `Origin` (unit tests). Client test timeout raised to 15 s for loaded machines. Claude Code edited `client/` here only because the integration task asked for the dialog fix.
+- **Verified on the integrated source:** server 107 passed + 1 Linux-only skip; client 28/28; build; smoke 6/6; Chrome workflow 13/13 with three users; axe clean; no overflow at 7 widths; assets unchanged. See [testing](docs/testing.md#final-v21-integration-claude-code-2026-12-13).
+- **Sourcery findings:** release-blocking ones fixed (claim locks and submit race, production `CLIENT_ORIGIN`, `SameSite=None` writes). Documented as limits: closed-report photo URLs stay public, old notification titles, notifications after commit, legacy passwords over 72 bytes.
+- **Independence:** Claude Code authored PR #9, so its review of #9 is not independent.
 
 ## Branches and review
 
@@ -16,7 +24,10 @@ _Updated 2026-12-11 by Codex. Earlier milestones remain in [DEVELOPMENT_LOG.md](
 | `feat/matching-engine` | Explainable matching | [#3](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/3) | Open, stacked on claims |
 | `feat/community-features` | Profiles, follows, feed, dashboard | [#6](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/6) | Open, stacked on matching |
 | `feat/frontend-ui` | React application and QA | [#4](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/4) | Open against `main`; tip `85ba449` integrated |
-| `feat/integration` | Combined app, demo, release docs | [#7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) | Draft; full package CI green |
+| `audit/product-experience` | Product-experience audit | [#8](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/8) | Merged into `feat/integration` (`56d2bc7`) |
+| `feat/comprehensive-overhaul` | Overhaul: transactions, security, a11y | [#9](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/9) | Merged into `feat/integration` (`850d0df`) |
+| `feat/frontend-final-polish` | Frontend final polish | [#10](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/10) | Merged into `feat/integration` (`895243f`) |
+| `feat/integration` | Combined app, demo, release docs | [#7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) | Draft; contains every branch above |
 
 The merge sequence and acceptance gates are in [docs/release-checklist.md](docs/release-checklist.md). Merge commits preserve stacked ancestry. Bhavya's review and explicit authorization are required before merging into `main`.
 
@@ -59,3 +70,5 @@ Activity 1 source review was delivered, with independent verification by Bhavya 
 - Claim evidence is text only; recovery relies on participant confirmation.
 - Graceful shutdown is verified on Linux in CI; it should still be observed once on the chosen host.
 - MongoDB must be a replica set (claim transactions).
+- Photos of closed reports remain reachable by URL; notifications are written after commit and keep old titles.
+- No hosted deployment yet; the hosting choice (persistent disk) needs Bhavya's decision.

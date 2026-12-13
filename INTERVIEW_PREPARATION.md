@@ -168,3 +168,21 @@ Worked example (from `docs/api-reference.md`):
 - **What did you leave alone and why?** The 1.1 MB logo (it must stay byte-for-byte), photo
   thumbnails (they need an image library and a migration) and replacing axios (about 13 kB gzip,
   not worth the risk).
+
+## v2.1 integration talking points (see `docs/testing.md`)
+- **Why is submitting a claim a transaction?** It creates the claim and conditionally writes the
+  report (`status: 'open'`) in one transaction. A concurrent close or delete then conflicts with
+  that write, so the claim is either refused with 409 or the close sees it and rejects it. A stress
+  run had 30/30 inconsistent rounds before the fix and 0/30 after.
+- **A focus bug found only in a real browser state:** while a confirm action was submitting, all
+  dialog buttons were disabled, so Tab escaped the modal. The fix focuses the dialog panel itself
+  (`tabIndex={-1}`) and pulls focus back on `focusin`. A Chrome check with a delayed request proved
+  it (0/7 → 7/7 key presses stayed inside).
+- **CSRF with `SameSite=None`:** the browser then sends the cookie from any site, so "no `Origin`
+  header" can no longer be trusted. Writes carrying the cookie must have an allowed `Origin`;
+  cookie-less callers (curl, tests) are unaffected. The default deployment uses `SameSite=Lax`.
+- **Honest limits:** photo URLs of closed reports stay public (unguessable names, no auth);
+  notifications are written after commit and can be lost in a crash; older notifications keep a
+  report's old title; accounts from before the 72-byte rule may need a password reset.
+- **Who reviewed what:** Claude Code wrote PR #9 and also integrated it, so that review is not
+  independent. Code0 Activities 2 and 3 are still reserved for genuine Code0 sessions.

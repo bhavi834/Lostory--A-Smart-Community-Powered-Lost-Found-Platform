@@ -45,7 +45,7 @@ The score is `25% category + 30% keywords + 20% location + 15% date proximity + 
 
 ### Security and privacy
 
-Passwords are bcrypt hashed. The signed JWT is sent in an httpOnly cookie with `SameSite=Lax` by default and `Secure` in production. Auth routes have a tighter rate limit. Zod validates input, upload signatures and sizes are checked, and Helmet sets security headers. Passwords are limited to 72 bytes, because bcrypt ignores anything beyond that. State-changing API requests from another site are rejected (`Origin`/`Sec-Fetch-Site` check), as a second CSRF defence alongside the cookie. Claim evidence is returned only through authorized claim endpoints to the finder and claimant; other authenticated users receive 404 for a claim they do not own. Closed reports are visible only to their owner. Approving, cancelling and recovering a claim each change several documents, so each runs in a **MongoDB transaction**: it happens completely or not at all. Conditional status filters and partial unique indexes stop two concurrent approvals. Photos currently use local disk, so a production host needs a persistent volume.
+Passwords are bcrypt hashed. The signed JWT is sent in an httpOnly cookie with `SameSite=Lax` by default and `Secure` in production. Auth routes have a tighter rate limit. Zod validates input, upload signatures and sizes are checked, and Helmet sets security headers. Passwords are limited to 72 bytes, because bcrypt ignores anything beyond that. State-changing API requests from another site are rejected (`Origin`/`Sec-Fetch-Site` check), as a second CSRF defence alongside the cookie. If a deployment sets `COOKIE_SAME_SITE=none`, a write that carries the session cookie must also carry an allowed `Origin`. Claim evidence is returned only through authorized claim endpoints to the finder and claimant; other authenticated users receive 404 for a claim they do not own. Closed reports are visible only to their owner. Submitting, approving, cancelling and recovering a claim each change several documents, so each runs in a **MongoDB transaction**: it happens completely or not at all. A claim submitted while its report is being closed or deleted is refused with 409. Conditional status filters and partial unique indexes stop two concurrent approvals. Photos currently use local disk, so a production host needs a persistent volume.
 
 ## Run locally
 
@@ -87,6 +87,8 @@ cd ../client && npm run lint && npm test && npm run build
 
 For the real browser workflow, start `npm run demo` in `server/` and `npm run dev` in `client/`, then run `cd qa && npm ci && npm run e2e` with Google Chrome installed. Playwright is a QA-only dependency. The script creates disposable records in the dedicated demo database.
 
+**Last full verification on `feat/integration` (2026-12-13):** server lint clean, 107 passed and 1 skipped (the shutdown test runs only on Linux CI); client lint clean, 28/28; build OK; production smoke 6/6; Chrome workflow 13/13 with three users; axe WCAG 2.2 A/AA clean; no overflow at seven widths. Details: [testing](docs/testing.md#final-v21-integration-claude-code-2026-12-13).
+
 Server tests use a throwaway single-node `mongodb-memory-server` replica set and need no external MongoDB. Client tests use jsdom and mocked API calls, so they are **component tests**. `cd qa && node a11y.mjs` runs an axe WCAG 2.2 AA audit against a running app. See [recorded verification and limits](docs/testing.md) and the [overhaul audit](docs/overhaul-audit.md).
 
 ## Deployment
@@ -103,7 +105,8 @@ No public hosted deployment has been verified yet.
 - MongoDB must run as a replica set (Atlas, or a local `--replSet`), because claim actions use transactions.
 - Photos are served at their uploaded size; there are no thumbnails yet. The header uses the original 1.1 MB logo, which is kept byte-for-byte.
 - Notifications are written after the claim transaction commits, so a crash at that moment can lose an alert. Claim and report state stays consistent.
-- Closing a report hides it, but a photo URL someone already saw stays reachable, and earlier notifications keep the report's title.
+- Closing a report hides the report, but its photos are still served publicly at their URLs (random 128-bit file names, no authentication). Anyone who saved a photo URL can still open it. Earlier notifications also keep the report's title.
+- Passwords are limited to 72 bytes. Accounts created before this rule (limit was 72 *characters*) still log in, but a multi-byte password longer than 72 bytes is compared only up to byte 72. There is no password-change endpoint yet, so a database that holds such older accounts needs an operator-led password reset before production use. A fresh production database is not affected.
 - In production, `CLIENT_ORIGIN` must be set explicitly; the server will not start without it.
 - The API rate limit is per IP. Raise `RATE_LIMIT_MAX` if many users share one address (for example a campus NAT).
 

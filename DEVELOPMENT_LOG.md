@@ -77,3 +77,10 @@ it was verified.
 - Corrected the frontend brief's logo description (the PNG is transparent, not black). Restored the README's AI disclosure (the logo carries an OpenAI C2PA manifest). Assets are unchanged.
 - Code0 reserved files and `CODE0_USAGE.md` were left untouched.
 - Disk note: 12 orphaned `mongo-mem-*` folders from interrupted runs had filled the system drive. Only folders with no running `mongod` were removed.
+
+### 2026-12-13 · Claude Code · v2.1 integration and release verification
+- In worktree `worktrees/integration`, merged PR #9, PR #10 and PR #8 into `feat/integration` with merge commits. Reviewed the PR #8 screenshots: synthetic demo accounts and evidence only.
+- Fixed `ConfirmDialog` focus escaping while submitting (2 new tests failed first; a Chrome keyboard check went from 0/7 to 7/7), and cross-site writes under `SameSite=None` without `Origin` (3 new tests). Raised the client test timeout to 15 s after load-related timeouts.
+- Extended the browser workflow to 13 checkpoints: report editing with photo changes, a rejected third-user claim, and the dashboard after loading.
+- Verified server 107 passed + 1 skipped, client 28/28, build, smoke 6/6, workflow 13/13, axe clean, 84 responsive screenshots, asset checksums. Concurrency stress (scratch, not a Code0 activity) passed.
+- Code0-reserved files and `CODE0_USAGE.md` untouched. Nothing merged into `main`; no force push; no branch deleted.
