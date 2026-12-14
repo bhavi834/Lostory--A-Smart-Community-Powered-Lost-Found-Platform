@@ -35,8 +35,9 @@ export function Navbar() {
 
   async function handleLogout() {
     try {
+      // Leave protected routes before clearing auth, so their redirect cannot retain this account's path.
+      navigate('/', { replace: true, flushSync: true });
       await logoutMutation.mutateAsync();
-      navigate('/');
     } catch {
       // Logout query error is non-blocking; session state clears on next check.
     }
