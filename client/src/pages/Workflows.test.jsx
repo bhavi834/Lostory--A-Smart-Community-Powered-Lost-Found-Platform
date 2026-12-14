@@ -40,7 +40,7 @@ describe('Notifications, dashboard, community workflows, and session handling', 
       return Promise.reject(new Error(`Unexpected POST ${url}`));
     });
 
-    renderWithProviders(
+    const { queryClient } = renderWithProviders(
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<div>Public home</div>} />
@@ -57,6 +57,7 @@ describe('Notifications, dashboard, community workflows, and session handling', 
     expect(await screen.findByText('First account private page')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Sign out/i }));
     expect(await screen.findByText('Public home')).toBeInTheDocument();
+    await waitFor(() => expect(queryClient.getQueryData(['auth', 'me'])).toBeNull());
     await user.click(screen.getByRole('link', { name: /Sign in/i }));
     await user.type(screen.getByLabelText(/Email/i), 'second@example.com');
     await user.type(screen.getByLabelText(/Password/i, { selector: 'input' }), 'password123');
