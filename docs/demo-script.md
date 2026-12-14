@@ -6,15 +6,16 @@
 
 ---
 
-## 0:00 – 0:45 | Product Vision & System Architecture (`Landing` & `Architecture`)
+## 0:00 – 0:45 | Problem Statement, Product Vision & MERN Architecture
 **Screen:** Public Landing (`/`) — [01-landing-desktop.png](assets/final-release/01-landing-desktop.png)
 
-1. **Purpose:** Introduce Lostory (*"Every lost item has a story"*): structured community lost-and-found recovery built around verifiable matching and **private ownership verification**, unlike public chat groups where personal contacts leak and anyone can falsely claim an item.
-2. **Walk the 3-step Hero Workflow:**
+1. **Problem Statement:** Standard lost-and-found WhatsApp groups and social bulletin boards suffer from noisy unstructured posts, zero systematic matching, accidental leakage of personal phone/email contacts, and no private mechanism to verify real ownership before handing over belongings.
+2. **Product Functionality:** Introduce Lostory (*"Every lost item has a story"*): structured community lost-and-found recovery combining weighted explainable matching, private ownership claims, alerts, community profiles/feeds, and mutually confirmed recoveries.
+3. **Walk the 3-step Hero Workflow:**
    - **1. Structured public report:** Item details, category, area, date, and up to 4 validated photos—never exposing emails or secret identifiers publicly.
    - **2. Transparent match ranking:** Deterministic weighted scoring with human-readable reasons.
    - **3. Private verification & recovery:** Ownership proof stays visible strictly to claimant and finder until mutual recovery confirmation.
-3. **Architecture (5 strict vertical layers from `docs/assets/lostory-architecture.png`):**
+4. **MERN Architecture (5 strict vertical layers from `docs/assets/lostory-architecture.png`):**
    - **Layer 1 (Presentation):** React 19, Vite (route-split chunks), Tailwind CSS v4, responsive down to 320px.
    - **Layer 2 (API Communication):** One shared Axios instance (`withCredentials: true`) + TanStack Query hooks.
    - **Layer 3 (Backend Application):** Express 5 REST API, JWT `httpOnly` cookie session, Zod input validation, Helmet, rate limiting.
@@ -58,15 +59,20 @@
 
 ---
 
-## 3:35 – 4:15 | Dashboard, Community Networking, Security & Verification Summary
+## 3:35 – 4:30 | Dashboard, Community Feed, Security, Testing & Known Limitations
 **Screens:** Dashboard (`/dashboard`), Following Feed (`/feed`), Profile — [07-dashboard.png](assets/final-release/07-dashboard.png), [08-community-feed.png](assets/final-release/08-community-feed.png)
 
 1. Open **Dashboard** (shows real backend aggregate counts including the updated `Recovered` item count) and **Following feed** / **Profile** (`Open reports` vs `Recovery history`, follow/unfollow graph).
-2. Summarize **Security & Engineering Quality**:
+2. Summarize **Security:**
    - **Auth & Sessions:** `bcryptjs` (cost 12, 72-byte ceiling enforced cleanly), uniform `INVALID_CREDENTIALS` error to avoid account enumeration, `JWT` in `httpOnly` `SameSite=Lax` cookie re-validated per request against DB.
    - **Request Protection:** Express 5 query parser prevents nested operator payloads; Zod schemas coerce and strip fields; CSRF `crossSite.js` rejects untrusted cross-site mutations (`403 CROSS_SITE_REQUEST`); rate limiters guard API and auth routes.
-   - **Testing & QA Verification (`feat/integration @ b4090a3`):**
-     - **Server:** ESLint clean, `107` passed / `1` Linux-only shutdown test skipped locally (`108/108` passes in CI Linux).
-     - **Client:** ESLint clean, `28/28` Vitest + React Testing Library tests passing, route-split Vite build clean.
-     - **Browser & Accessibility:** Production routing `smoke:production` `6/6`, real 3-user Playwright QA `17/17` workflow checkpoints, `0` horizontal overflows across mobile/tablet/desktop (`320–1440 px`), and `10/10` `axe-core` WCAG 2.2 A/AA scans with zero violations.
-     - **Known Remaining Gates:** Fixing confirmed logout-route bug `DEF-01` (`PR #7`), Code0 Activities 1–3 verification, and hosted HTTPS / persistent upload disk deployment.
+3. Summarize **Testing & QA Verification (`feat/integration @ b4090a3`):**
+   - **Server:** ESLint clean, `107` passed / `1` Linux-only shutdown test skipped on Windows (`108/108` passes in CI Linux).
+   - **Client:** ESLint clean, `28/28` Vitest + React Testing Library tests passing, route-split Vite build clean.
+   - **Browser & Accessibility:** `smoke:production` `6/6`, existing `qa/browser-workflow.mjs` `13/13` checkpoints, extended 3-user Playwright QA `17/17` checkpoints, `0` horizontal overflows (`320–1440 px`), and `10/10` `axe-core` WCAG 2.2 A/AA scans with zero violations.
+4. State **Known Limitations & Release Gates:**
+   - **MongoDB Replica Set Required:** Claim and status transactions require a replica set (Atlas or local `MongoMemoryReplSet`); standalone `mongod` fails startup intentionally.
+   - **Local Disk Photos & URL Scope:** Uploads write to local disk (persistent disk/volume needed in hosting); closing a report hides the listing from browse/matching, though existing random-hex `/uploads/*` URLs remain fetchable if directly known.
+   - **Deterministic Lexical Matching:** Compares normalized terms and city/area overlap without external AI synonyms or map-coordinate radius search; candidate cap is 300.
+   - **Post-Commit Notifications & Text Claims:** Notifications are written right after transactions commit and retain initial report titles; claim evidence is text-only and recovery relies on participant confirmation.
+   - **Open Pre-Submission Gates:** `DEF-01` logout-from-protected-route redirect nuance (`PR #7`), Code0 Activities 1–3 verification, and hosted production deployment checks.

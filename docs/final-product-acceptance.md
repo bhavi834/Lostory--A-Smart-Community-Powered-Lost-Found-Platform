@@ -11,9 +11,10 @@
 
 Read-only verification and full 3-user browser QA ran cleanly against `origin/feat/integration` (`b4090a3`) in an isolated worktree using an isolated `MongoMemoryReplSet` backend (`scripts/run-demo.js` on port `5305`) proxied via `vite preview` (`port 4175`, `LOSTORY_API_URL=http://127.0.0.1:5305`), alongside separate `server` `smoke:production` single-origin verification.
 
-- **No source files under `client/src/`, `server/`, or Code0-reserved boundaries were modified.**
+- **No source files under `client/src/`, `server/`, or Code0-reserved boundaries were modified.** *(Integration note: historical PR #10 was closed as superseded with its commits integrated into `feat/integration` via `3091ae8` alongside PR #8 and PR #9.)*
 - **Automated Suites & Smoke:** Server lint clean (`107 passed, 1 skipped` Linux-only shutdown test); Client lint clean (`28/28` tests across 9 files); Vite production build succeeded (`398.51 kB` / `126.67 kB` gzip entry JS); `smoke:production` (`6/6` checks passed).
-- **Real 3-User Chromium Workflows:** **`17 / 17` QA checkpoints passed**, covering end-to-end registration, login error handling, report/photo CRUD, deterministic matching, rival claim rejection, third-user privacy isolation, approval & recovery transaction sync, dashboard, notifications, feed/follow, responsive layouts (`320–1440 px`, `0` overflows, `0` broken images), API 500 retry + 404 UI, and `10 / 10` `axe-core` WCAG 2.2 A/AA scans (`0` violations).
+- **Existing E2E Suite (`qa/browser-workflow.mjs`) on `b4090a3`:** **`13 / 13` checkpoints passed** against live `npm run demo` + `vite preview`.
+- **Independent 3-User Chromium QA (`run-final-qa.mjs`):** **`17 / 17` QA checkpoints passed**, covering end-to-end registration, login error handling, report/photo CRUD, deterministic matching, rival claim rejection, third-user privacy isolation, approval & recovery transaction sync, dashboard, notifications, feed/follow, responsive layouts (`320–1440 px`, `0` overflows, `0` broken images), API 500 retry + 404 UI, and `10 / 10` `axe-core` WCAG 2.2 A/AA scans (`0` violations).
 - **Confirmed Defect Reported Immediately to Codex on PR #7:** **`DEF-01` (`P1`)** — logging out while viewing a protected route leaves `history.state.usr.from` pointing at the outgoing user's protected path, redirecting a subsequent login on that tab to a `403` access error screen ([PR #7 comment](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7#issuecomment-7680078733)).
 
 ---
@@ -28,6 +29,7 @@ Read-only verification and full 3-user browser QA ran cleanly against `origin/fe
 | `client/` | `npm test` | `9` test files, **`28 / 28` tests passed** |
 | `client/` | `npm run build` | Succeeded in `3.54s` (`2368` modules); `dist/index.html` `0.67 kB` (`0.40 kB` gzip), `dist/assets/index-D8anhCJt.css` `31.88 kB` (`7.06 kB` gzip), `dist/assets/index-lTT1ggm9.js` `398.51 kB` (`126.67 kB` gzip) |
 | `server/` | `npm run smoke:production` | **`6 / 6` checks passed** (SPA `/`, nested SPA routes, `/api/unknown` JSON 404, `/uploads/unknown` JSON 404, `/assets/*` immutable caching, uncached HTML shell) |
+| `qa/` | `node browser-workflow.mjs` | **`13 / 13` checkpoints passed** (`demo-finder`, `demo-owner`, synthetic third user; JPEG+PNG upload/edit, reject+approve, recovery, feed/follow, 0 page errors) |
 
 ### Official Assets Byte-for-Byte Integrity (SHA-256)
 - `branding/lostory-logo.png`: `E4C62849A63C20878126860AAA61668B4CB5EC7D2ED9374339A0ABEA901C96CB` (unchanged)
