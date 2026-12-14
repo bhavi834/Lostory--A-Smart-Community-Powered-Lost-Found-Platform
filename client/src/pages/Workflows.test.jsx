@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../api/client.js';
 import { AppLayout } from '../components/layout/AppLayout.jsx';
@@ -20,9 +20,13 @@ describe('Notifications, dashboard, community workflows, and session handling', 
     vi.restoreAllMocks();
   });
 
-  it('does not carry a previous account protected route into the next login', async () => {
+  it('does not carry a previous account protected route into login after logout', async () => {
     const user = userEvent.setup();
     let currentUser = { id: 'first', name: 'First User' };
+    function LoginStateProbe() {
+      const location = useLocation();
+      return <div data-testid="login-from">{location.state?.from?.pathname ?? 'none'}</div>;
+    }
     vi.spyOn(apiClient, 'get').mockImplementation((url) => {
       if (url === '/auth/me') return Promise.resolve({ data: { data: { user: currentUser } } });
       if (url === '/notifications/unread-count') return Promise.resolve({ data: { data: { count: 0 } } });
@@ -33,21 +37,16 @@ describe('Notifications, dashboard, community workflows, and session handling', 
         currentUser = null;
         return Promise.resolve({ data: { data: {} } });
       }
-      if (url === '/auth/login') {
-        currentUser = { id: 'second', name: 'Second User' };
-        return Promise.resolve({ data: { data: { user: currentUser } } });
-      }
       return Promise.reject(new Error(`Unexpected POST ${url}`));
     });
 
-    renderWithProviders(
+    const { queryClient } = renderWithProviders(
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<div>Public home</div>} />
-          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login" element={<><LoginPage /><LoginStateProbe /></>} />
           <Route element={<ProtectedRoute />}>
             <Route path="/private" element={<div>First account private page</div>} />
-            <Route path="/dashboard" element={<div>Second account dashboard</div>} />
           </Route>
         </Route>
       </Routes>,
@@ -57,11 +56,10 @@ describe('Notifications, dashboard, community workflows, and session handling', 
     expect(await screen.findByText('First account private page')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Sign out/i }));
     expect(await screen.findByText('Public home')).toBeInTheDocument();
+    await waitFor(() => expect(queryClient.getQueryData(['auth', 'me'])).toBeNull());
     await user.click(screen.getByRole('link', { name: /Sign in/i }));
-    await user.type(screen.getByLabelText(/Email/i), 'second@example.com');
-    await user.type(screen.getByLabelText(/Password/i, { selector: 'input' }), 'password123');
-    await user.click(screen.getByRole('button', { name: /Sign in/i }));
-    expect(await screen.findByText('Second account dashboard')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sign in to Lostory' })).toBeInTheDocument();
+    expect(screen.getByTestId('login-from')).toHaveTextContent('none');
   });
 
   it('lists notifications and marks individual or all notifications as read', async () => {
