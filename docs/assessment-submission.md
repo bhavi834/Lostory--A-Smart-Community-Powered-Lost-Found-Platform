@@ -1,8 +1,10 @@
 # Lostory assessment submission
 
-**Candidate:** Bhavya Chauhan  
-**Role:** Software Developer Intern  
-**Company:** Frigga Cloud Labs  
+**Candidate:** Bhavya Chauhan
+
+**Role:** Software Developer Intern
+
+**Company:** Frigga Cloud Labs
 **Project:** [Lostory](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform)
 
 Lostory is a MERN community lost and found application. People publish lost or found reports with photos, search open reports, inspect explained match suggestions, submit private ownership evidence, and confirm recovery. Profiles, follows, a community feed, notifications and a personal dashboard support the workflow.
@@ -23,5 +25,5 @@ Hello Frigga Cloud Labs team,
 
 Please find my Software Developer Intern assessment project, Lostory, at https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform. The README contains setup instructions, architecture, screenshots, testing evidence and a local demonstration guide. I would be glad to walk through the implementation and technical decisions.
 
-Regards,  
+Regards,
 Bhavya Chauhan
