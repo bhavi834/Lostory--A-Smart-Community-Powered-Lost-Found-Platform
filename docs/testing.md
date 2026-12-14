@@ -177,3 +177,6 @@ summary to finish loading.
 integrated server: 10 rounds of 8 parallel approvals of different claims and 10 of the same
 claim each gave exactly one 200; 30 submit-vs-close and 30 submit-vs-delete rounds had 0
 inconsistent results.
+# Final application verification — 2026-12-14
+
+The integrated application commit `9abb04418ace854c7b53bc51a355d1486cbee6f0` passed [CI run 49288579986](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49288579986) and [CI run 49288568902](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49288568902), including clean installs, lint, backend and frontend tests, and build. On the same source, local server lint passed; Vitest reported **107 passed, 1 Windows-only skip**; client lint passed and Vitest reported **29 passed, 0 failed**; Vite build passed; production routing smoke passed **6/6**. The Chrome `qa/browser-workflow.mjs` run on that exact checkout passed **13/13** checkpoints with zero uncaught page errors. A previous integration CI run at `101ed75` had one timing-dependent failure in the new logout test; PR #13 changed it to assert redirect state directly, and both final CI runs passed. Hosted production behavior remains unverified.

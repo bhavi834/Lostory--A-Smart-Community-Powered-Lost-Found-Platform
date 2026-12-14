@@ -15,7 +15,7 @@ The [four-minute demo script](demo-script.md) runs locally using synthetic accou
 
 The scoring engine combines category (25%), text (30%), location (20%), date (15%) and color (10%). Scores are suggestions, not ownership proof. Private evidence is visible only to claim participants; approvals and recovery use transactions and conditional updates. Limits include local photo storage requiring a persistent production volume, lexical matching, text-only evidence, and no verified public deployment. See [compliance status](assessment-compliance.md) and [Code0 usage](../CODE0_USAGE.md); Code0 personal verification and further genuine activities remain pending.
 
-**Final integration commit:** pending final verification. **CI:** pending on that exact commit. **Main commit:** pending approved merge.
+**Verified application commit:** `9abb04418ace854c7b53bc51a355d1486cbee6f0`. **CI:** [run 49288579986](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49288579986) and [run 49288568902](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49288568902), both successful. **Main commit:** pending approved merge.
 
 ## Submission email draft — do not send automatically
 
