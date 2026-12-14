@@ -45,6 +45,10 @@ The React client calls an Axios API layer with TanStack Query. Express routes va
 | Data | MongoDB, Mongoose 9 |
 | Verification | Vitest, Supertest, React Testing Library; real Chromium workflow run documented in [testing](docs/testing.md) |
 
+### Repository map and API
+
+`client/` contains React pages, reusable components and API hooks. `server/src/routes/` defines the HTTP surface; `server/src/models/` and `server/src/services/` hold persistence and business rules. `server/tests/` contains API and concurrency regressions, `qa/` runs browser checks, and `docs/` holds design, setup and evidence. The route groups cover authentication, reports and photos, claims, matches, notifications, profiles, the following feed and dashboard. Request and response shapes are in the [API reference](docs/api-reference.md).
+
 ### Matching
 
 The score is `25% category + 30% keywords + 20% location + 15% date proximity + 10% colour`. It is calculated when requested from open, compatible reports of the opposite type, excluding the same owner. Each signal has a reason in the response. A score suggests a lead; it does not prove ownership. The full formula, candidate limits and date rules are in [the architecture document](docs/architecture.md#6-matching-engine).
@@ -104,6 +108,10 @@ Server tests use a throwaway single-node `mongodb-memory-server` replica set and
 Build the client with `cd client && npm ci && npm run build`, then install the server with `cd server && npm ci --omit=dev`. Start `server/src/server.js` with `NODE_ENV=production`. In production, Express serves `client/dist`, `/api` and `/uploads` from the same origin and returns `index.html` for browser SPA routes. Put a TLS reverse proxy in front, set `CLIENT_ORIGIN` to the exact HTTPS site origin, `TRUST_PROXY` to the number of trusted proxies, a strong `JWT_SECRET`, and `UPLOAD_DIR` to a mounted persistent directory. Use a private MongoDB instance or Atlas connection string in the host's secret manager. Do not put credentials in `VITE_*` variables. The deployment procedure and smoke checks are in [docs/deployment.md](docs/deployment.md).
 
 No public hosted deployment has been verified yet.
+
+## Product decisions and next steps
+
+The app calculates deterministic matches on request so every score can be explained without an external model. A claim still requires private human evidence and finder approval. MongoDB transactions keep related claim and report transitions consistent, while conditional updates and indexes handle concurrent decisions. The current lexical matcher has no synonyms or geographic distance; those are sensible future improvements after the core workflow is verified. Persistent object storage and an outbox for post-commit notifications would make hosting more robust.
 
 ## Known limits
 
