@@ -2,21 +2,27 @@
 
 # Lostory
 
+**Every lost item has a story.** · React · Express · MongoDB · Node.js 22 · [CI](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml)
+
+[Features](#features) · [Screenshots](#application-screenshots) · [Architecture](#architecture) · [Setup](#run-locally) · [Tests](#tests-and-build) · [Demo](docs/demo-script.md) · [Assessment](docs/assessment-compliance.md)
+
 Lostory is a community lost and found application built by **Bhavya Chauhan** for the **Frigga Cloud Labs Software Developer Intern Technical Assessment**. It lets people publish lost and found reports, discover plausible matches, and handle ownership privately before confirming recovery.
 
 Missing items are often posted across disconnected channels. A useful lead can be buried, and a public description alone should not establish ownership. Lostory combines searchable reports and explained suggestions with a private claim that only the finder and claimant can inspect.
 
 ## Application screenshots
 
-These are captures of the running application with **synthetic demonstration accounts and reports**. Item photos were generated for the demo; no claim evidence is shown. The original Gemini QA captures retained in [`docs/screenshots/`](docs/screenshots/) are also genuine. The claim review capture was excluded because it displayed private evidence.
+These are captures of the running application with **synthetic demonstration accounts and reports**. Item photos were generated for the demo. The [acceptance report](docs/final-product-acceptance.md) records capture conditions and limitations.
 
 | Browse with item photos | Report and explained match |
 |---|---|
-| ![Browse reports with demo photos](docs/screenshots/21-demo-browse.png) | ![Wallet report and matching result](docs/screenshots/22-demo-matching.png) |
+| ![Browse reports with demo photos](docs/assets/final-release/03-browse-reports.png) | ![Wallet report and explained match](docs/assets/final-release/05-intelligent-matching.png) |
 
 | Dashboard | Mobile discovery |
 |---|---|
-| ![Dashboard with synthetic data](docs/screenshots/23-demo-dashboard.png) | ![Mobile report discovery](docs/screenshots/24-demo-mobile-browse.png) |
+| ![Dashboard with synthetic data](docs/assets/final-release/07-dashboard.png) | ![Mobile report discovery](docs/assets/final-release/09b-mobile-browse.png) |
+
+Additional genuine captures: [landing](docs/assets/final-release/01-landing-desktop.png), [authentication](docs/assets/final-release/02-authentication.png), [report creation](docs/assets/final-release/04-report-creation.png), [ownership claim](docs/assets/final-release/06a-ownership-claim-submitted.png), [finder review](docs/assets/final-release/06b-finder-claim-review.png), and [community feed](docs/assets/final-release/08-community-feed.png).
 
 ## Features
 
@@ -88,6 +94,8 @@ cd ../client && npm run lint && npm test && npm run build
 For the real browser workflow, start `npm run demo` in `server/` and `npm run dev` in `client/`, then run `cd qa && npm ci && npm run e2e` with Google Chrome installed. Playwright is a QA-only dependency. The script creates disposable records in the dedicated demo database.
 
 **Last full verification on `feat/integration` (2026-12-13):** server lint clean, 107 passed and 1 skipped (the shutdown test runs only on Linux CI); client lint clean, 28/28; build OK; production smoke 6/6; Chrome workflow 13/13 with three users; axe WCAG 2.2 A/AA clean; no overflow at seven widths. Details: [testing](docs/testing.md#final-v21-integration-claude-code-2026-12-13).
+
+**Later local regression check (2026-12-14):** after fixing a protected-route logout redirect, server lint and 107 tests passed with one Windows skip; client lint and 29 tests passed; production build and smoke 6/6 passed. The first concurrent client run had one transient matching assertion failure; its focused rerun and the subsequent full 29-test run passed. Final-head CI and browser verification remain release gates.
 
 Server tests use a throwaway single-node `mongodb-memory-server` replica set and need no external MongoDB. Client tests use jsdom and mocked API calls, so they are **component tests**. `cd qa && node a11y.mjs` runs an axe WCAG 2.2 AA audit against a running app. See [recorded verification and limits](docs/testing.md) and the [overhaul audit](docs/overhaul-audit.md).
 

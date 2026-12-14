@@ -1,5 +1,13 @@
 # Interview Preparation
 
+## Five-minute walkthrough and personal verification
+
+Start with the problem: fragmented lost-item posts make matches hard to find, while public descriptions do not prove ownership. Show a lost report, browse/search, an explained match, a private claim, finder approval, recovery confirmation, and the dashboard. Use the synthetic accounts and exact steps in [the demo script](docs/demo-script.md). Rehearse this yourself before presenting; this document is preparation, not evidence that Bhavya has personally verified the app.
+
+For the code walkthrough, start at `client/src/api/client.js` (cookie-aware HTTP calls), `server/src/routes/index.js` (route groups), `server/src/models/` (schema and indexes), `server/src/services/matching.service.js` (`WEIGHTS`, normalization and `scoreMatch`), and `server/src/services/claim.service.js` (transactions and conditional status transitions). Explain that text evidence is private to claim participants, a score only suggests a lead, and a MongoDB replica set is required for claim transactions. The upload middleware checks file content and size; production uploads require persistent storage. Automated tests and Chrome workflows are recorded in `docs/testing.md` and `docs/final-product-acceptance.md`, while a live deployment remains unverified.
+
+AI contributions are disclosed in the README. `CODE0_USAGE.md` is Bhavya-owned; describe only genuine Code0 prompts and personally verified outcomes. Explain how each accepted suggestion was checked against source, tests and the API contract. Do not claim that pending Code0 activities or personal review have happened.
+
 Practical notes on how Lostory works, so every design decision can be explained and defended.
 File references point at the real code. Read the file next to each answer.
 
