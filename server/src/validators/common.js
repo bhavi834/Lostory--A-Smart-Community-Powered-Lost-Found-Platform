@@ -1,0 +1,12 @@
+import { z } from 'zod';
+
+export const objectId = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid id');
+
+export const idParams = z.object({ id: objectId });
+
+export function paginationQuery({ defaultLimit = 12, maxLimit = 50 } = {}) {
+  return {
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(maxLimit).default(defaultLimit),
+  };
+}
