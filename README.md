@@ -32,7 +32,7 @@ There is no hosted deployment yet. Lostory runs locally in a few minutes using t
 
 ## Overview
 
-Lostory lets people publish lost and found reports, search them, and get ranked suggestions for reports that might describe the same item. When someone believes a found item is theirs, they send private ownership evidence to the finder. The finder approves or rejects the claim, and both people confirm the handover.
+Lostory lets people publish lost and found reports, search them, and get ranked suggestions for reports that might describe the same item. When someone believes a found item is theirs, they send private ownership evidence to the finder. The finder approves or rejects the claim, and either person can confirm the handover once it has happened.
 
 It is a MERN application (MongoDB, Express, React, Node.js) built by Bhavya Chauhan as a Frigga Cloud Labs Software Developer Intern assessment project. Matching is deterministic rule-based scoring; there is no machine learning or external AI service in the product.
 
@@ -46,10 +46,10 @@ Lostory keeps reports in one searchable place, explains why two reports look ali
 
 1. **Report.** A signed-in user files a lost or found report with category, colour, place, date and up to four photos.
 2. **Discover.** Anyone can browse and filter open reports by text, category, colour, city, type and status.
-3. **Review matches.** An open report shows ranked reports of the opposite type, each with a per-signal explanation. Owners of strong matches (60% or higher) are notified.
+3. **Review matches.** Signed-in users see ranked reports of the opposite type on an open report, each with a per-signal explanation. When a report is created or edited, the owners of its strongest matches (score 60 or higher, at most 10 per report) are notified.
 4. **Claim.** On a found item, a user submits private ownership evidence, optionally linking their own open lost report.
 5. **Decide.** The finder approves or rejects the claim. The claimant may withdraw a pending claim. Either participant may cancel an approved claim, which reopens the report.
-6. **Recover.** Either participant confirms the handover. The found report, the linked lost report and the claim are updated together, and competing pending claims are closed.
+6. **Recover.** Either participant confirms the handover. The found report, the linked lost report (if still open) and the claim are updated together, and competing pending claims are closed.
 
 ## Features
 
@@ -60,13 +60,13 @@ Lostory keeps reports in one searchable place, explains why two reports look ali
 
 **Intelligent matching**
 - Five-signal weighted score with a written reason for each signal.
-- Suggested matches on every open report, with a fixed notice that a score is not proof of ownership.
-- Notifications to the other report's owner when a new or edited report scores 60 or higher.
+- Suggested matches on every open report for signed-in users, with a fixed notice that a score is not proof of ownership.
+- Notifications to the owners of the top matches (up to 10) when a new or edited report scores 60 or higher against them.
 
 **Ownership and recovery**
 - Private evidence text visible only to the finder and the claimant.
 - Approve, reject, withdraw, cancel and confirm-recovery actions, each restricted by role and current state.
-- Linked lost reports are marked recovered together with the found item.
+- A linked lost report is marked recovered together with the found item, if it is still open.
 
 **Community**
 - Public profiles, follow and unfollow, and a feed of reports from people you follow.
@@ -75,7 +75,7 @@ Lostory keeps reports in one searchable place, explains why two reports look ali
 
 **Security and reliability**
 - bcrypt password hashing, httpOnly JWT session cookie, Zod request validation, Helmet headers and rate limiting.
-- Image signature checks, same-site request checks, MongoDB transactions for claim transitions and concurrency protection through indexes and conditional updates.
+- Image signature checks, same-site request checks, MongoDB transactions for multi-document claim transitions and concurrency protection through indexes and conditional updates.
 
 Not implemented: saved reports, side-by-side match comparison, activity history, a recovery timeline, email or push notifications.
 
@@ -127,7 +127,7 @@ Versions are the ranges in the package manifests; the lockfiles pin exact releas
 ## Engineering highlights
 
 - **Explainable matching.** Every score is a weighted sum of five signals, and the API returns each signal's weight, score and reason. Tests pin determinism, ordering and edge cases.
-- **Claim consistency.** Submit, approve, cancel and recover each touch several documents, so each runs in a MongoDB transaction. Approval first flips the report from `open` to `claim_approved` with a conditional update, so concurrent approvals of different claims produce exactly one winner. A partial unique index also allows only one approved claim per report and one active claim per person.
+- **Claim consistency.** Submit, approve, cancel and recover each touch several documents, so each runs in a MongoDB transaction. Reject and withdraw change only the claim and use a conditional status update instead. Approval first flips the report from `open` to `claim_approved` with a conditional update, so concurrent approvals of different claims produce exactly one winner. Partial unique indexes also allow only one approved claim per report and one active claim per person per report.
 - **Submit versus close races.** Submitting a claim writes to the report inside the transaction, so a concurrent close or delete conflicts instead of leaving a pending claim on a closed report.
 - **Private evidence.** Evidence is returned only by claim endpoints that check the caller is the finder or the claimant. Other users get 404. Public report and notification payloads never include it.
 - **Upload validation.** A MIME allow-list, size and count limits, and a magic-byte check of the saved file. Files get random 128-bit names, and a rejected form leaves no orphan report.
@@ -152,13 +152,14 @@ score = round(100 × (0.25·category + 0.30·description + 0.20·location + 0.15
 
 **Candidates.** For a source report the service loads open reports of the opposite type from other owners, in compatible categories, within an event-date window (for a lost report, found items dated from 2 days before to 60 days after the lost date; mirrored for a found report), newest first, capped at 300.
 
-**Ranking.** Candidates scoring below 35 are dropped. The rest sort by score, then by date closeness, then by id for a stable order, and the top 10 are returned. The API returns the score and a breakdown with a reason string per signal.
+**Ranking.** Candidates scoring below 35 are dropped. The rest sort by score, then by date closeness, then by id for a stable order, and the top 10 are returned (callers may request up to 25 with `limit`). The API returns the score and a breakdown with a reason string per signal.
 
 **Worked example** (computed with `compareReports`, synthetic reports):
 
 | | Lost report | Found report |
 |---|---|---|
 | Title | Brown leather wallet lost near library gate | Tan stitched leather wallet found at library |
+| Description | Brown stitched leather wallet with a student card, dropped near the library gate. | Tan leather wallet with stitching, found at the library entrance. |
 | Category, colour | wallet, brown | wallet, beige |
 | Place | Pune, Library gate | Pune, Library entrance |
 | Date | 10 Dec 2026 | 12 Dec 2026 |
@@ -182,7 +183,7 @@ stateDiagram-v2
     pending --> approved: finder approves
     pending --> rejected: finder rejects
     pending --> withdrawn: claimant withdraws
-    pending --> rejected: report closed, deleted or recovered
+    pending --> rejected: report closed or recovered
     approved --> cancelled: either participant cancels
     approved --> recovered: either participant confirms
     cancelled --> [*]
@@ -191,11 +192,12 @@ stateDiagram-v2
     withdrawn --> [*]
 ```
 
-- **Creation.** Only on an open found report that the claimant does not own. A person can hold one active claim per report. The optional linked lost report must be the claimant's own and open.
+- **Creation.** Only on an open found report that the claimant does not own. A person can hold one active claim per report. The optional linked lost report must be the claimant's own and open at submission.
 - **Private evidence.** The text is stored on the claim and served only to its two participants.
 - **Approval.** Only the finder can approve or reject. Approving moves the report to `claim_approved` inside a transaction, which stops any other claim on that report from being approved.
 - **Cancellation.** Cancelling an approved claim reopens the report, and the other pending claims remain reviewable.
-- **Recovery.** Confirming marks the claim `recovered`, the found report `recovered`, the linked lost report `recovered`, and rejects remaining pending claims, all in one transaction. Participants are notified after the transaction commits.
+- **Report closed or deleted.** Closing a report rejects its pending claims. Deleting a report rejects them and then removes its claims.
+- **Recovery.** Confirming marks the claim `recovered` and the found report `recovered`, marks the linked lost report `recovered` if it is still open, and rejects remaining pending claims, all in one transaction. Participants are notified after the transaction commits.
 - **Trust model.** Lostory has no external identity verification. It gives the finder structured evidence and a decision; the physical handover stays between the two people.
 
 ## Repository structure
@@ -358,7 +360,7 @@ Automated checks cover the above. Axe finds only part of all accessibility probl
 - **Validation.** Zod schemas on bodies, params and queries; NoSQL operator injection is rejected; JSON bodies are capped at 100 kB.
 - **Private evidence.** Returned only to the finder and claimant; other users get 404.
 - **Photos.** Type, size and signature are checked. Photo files are served without authentication under random 128-bit file names.
-- **Consistency.** Claim transitions run in transactions with conditional updates and partial unique indexes.
+- **Consistency.** Multi-document claim transitions run in transactions; every transition uses conditional updates, and partial unique indexes back them.
 - **Rate limiting.** A general per-IP limit and a stricter one for login and registration.
 - **Production configuration.** The server validates its environment at startup and refuses weak or missing values, including `CLIENT_ORIGIN` in production.
 
