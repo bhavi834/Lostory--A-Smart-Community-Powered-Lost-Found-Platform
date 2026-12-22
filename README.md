@@ -1,137 +1,452 @@
-<p align="center"><img src="branding/lostory-logo.png" alt="Lostory official logo" width="420"></p>
+<p align="center"><img src="branding/lostory-logo.png" alt="Lostory official logo" width="360"></p>
 
-# Lostory
+<h1 align="center">Lostory</h1>
 
-**Every lost item has a story.** · React · Express · MongoDB · Node.js 22 · [CI](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml)
+<p align="center"><strong>Every lost item has a story.</strong></p>
 
-[Features](#features) · [Screenshots](#application-screenshots) · [Architecture](#architecture) · [Setup](#run-locally) · [Tests](#tests-and-build) · [Demo](docs/demo-script.md) · [Assessment](docs/assessment-compliance.md)
+<p align="center">
+A community lost-and-found platform for reporting missing belongings, finding likely matches,<br>
+verifying ownership privately and confirming recovery.
+</p>
 
-Lostory is a community lost and found application built by **Bhavya Chauhan** for the **Frigga Cloud Labs Software Developer Intern Technical Assessment**. It lets people publish lost and found reports, discover plausible matches, and handle ownership privately before confirming recovery.
+<p align="center">
+  <a href="https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml?query=branch%3Afeat%2Fintegration"><img alt="CI on feat/integration" src="https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml/badge.svg?branch=feat/integration"></a>
+  <img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB">
+  <img alt="Express 5" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-replica%20set-47A248?logo=mongodb&logoColor=white">
+</p>
 
-Missing items are often posted across disconnected channels. A useful lead can be buried, and a public description alone should not establish ownership. Lostory combines searchable reports and explained suggestions with a private claim that only the finder and claimant can inspect.
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#how-lostory-works">How it works</a> ·
+  <a href="#application-screenshots">Screenshots</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#quick-local-demonstration">Demo</a> ·
+  <a href="#testing-and-quality-assurance">Testing</a> ·
+  <a href="#documentation">Docs</a>
+</p>
 
-## Application screenshots
+There is no hosted deployment yet. Lostory runs locally in a few minutes using the [synthetic demo](#quick-local-demonstration).
 
-These are captures of the running application with **synthetic demonstration accounts and reports**. Item photos were generated for the demo. The [acceptance report](docs/final-product-acceptance.md) records capture conditions and limitations.
+## Overview
 
-| Browse with item photos | Report and explained match |
-|---|---|
-| ![Browse reports with demo photos](docs/assets/final-release/03-browse-reports.png) | ![Wallet report and explained match](docs/assets/final-release/05-intelligent-matching.png) |
+Lostory lets people publish lost and found reports, search them, and get ranked suggestions for reports that might describe the same item. When someone believes a found item is theirs, they send private ownership evidence to the finder. The finder approves or rejects the claim, and either person can confirm the handover once it has happened.
 
-| Dashboard | Mobile discovery |
-|---|---|
-| ![Dashboard with synthetic data](docs/assets/final-release/07-dashboard.png) | ![Mobile report discovery](docs/assets/final-release/09b-mobile-browse.png) |
+It is a MERN application (MongoDB, Express, React, Node.js) built by Bhavya Chauhan as a Frigga Cloud Labs Software Developer Intern assessment project. Matching is deterministic rule-based scoring; there is no machine learning or external AI service in the product.
 
-Additional genuine captures: [landing](docs/assets/final-release/01-landing-desktop.png), [authentication](docs/assets/final-release/02-authentication.png), [report creation](docs/assets/final-release/04-report-creation.png), [ownership claim](docs/assets/final-release/06a-ownership-claim-submitted.png), [finder review](docs/assets/final-release/06b-finder-claim-review.png), and [community feed](docs/assets/final-release/08-community-feed.png).
+## The problem
+
+Lost-and-found posts usually end up scattered across chat groups, notice boards and social feeds. A useful lead is easy to miss, nothing connects a lost report to a found one, and a public description alone cannot establish who owns an item. Sharing phone numbers or photos of identifying details in public to prove ownership creates privacy problems of its own.
+
+Lostory keeps reports in one searchable place, explains why two reports look alike, and moves ownership proof into a private claim that only the finder and the claimant can read.
+
+## How Lostory works
+
+1. **Report.** A signed-in user files a lost or found report with category, colour, place, date and up to four photos.
+2. **Discover.** Anyone can browse and filter open reports by text, category, colour, city, type and status.
+3. **Review matches.** Signed-in users see ranked reports of the opposite type on an open report, each with a per-signal explanation. When a report is created or edited, the owners of its strongest matches (score 60 or higher, at most 10 per report) are notified.
+4. **Claim.** On a found item, a user submits private ownership evidence, optionally linking their own open lost report.
+5. **Decide.** The finder approves or rejects the claim. The claimant may withdraw a pending claim. Either participant may cancel an approved claim, which reopens the report.
+6. **Recover.** Either participant confirms the handover. The found report, the linked lost report (if still open) and the claim are updated together, and competing pending claims are closed.
 
 ## Features
 
-- Registration, login, logout and session restoration using an httpOnly cookie.
-- Lost and found reports with JPEG, PNG or WebP photos, search, filters, pagination and owner controls.
-- Deterministic, explained match scores for reports of the opposite type.
-- Private ownership claims, finder review, approval and recovery confirmation.
-- Notifications, profiles, following, a following feed and dashboard counts computed from stored data.
+**Item discovery**
+- Lost and found reports with JPEG, PNG or WebP photos (up to 4 per report, 5 MB each).
+- Text search, category, colour, city, type and status filters, newest-first ordering and pagination.
+- Owner controls to edit, add or remove photos, close or delete a report, and a copy-link button on each report.
+
+**Intelligent matching**
+- Five-signal weighted score with a written reason for each signal.
+- Suggested matches on every open report for signed-in users, with a fixed notice that a score is not proof of ownership.
+- Notifications to the owners of the top matches (up to 10) when a new or edited report scores 60 or higher against them.
+
+**Ownership and recovery**
+- Private evidence text visible only to the finder and the claimant.
+- Approve, reject, withdraw, cancel and confirm-recovery actions, each restricted by role and current state.
+- A linked lost report is marked recovered together with the found item, if it is still open.
+
+**Community**
+- Public profiles, follow and unfollow, and a feed of reports from people you follow.
+- In-app notifications with read and read-all.
+- A dashboard whose counts come from stored data.
+
+**Security and reliability**
+- bcrypt password hashing, httpOnly JWT session cookie, Zod request validation, Helmet headers and rate limiting.
+- Image signature checks, same-site request checks, MongoDB transactions for multi-document claim transitions and concurrency protection through indexes and conditional updates.
+
+Not implemented: saved reports, side-by-side match comparison, activity history, a recovery timeline, email or push notifications.
+
+## Application screenshots
+
+Captured from the running application against the isolated synthetic demo database. Names, reports and ownership evidence are invented. The item photographs are AI-generated demo images, not photographs of real items ([provenance](demo/README.md)). Provenance and capture conditions are in the [acceptance report](docs/final-product-acceptance.md).
+
+| Landing page | Browse and search |
+|---|---|
+| ![Lostory landing page with the three-step workflow](docs/assets/final-release/01-landing-desktop.png) | ![Browse page with search filters and report cards showing photos](docs/assets/final-release/03-browse-reports.png) |
+| **Create a report** | **Report detail and suggested matches** |
+| ![Report creation form with photo upload](docs/assets/final-release/04-report-creation.png) | ![Found wallet report with ranked matches and per-signal score breakdown](docs/assets/final-release/05-intelligent-matching.png) |
+| **Claim submitted** | **Finder reviews a claim** |
+| ![Report detail after a private ownership claim was submitted](docs/assets/final-release/06a-ownership-claim-submitted.png) | ![Finder claim review screen showing private evidence and approve or reject actions](docs/assets/final-release/06b-finder-claim-review.png) |
+| **Recovery confirmed** | **Dashboard** |
+| ![Claims page after recovery was confirmed](docs/assets/final-release/06c-recovery-confirmed.png) | ![Dashboard with counts computed from demo data](docs/assets/final-release/07-dashboard.png) |
+| **Community feed** | **Mobile (390 px)** |
+| ![Feed of reports from followed users](docs/assets/final-release/08-community-feed.png) | ![Mobile browse page with collapsed filters](docs/assets/final-release/09b-mobile-browse.png) |
 
 ## Architecture
 
 ![Official Lostory architecture diagram](docs/assets/lostory-architecture.png)
 
-The React client calls an Axios API layer with TanStack Query. Express routes validate input with Zod and use Mongoose models plus services for matching, notifications and claim transitions. MongoDB holds users, reports, claims, connections and notifications. The production Express process serves the built React application and API on one origin; see [architecture details](docs/architecture.md) and the [HTTP contract](docs/api-reference.md).
-
-| Layer | Implementation |
+| Layer | Responsibility |
 |---|---|
-| Client | React 19, Vite 8, Tailwind CSS 4, React Router 7, TanStack Query 5 |
-| API | Node.js 22, Express 5, Zod 4, Axios |
-| Data | MongoDB, Mongoose 9 |
-| Verification | Vitest, Supertest, React Testing Library; real Chromium workflow run documented in [testing](docs/testing.md) |
+| React client | Pages, forms and route guards. TanStack Query caches server state. |
+| API layer | One shared Axios instance with credentials; per-resource modules in `client/src/api/`. |
+| Express REST API | Routes under `/api`, with Helmet, CORS, rate limiting, same-site request checks, cookie authentication and Zod validation as middleware. |
+| Services | `matching.service.js` (scoring), `claim.service.js` (claim state machine and transactions), `notification.service.js`. |
+| MongoDB | Users, reports, claims, follow connections and notifications through Mongoose. |
+| File storage | Photos are written to a local directory (`UPLOAD_DIR`) and served from `/uploads`. |
 
-### Repository map and API
+In production the Express process serves the built React app, `/api` and `/uploads` from one origin. See [docs/architecture.md](docs/architecture.md) for the data model, status workflows and design decisions.
 
-`client/` contains React pages, reusable components and API hooks. `server/src/routes/` defines the HTTP surface; `server/src/models/` and `server/src/services/` hold persistence and business rules. `server/tests/` contains API and concurrency regressions, `qa/` runs browser checks, and `docs/` holds design, setup and evidence. The route groups cover authentication, reports and photos, claims, matches, notifications, profiles, the following feed and dashboard. Request and response shapes are in the [API reference](docs/api-reference.md).
+## Technology stack
 
-### Matching
+Versions are the ranges in the package manifests; the lockfiles pin exact releases.
 
-The score is `25% category + 30% keywords + 20% location + 15% date proximity + 10% colour`. It is calculated when requested from open, compatible reports of the opposite type, excluding the same owner. Each signal has a reason in the response. A score suggests a lead; it does not prove ownership. The full formula, candidate limits and date rules are in [the architecture document](docs/architecture.md#6-matching-engine).
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, TanStack Query 5, Axios, lucide-react | User interface and server-state caching |
+| Backend | Node.js 22, Express 5, Multer 2 | REST API, uploads and business logic |
+| Database | MongoDB, Mongoose 9 | Persistence, indexes and transactions |
+| Authentication | bcryptjs 3, jsonwebtoken, httpOnly cookie | Password hashing and session |
+| Validation and hardening | Zod 4, Helmet 9, express-rate-limit 8 | Request validation, headers, throttling |
+| Testing | Vitest 5, Supertest, mongodb-memory-server, React Testing Library, Playwright, axe-core | Unit, API, component, browser and accessibility checks |
+| CI/CD | GitHub Actions (Node 22) | Install, lint, test and build on push and pull request |
 
-### Security and privacy
+## Engineering highlights
 
-Passwords are bcrypt hashed. The signed JWT is sent in an httpOnly cookie with `SameSite=Lax` by default and `Secure` in production. Auth routes have a tighter rate limit. Zod validates input, upload signatures and sizes are checked, and Helmet sets security headers. Passwords are limited to 72 bytes, because bcrypt ignores anything beyond that. State-changing API requests from another site are rejected (`Origin`/`Sec-Fetch-Site` check), as a second CSRF defence alongside the cookie. If a deployment sets `COOKIE_SAME_SITE=none`, a write that carries the session cookie must also carry an allowed `Origin`. Claim evidence is returned only through authorized claim endpoints to the finder and claimant; other authenticated users receive 404 for a claim they do not own. Closed reports are visible only to their owner. Submitting, approving, cancelling and recovering a claim each change several documents, so each runs in a **MongoDB transaction**: it happens completely or not at all. A claim submitted while its report is being closed or deleted is refused with 409. Conditional status filters and partial unique indexes stop two concurrent approvals. Photos currently use local disk, so a production host needs a persistent volume.
+- **Explainable matching.** Every score is a weighted sum of five signals, and the API returns each signal's weight, score and reason. Tests pin determinism, ordering and edge cases.
+- **Claim consistency.** Submit, approve, cancel and recover each touch several documents, so each runs in a MongoDB transaction. Reject and withdraw change only the claim and use a conditional status update instead. Approval first flips the report from `open` to `claim_approved` with a conditional update, so concurrent approvals of different claims produce exactly one winner. Partial unique indexes also allow only one approved claim per report and one active claim per person per report.
+- **Submit versus close races.** Submitting a claim writes to the report inside the transaction, so a concurrent close or delete conflicts instead of leaving a pending claim on a closed report.
+- **Private evidence.** Evidence is returned only by claim endpoints that check the caller is the finder or the claimant. Other users get 404. Public report and notification payloads never include it.
+- **Upload validation.** A MIME allow-list, size and count limits, and a magic-byte check of the saved file. Files get random 128-bit names, and a rejected form leaves no orphan report.
+- **Query cache.** TanStack Query uses a 30 s stale time and no retry for 4xx statuses, so permission and validation errors surface immediately instead of being retried.
+- **Consistent errors.** An `AppError` type and a single error handler return `{ code, message, details }` for validation, state and permission failures.
 
-## Run locally
+## Intelligent matching algorithm
 
-Requirements: **Node.js 22**, npm and MongoDB **running as a replica set** for normal development, because claim actions use transactions. MongoDB Atlas (including the free tier) already is one. For a local `mongod`, start it with `--replSet rs0` and run `rs.initiate()` once in `mongosh`. The server refuses to start against a standalone instance and explains why. On Windows PowerShell, use `Copy-Item` in place of `cp`.
+Source: [server/src/services/matching.service.js](server/src/services/matching.service.js). The weights are unchanged from the original design.
+
+```
+score = round(100 × (0.25·category + 0.30·description + 0.20·location + 0.15·date + 0.10·colour))
+```
+
+| Signal | Weight | How it is scored (0 to 1) |
+|---|---|---|
+| Category | 25% | 1 for the same category; 0.5 for `other` or a related pair (for example wallet and bag); otherwise 0 |
+| Description | 30% | Shared keywords between title and description, after lower-casing, accent stripping, stop-word removal and plural stemming, divided by the smaller keyword set (never less than 4, so one shared word cannot reach 100%) |
+| Location | 20% | 0 for a different city; otherwise 0.5 plus 0.5 × the overlap of area keywords |
+| Date | 15% | 1 within one day, falling linearly to 0 at 30 days |
+| Colour | 10% | 1 for the same colour; 0.5 for related colours, `multicolour` or a missing colour; otherwise 0 |
+
+**Candidates.** For a source report the service loads open reports of the opposite type from other owners, in compatible categories, within an event-date window (for a lost report, found items dated from 2 days before to 60 days after the lost date; mirrored for a found report), newest first, capped at 300.
+
+**Ranking.** Candidates scoring below 35 are dropped. The rest sort by score, then by date closeness, then by id for a stable order, and the top 10 are returned (callers may request up to 25 with `limit`). The API returns the score and a breakdown with a reason string per signal.
+
+**Worked example** (computed with `compareReports`, synthetic reports):
+
+| | Lost report | Found report |
+|---|---|---|
+| Title | Brown leather wallet lost near library gate | Tan stitched leather wallet found at library |
+| Description | Brown stitched leather wallet with a student card, dropped near the library gate. | Tan leather wallet with stitching, found at the library entrance. |
+| Category, colour | wallet, brown | wallet, beige |
+| Place | Pune, Library gate | Pune, Library entrance |
+| Date | 10 Dec 2026 | 12 Dec 2026 |
+
+| Signal | Score | Reason returned | Weighted |
+|---|---|---|---|
+| Category | 1.00 | Same category: wallet | 25.0 |
+| Description | 0.57 | Shared keywords: leather, library, stitched, wallet | 17.1 |
+| Location | 0.75 | Same city (Pune), similar area | 15.0 |
+| Date | 0.97 | Dates are 2 day(s) apart | 14.5 |
+| Colour | 0.50 | Similar colours: brown and beige | 5.0 |
+| **Total** | | | **77** |
+
+**Limitations.** Matching is lexical: no synonyms, no semantic understanding of descriptions and no geographic distance (location compares city and area text). Candidate selection is capped at 300 reports. A high score means two reports look alike. It does not prove ownership, which is why every claim still needs private evidence and a human decision. No accuracy figures are published because none have been measured.
+
+## Ownership verification and recovery
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending: claimant submits evidence
+    pending --> approved: finder approves
+    pending --> rejected: finder rejects
+    pending --> withdrawn: claimant withdraws
+    pending --> rejected: report closed or recovered
+    approved --> cancelled: either participant cancels
+    approved --> recovered: either participant confirms
+    cancelled --> [*]
+    recovered --> [*]
+    rejected --> [*]
+    withdrawn --> [*]
+```
+
+- **Creation.** Only on an open found report that the claimant does not own. A person can hold one active claim per report. The optional linked lost report must be the claimant's own and open at submission.
+- **Private evidence.** The text is stored on the claim and served only to its two participants.
+- **Approval.** Only the finder can approve or reject. Approving moves the report to `claim_approved` inside a transaction, which stops any other claim on that report from being approved.
+- **Cancellation.** Cancelling an approved claim reopens the report, and the other pending claims remain reviewable.
+- **Report closed or deleted.** Closing a report rejects its pending claims. Deleting a report rejects them and then removes its claims.
+- **Recovery.** Confirming marks the claim `recovered` and the found report `recovered`, marks the linked lost report `recovered` if it is still open, and rejects remaining pending claims, all in one transaction. Participants are notified after the transaction commits.
+- **Trust model.** Lostory has no external identity verification. It gives the finder structured evidence and a decision; the physical handover stays between the two people.
+
+## Repository structure
+
+```
+.
+├── client/            React application (Vite), API modules and component tests
+├── server/
+│   ├── src/           routes, controllers, services, models, middleware, validators
+│   ├── tests/         API, concurrency and security tests
+│   └── scripts/       demo runner, demo seed, production smoke test
+├── qa/                Playwright workflow and axe accessibility scripts
+├── demo/              Synthetic demo photographs and provenance
+├── branding/          Official logo
+├── docs/              Architecture, API, testing, deployment, demo script, screenshots
+├── .github/workflows/ CI
+├── render.yaml        Render blueprint (not deployed)
+├── README.md
+└── CODE0_USAGE.md
+```
+
+## Getting started
+
+Requirements: Git, Node.js 22 (see `.nvmrc`), npm 10 or newer, and MongoDB running as a **replica set** (see [environment configuration](#environment-configuration)). To only try the product, skip MongoDB and use the [synthetic demo](#quick-local-demonstration).
+
+```bash
+git clone https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform.git
+cd Lostory--A-Smart-Community-Powered-Lost-Found-Platform
+```
+
+**MongoDB.** The easiest option is a free MongoDB Atlas cluster, which is already a replica set; copy its connection string into `MONGODB_URI`. For a local `mongod`, start it with `mongod --replSet rs0 --dbpath <empty folder>`, then run `rs.initiate()` once in `mongosh`. The server refuses to start against a standalone instance and says why.
+
+**Backend** (terminal 1):
 
 ```bash
 cd server
-cp .env.example .env
-# Set MONGODB_URI, JWT_SECRET (at least 32 random characters), and CLIENT_ORIGIN.
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+# edit .env: set JWT_SECRET (32+ characters) and check MONGODB_URI
 npm ci
 npm run dev
 ```
 
-In another terminal:
+Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+
+**Frontend** (terminal 2):
 
 ```bash
 cd client
-cp .env.example .env
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173`. Vite proxies `/api` and `/uploads` to `http://localhost:5000`. The API health checks are `/api/health` and `/api/health/ready`. The only client variable is optional `VITE_API_BASE_URL` (default `/api`); keep it relative for same-origin deployment.
+| Service | URL |
+|---|---|
+| Web app | http://localhost:5173 |
+| API | http://localhost:5000/api (Vite proxies `/api` and `/uploads` to it) |
+| Health and readiness | `/api/health`, `/api/health/ready` |
 
-`server/.env.example` documents `NODE_ENV`, `PORT`, `MONGODB_URI`, `JWT_SECRET`, `SESSION_TTL_HOURS`, `CLIENT_ORIGIN`, `COOKIE_SAME_SITE`, `BCRYPT_ROUNDS`, `UPLOAD_DIR`, `TRUST_PROXY` and rate limits. Keep real values in the host's secret settings or an ignored `.env` file. Start MongoDB before the normal server. Mongoose creates indexes on connection; the suites explicitly sync them for index tests.
+No database setup step is needed: Mongoose creates collections and indexes on first connection.
 
-### Synthetic demo
+## Environment configuration
 
-From `server/`, run `npm run demo` to start a **local-only** API on port 5000 with an isolated in-memory `lostory_demo` database, three synthetic users, eight reports and six generated item photos. The login emails are `demo-finder@example.com`, `demo-owner@example.com` and `demo-neighbor@example.com`; the default local demo password is `LostoryDemoOnly2026!`. Set `DEMO_PASSWORD` to override it. Start the client separately with `npm run dev`. This data disappears when the demo process stops. Photo sources and seed policy are documented in [demo/README.md](demo/README.md).
+Server variables (`server/.env`, template in [server/.env.example](server/.env.example)):
 
-For a persistent **dedicated** demo database, point `server/.env` at a MongoDB database named exactly `lostory_demo`, set `DEMO_PASSWORD`, and run `npm run seed:demo`. The command refuses any other database name and can be rerun without duplicating reports. Automated test fixtures remain under `server/tests/fixtures/`.
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `MONGODB_URI` | Yes | `mongodb://127.0.0.1:27017/lostory?replicaSet=rs0` | MongoDB connection string. Must be a replica set because claim actions use transactions. |
+| `JWT_SECRET` | Yes | none | At least 32 random characters; the server will not start without it. |
+| `CLIENT_ORIGIN` | Yes in production | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed browser origins. |
+| `NODE_ENV` | No | `development` | `production` enables `Secure` cookies and static serving of the built client. |
+| `PORT` | No | `5000` | API port. |
+| `COOKIE_SAME_SITE` | No | `lax` | `lax`, `strict` or `none` (cross-site; forces `Secure` cookies). |
+| `SESSION_TTL_HOURS` | No | `168` | JWT and cookie lifetime. |
+| `BCRYPT_ROUNDS` | No | `12` | Password hash cost. |
+| `UPLOAD_DIR` | No | `uploads` | Where photos are stored. Use a persistent volume in production. |
+| `TRUST_PROXY` | No | `0` | Number of reverse proxies in front of the API, used for client-IP rate limiting. |
+| `RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_MAX` | No | `300`, `20` | Requests per 15 minutes per IP (general, and login/register). |
 
-## Tests and build
+The only client variable is optional `VITE_API_BASE_URL` (default `/api`). Never put secrets in `VITE_*` variables. Never commit a real `.env`.
+
+## Quick local demonstration
+
+The fastest route needs no database installation. From a fresh clone:
 
 ```bash
-cd server && npm run lint && npm test
-cd ../client && npm run lint && npm test && npm run build
+cd server && npm ci && npm run demo      # terminal 1: in-memory MongoDB, seeded data, API on 127.0.0.1:5000
+cd client && npm ci && npm run dev       # terminal 2: http://localhost:5173
 ```
 
-For the real browser workflow, start `npm run demo` in `server/` and `npm run dev` in `client/`, then run `cd qa && npm ci && npm run e2e` with Google Chrome installed. Playwright is a QA-only dependency. The script creates disposable records in the dedicated demo database.
+The demo database is a disposable in-memory replica set named `lostory_demo`. Its three synthetic accounts exist only for this local demo:
 
-**Last full verification on `feat/integration` (2026-12-13):** server lint clean, 107 passed and 1 skipped (the shutdown test runs only on Linux CI); client lint clean, 28/28; build OK; production smoke 6/6; Chrome workflow 13/13 with three users; axe WCAG 2.2 A/AA clean; no overflow at seven widths. Details: [testing](docs/testing.md#final-v21-integration-claude-code-2026-12-13).
+| Account | Email | Role in the walkthrough |
+|---|---|---|
+| Finder | `demo-finder@example.com` | Reports found items, reviews claims |
+| Owner | `demo-owner@example.com` | Owns the lost wallet, submits a claim |
+| Neighbor | `demo-neighbor@example.com` | Third user, for privacy and community checks |
 
-**Later local regression check (2026-12-14):** after fixing a protected-route logout redirect, server lint and 107 tests passed with one Windows skip; client lint and 29 tests passed; production build and smoke 6/6 passed. The first concurrent client run had one transient matching assertion failure; its focused rerun and the subsequent full 29-test run passed. Final-head CI and browser verification remain release gates.
+The password is `LostoryDemoOnly2026!` unless `DEMO_PASSWORD` is set. Do not reuse it anywhere real.
 
-Server tests use a throwaway single-node `mongodb-memory-server` replica set and need no external MongoDB. Client tests use jsdom and mocked API calls, so they are **component tests**. `cd qa && node a11y.mjs` runs an axe WCAG 2.2 AA audit against a running app. See [recorded verification and limits](docs/testing.md) and the [overhaul audit](docs/overhaul-audit.md).
+1. **Report.** Sign in as the owner and file a lost report (`/reports/new?type=lost`) for a wallet near a library.
+2. **Match.** Open the report. The found wallet appears under Suggested matches with a score and per-signal reasons.
+3. **Claim.** Open the found report, submit private evidence and link your lost report.
+4. **Decide.** Sign in as the finder in a private window, open Claims to review, and approve.
+5. **Recover.** Either participant clicks confirm recovery. Both reports show as recovered, and the dashboard counts update.
+
+The full presenter script is in [docs/demo-script.md](docs/demo-script.md). For a persistent demo database, see [demo/README.md](demo/README.md).
+
+## API overview
+
+All routes are under `/api`. Full request and response shapes are in [docs/api-reference.md](docs/api-reference.md).
+
+| Group | Routes |
+|---|---|
+| Authentication | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
+| Reports | `GET /reports`, `GET /reports/mine`, `GET /reports/:id`, `POST /reports`, `PATCH /reports/:id`, `PATCH /reports/:id/status`, `DELETE /reports/:id` |
+| Photos | `POST /reports/:id/photos`, `DELETE /reports/:id/photos/:photoId`, files served from `/uploads` |
+| Matching | `GET /reports/:id/matches` |
+| Claims | `POST /reports/:id/claims`, `GET /reports/:id/claims`, `GET /claims`, `GET /claims/:id`, `POST /claims/:id/{approve,reject,withdraw,cancel,confirm-recovery}` |
+| Notifications | `GET /notifications`, `PATCH /notifications/read-all`, `PATCH /notifications/:id/read` |
+| Community | `GET /feed`, `POST` and `DELETE /users/:id/follow`, `GET /users/:id/followers`, `GET /users/:id/following` |
+| Profiles | `GET /users/:id`, `PATCH /users/me` |
+| Dashboard | `GET /dashboard` |
+| Health | `GET /health`, `GET /health/ready` |
+
+## Testing and quality assurance
+
+| Task | Command |
+|---|---|
+| Backend lint and tests | `cd server && npm run lint && npm test` |
+| Frontend lint, tests and build | `cd client && npm run lint && npm test && npm run build` |
+| Production smoke test (needs a client build) | `cd server && npm run smoke:production` |
+| Browser workflow | start `npm run demo` (server) and `npm run dev` (client), then `cd qa && npm ci && npm run e2e` |
+| Accessibility audit | with the same stack running, `cd qa && node a11y.mjs` |
+
+Server tests start their own in-memory MongoDB replica set, so no external database is needed. The first run downloads a MongoDB binary. On Windows, run Vitest from a path with an upper-case drive letter (`E:\...`), because a lower-case drive path can make it find no tests.
+
+Last run on 2026-12-22 against `feat/integration` at `801612c`, on Windows with Node 22.19:
+
+| Verification | Result |
+|---|---|
+| Backend lint | Clean |
+| Backend tests | 107 passed, 0 failed, 1 skipped (the graceful-shutdown test runs only on Linux CI) |
+| Frontend lint | Clean |
+| Frontend tests | 29 passed, 0 failed (jsdom component tests with mocked API) |
+| Production build | Succeeded (Vite 8) |
+| Production smoke | 6 of 6 checks passed |
+| Browser workflow | 13 of 13 checkpoints passed in Chrome with three users, zero uncaught page errors |
+| Accessibility | axe-core reported no WCAG 2.2 A/AA violations on the audited screens |
+| GitHub Actions | [Passing on `801612c`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49290338983) |
+
+Automated checks cover the above. Axe finds only part of all accessibility problems; keyboard and screen-reader testing were not performed. Only Chrome was used for browser tests, and hosted deployment behaviour is unverified. Per-file coverage and earlier recorded runs are in [docs/testing.md](docs/testing.md).
+
+## Security and privacy
+
+- **Passwords.** Hashed with bcrypt (12 rounds by default). Passwords are limited to 72 bytes, because bcrypt ignores the rest. Login returns one error for an unknown email and a wrong password.
+- **Session.** A signed JWT in an httpOnly cookie, `SameSite=Lax` by default and `Secure` in production, with an expiry. The user is reloaded on each request, so deleted accounts lose access.
+- **CSRF.** State-changing requests with `Sec-Fetch-Site: cross-site` or a disallowed `Origin` are rejected with 403. With `COOKIE_SAME_SITE=none`, a write carrying the session cookie must also carry an allowed `Origin`.
+- **Authorization.** Report changes need ownership. Claim actions check role and current status. Closed reports are visible only to their owner.
+- **Validation.** Zod schemas on bodies, params and queries; NoSQL operator injection is rejected; JSON bodies are capped at 100 kB.
+- **Private evidence.** Returned only to the finder and claimant; other users get 404.
+- **Photos.** Type, size and signature are checked. Photo files are served without authentication under random 128-bit file names.
+- **Consistency.** Multi-document claim transitions run in transactions; every transition uses conditional updates, and partial unique indexes back them.
+- **Rate limiting.** A general per-IP limit and a stricter one for login and registration.
+- **Production configuration.** The server validates its environment at startup and refuses weak or missing values, including `CLIENT_ORIGIN` in production.
+
+Lostory has not had an independent security review or penetration test.
 
 ## Deployment
 
-Build the client with `cd client && npm ci && npm run build`, then install the server with `cd server && npm ci --omit=dev`. Start `server/src/server.js` with `NODE_ENV=production`. In production, Express serves `client/dist`, `/api` and `/uploads` from the same origin and returns `index.html` for browser SPA routes. Put a TLS reverse proxy in front, set `CLIENT_ORIGIN` to the exact HTTPS site origin, `TRUST_PROXY` to the number of trusted proxies, a strong `JWT_SECRET`, and `UPLOAD_DIR` to a mounted persistent directory. Use a private MongoDB instance or Atlas connection string in the host's secret manager. Do not put credentials in `VITE_*` variables. The deployment procedure and smoke checks are in [docs/deployment.md](docs/deployment.md).
+A Render blueprint ([render.yaml](render.yaml)) and a general procedure are documented in [docs/deployment.md](docs/deployment.md), but **no deployment has been made or verified**.
 
-No public hosted deployment has been verified yet.
+1. Build the client: `cd client && npm ci && npm run build`.
+2. Install the server: `cd server && npm ci --omit=dev`.
+3. Start with `NODE_ENV=production npm start` in `server/`. Express then serves `client/dist`, `/api` and `/uploads` from one origin.
+4. Set `MONGODB_URI` (replica set or Atlas), `JWT_SECRET`, `CLIENT_ORIGIN` (the exact HTTPS origin), `TRUST_PROXY` and `UPLOAD_DIR` in the host's secret settings.
+5. Terminate HTTPS at a reverse proxy, mount a persistent volume at `UPLOAD_DIR`, and point the platform health check at `/api/health/ready`, which returns 503 when the database is disconnected.
 
-## Product decisions and next steps
+## Code0 development experience
 
-The app calculates deterministic matches on request so every score can be explained without an external model. A claim still requires private human evidence and finder approval. MongoDB transactions keep related claim and report transitions consistent, while conditional updates and indexes handle concurrent decisions. The current lexical matcher has no synonyms or geographic distance; those are sensible future improvements after the core workflow is verified. Persistent object storage and an outbox for post-commit notifications would make hosting more robust.
+The assessment requires the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). **That requirement is not yet met.** [CODE0_USAGE.md](CODE0_USAGE.md) is the record Bhavya fills in after each real session, and all five checkpoints are still Pending, with no recorded prompt, output or personal verification. Nothing in this repository is attributed to Code0, and no work by Claude Code, Codex or Gemini is presented as Code0 work.
 
-## Known limits
+| # | Planned activity | Status |
+|---|---|---|
+| 1 | Review the Mongoose models and indexes against the architecture document | Pending |
+| 2 | Express API development and validation | Pending |
+| 3 | React report forms and component development | Pending |
+| 4 | Matching algorithm debugging | Pending |
+| 5 | Automated testing and refactoring | Pending |
 
-- Local photo storage requires a persistent mounted volume in production; it is not suitable for an ephemeral filesystem.
-- Matching is lexical and uses city/area text rather than geographic distance or synonyms.
-- Claims use text evidence only. Recovery is confirmed by a participant; there is no external identity verification.
-- MongoDB must run as a replica set (Atlas, or a local `--replSet`), because claim actions use transactions.
-- Photos are served at their uploaded size; there are no thumbnails yet. The header uses the original 1.1 MB logo, which is kept byte-for-byte.
-- Notifications are written after the claim transaction commits, so a crash at that moment can lose an alert. Claim and report state stays consistent.
-- Closing a report hides the report, but its photos are still served publicly at their URLs (random 128-bit file names, no authentication). Anyone who saved a photo URL can still open it. Earlier notifications also keep the report's title.
-- Passwords are limited to 72 bytes. Accounts created before this rule (limit was 72 *characters*) still log in, but a multi-byte password longer than 72 bytes is compared only up to byte 72. There is no password-change endpoint yet, so a database that holds such older accounts needs an operator-led password reset before production use. A fresh production database is not affected.
-- In production, `CLIENT_ORIGIN` must be set explicitly; the server will not start without it.
-- The API rate limit is per IP. Raise `RATE_LIMIT_MAX` if many users share one address (for example a campus NAT).
+Three to five genuine, documented activities are needed. Each entry will record the task, how Code0 helped, what Bhavya verified independently, the outcome and the files affected. This section will be updated only after those sessions are logged.
 
-## AI disclosure
+## AI-assisted development transparency
 
-- **Logo:** `branding/lostory-logo.png` is AI-generated. Its PNG metadata carries an OpenAI C2PA provenance manifest. It is used unchanged (verified by SHA-256) and has not been redrawn, cropped or regenerated.
-- **Demo photos:** the six item photos in `demo/photos/` were generated for the synthetic demo dataset. They are not photographs of real items ([details](demo/README.md)).
-- **Code and documents:** written with AI coding assistants (Claude Code, OpenAI Codex, Google Gemini) under Bhavya's direction, as described below. The matching engine is deterministic rule-based scoring. It is not machine learning and does not call any external AI service.
+- **Claude Code** did backend and architecture work, the overhaul audit and fixes, and documentation.
+- **OpenAI Codex** did the community endpoints, CI and integration.
+- **Google Gemini** did the React client and the original browser QA.
+- **OpenAI image generation** produced the official logo, whose PNG metadata carries an OpenAI C2PA provenance manifest. It is used unchanged, and its SHA-256 matches the first committed version.
+- **Demo photographs.** The six images in `demo/photos/` are AI-generated for the synthetic dataset.
+- **Code0** has not been used; see above.
 
-## Assessment and contributors
+The assistants worked under Bhavya's direction on separate branches and pull requests. The work was checked through lint, automated tests, a real-browser workflow and CI. The matching engine is deterministic rule-based code. [INTERVIEW_PREPARATION.md](INTERVIEW_PREPARATION.md) maps design questions to source files.
 
-Bhavya Chauhan is the developer and reviewer. Claude Code contributed backend and architecture work, Gemini the client and browser QA, and Codex community endpoints, CI and integration. **The current [Code0 usage log](CODE0_USAGE.md) documents no completed activities or independent verification by Bhavya; all five checkpoints are pending.** An earlier project status note reports that an Activity 1 source review was delivered, but its prompt, output and verification are absent from the log, so it is not counted as completed assessment evidence. Only Bhavya updates that log after genuine sessions. [Interview preparation](INTERVIEW_PREPARATION.md) maps design answers to source code.
+## Technical decisions and trade-offs
+
+- **MERN.** One language across client and server, and a document model that suits reports with variable photos and nested location. Details in [docs/architecture.md](docs/architecture.md).
+- **Deterministic matching.** Every score can be explained to a user and reproduced in a test, with no model, training data or external service.
+- **Human approval.** A similarity score cannot show ownership, so a finder reads the evidence and decides.
+- **Transactions.** A claim decision changes claim, report and linked-report state together, so partial updates must be impossible. This is why MongoDB must be a replica set.
+- **Local photo storage.** It keeps the app self-contained and easy to run. It needs a persistent volume in production, and object storage is the natural next step.
+- **Deferred.** Email delivery, geographic matching, synonyms, saved reports and external identity checks were left out to finish the core recovery workflow properly.
+
+## Known limitations
+
+- Matching is lexical, with no synonyms and no geographic distance; the candidate pool is capped at 300 reports.
+- Claims use text evidence only. There is no external identity verification.
+- Photos are on local disk and need a persistent volume. They are served at upload size with no thumbnails, and files of closed reports remain reachable by anyone who has the URL.
+- Notifications are in-app only, and they are written after the claim transaction commits, so a crash at that moment could lose one alert. Claim and report state stays consistent.
+- There is no password-change or password-reset endpoint. Accounts created under an older 72-character limit need an operator reset before production use.
+- The per-IP rate limit may need raising where many users share one address.
+- No hosted deployment is verified. Browser tests used Chrome only, and accessibility testing was automated only.
+- The client tests mock the API; end-to-end behaviour is covered by the Chrome workflow.
+- The Code0 assessment requirement is outstanding (see above).
+
+## Future improvements
+
+- Object storage with thumbnails for photos, and an outbox for post-commit notifications.
+- Synonym handling and distance-based location matching.
+- Email notifications, password reset and account settings.
+- Cross-browser end-to-end tests in CI and manual assistive-technology testing.
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Architecture](docs/architecture.md) | Layers, data model, status workflows, matching, security, technical decisions |
+| [API reference](docs/api-reference.md) | Complete HTTP contract |
+| [Testing](docs/testing.md) | Coverage by file and recorded verification runs |
+| [Deployment](docs/deployment.md) | Hosting requirements and smoke checks |
+| [Demo script](docs/demo-script.md) | Four-minute walkthrough |
+| [Code0 usage](CODE0_USAGE.md) | Code0 activity log |
+| [Assessment compliance](docs/assessment-compliance.md) | Requirement-by-requirement evidence and open items |
+| [Final product acceptance](docs/final-product-acceptance.md) | QA acceptance report and screenshot conditions |
+| [Interview preparation](INTERVIEW_PREPARATION.md) | Design questions mapped to source |
+
+## Author
+
+Bhavya Chauhan · [github.com/bhavi834](https://github.com/bhavi834)
+
+## License
+
+The repository does not contain a license file, so no open-source license is granted and all rights remain with the author. A license will be added only if the owner chooses one.
