@@ -33,6 +33,8 @@ for (const width of widths) {
   const page = await context.newPage();
   page.on('pageerror', (error) => problems.push(`pageerror@${width}: ${error.message}`));
   page.on('console', (msg) => msg.type() === 'error' && problems.push(`console@${width}: ${msg.text()}`));
+  // The console line for a failed load does not name the URL; this does.
+  page.on('requestfailed', (request) => problems.push(`requestfailed@${width}: ${request.url()} ${request.failure()?.errorText}`));
 
   for (const [name, route] of [['landing', '/'], ['reports', '/reports'], ['login', '/login']]) {
     await page.goto(base + route);
