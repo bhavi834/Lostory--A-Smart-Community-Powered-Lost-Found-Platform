@@ -217,3 +217,24 @@ New tests in this round: same-claim concurrent approval (`claims.test.js`: five 
 Defects fixed: a failed multi-photo write left orphaned files on disk; selecting the same photo twice attached it twice. Reviewed and left as documented limitations: only the 10 strongest matches are notified per new or edited report; a linked lost report that is no longer open is not changed when recovery is confirmed; a retried report submission is not idempotent, so repeating a creation request that did reach the server would create a second report.
 
 Note: when another process already held port 5173, Vite moved to 5175 and the browser workflow initially failed against the wrong application; it passed with `QA_BASE_URL=http://127.0.0.1:5175`. Fresh-clone install, build and production smoke are repeated in the release PR.
+
+# Overhaul v3 verification — 2026-12-25
+
+Branch `overhaul/v3` (from `main` `4adb929`), Windows, Node 22.19. Plan and findings: [overhaul-v3-plan.md](overhaul-v3-plan.md).
+
+| Check | Before | After |
+|---|---|---|
+| Server lint / tests | clean / 110 passed, 1 skipped | clean / **122 passed, 1 skipped, 0 failed** (13 files passed, 1 skipped) |
+| Client lint / tests | clean / 33 passed | clean / **38 passed, 0 failed** (11 files) |
+| Production build, main chunk | 398.54 kB (126.69 kB gzip) | 398.88 kB (126.80 kB gzip) |
+| `smoke:production` | 6 of 6 | 6 of 6 |
+| `qa` browser workflow (Chrome) | 13 of 13 | 13 of 13 |
+| axe audit (also run after the workflow, so claim screens are included) | no violations | no violations |
+
+New tests: report creation retries (sequential, five concurrent, photos not stored twice, per-user keys, malformed key, key never returned); photo access (open, closed, reopened, unknown and unsafe names, deleted report); notification of all 12 strong matches; recovery with a closed linked lost report; client sends and reuses the idempotency key after a failed attempt; `ClaimTimeline` states for pending, approved, recovered, rejected and cancelled claims.
+
+Screenshots at 390, 768 and 1440 px were captured before and after with `qa/screens.mjs`; selected ones are in `docs/assets/v3/`. The script printed some `ERR_CONNECTION_RESET` console lines at certain widths; a separate script that scrolled the same pages recorded no failed requests, and fetching all photos concurrently returned 200 each time, so the cause was not determined. Running the screenshot script and the workflow against one API process can hit the default rate limit; restart the demo API between them.
+
+Test infrastructure: the in-memory MongoDB start-up limit was raised from 10 s to 60 s and the Testing Library async timeout from 1 s to 5 s, because a busy or cold machine produced start-up and timing failures (including "Failed to start forks worker" from Vitest). No assertion was changed.
+
+Not verified: browsers other than Chrome, assistive-technology testing, hosted deployment, and the 768 px layouts beyond the automated overflow check.

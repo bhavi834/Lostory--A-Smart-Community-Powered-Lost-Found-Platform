@@ -3,7 +3,7 @@ import { ENDED, nextStep, PROGRESS } from './claimProgress.js';
 
 const FLOW = [
   { key: 'submitted', label: 'Claim sent' },
-  { key: 'review', label: 'Finder review' },
+  { key: 'review', label: 'Review' },
   { key: 'handover', label: 'Handover' },
   { key: 'recovered', label: 'Recovered' },
 ];

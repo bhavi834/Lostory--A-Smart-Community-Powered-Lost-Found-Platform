@@ -21,7 +21,9 @@ export function ClaimCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
-            {!compactReportContext && claim.report?.status ? (
+            {!compactReportContext &&
+            claim.report?.status &&
+            claim.report.status !== claim.status ? (
               <ReportStatusBadge status={claim.report.status} />
             ) : null}
             <span className="text-xs text-ink-muted">

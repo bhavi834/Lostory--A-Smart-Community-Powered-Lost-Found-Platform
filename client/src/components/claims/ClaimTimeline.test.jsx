@@ -13,7 +13,7 @@ describe('ClaimTimeline', () => {
     const steps = stepNames();
     expect(steps[0]).toHaveTextContent('Claim sent (done)');
     expect(steps[1]).toHaveAttribute('aria-current', 'step');
-    expect(steps[1]).toHaveTextContent('Finder review (current)');
+    expect(steps[1]).toHaveTextContent('Review (current)');
     expect(screen.getByText(/review the private proof/i)).toBeInTheDocument();
   });
 

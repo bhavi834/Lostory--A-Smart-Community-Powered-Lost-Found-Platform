@@ -176,6 +176,8 @@ Submitting a claim is also a transaction. It creates the claim and conditionally
 report (`status: 'open'`), so a concurrent close or delete either rejects the new claim or makes
 the submission fail with 409. A claim is never left pending on a closed or deleted report.
 
+**Retries and photos.** `POST /api/reports` accepts an `Idempotency-Key`; a unique partial index on `(owner, idempotencyKey)` lets only one of several identical requests create the report, and the others receive it back. `GET /uploads/:filename` looks up the report that owns the file (index on `photos.filename`) and hides photos of closed reports from everyone but the owner. A linked lost report that is no longer open is left unchanged when a recovery is confirmed.
+
 **Limitation:** notifications are written after commit and are not part of the transaction. A
 failed notification is logged and does not undo the action; if the process crashes between
 commit and notification, that alert is lost. The claim and report state stays consistent.
