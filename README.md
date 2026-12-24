@@ -351,7 +351,7 @@ Last run on 2026-12-25 on branch `overhaul/v3` (see [docs/overhaul-v3-plan.md](d
 | Production smoke | 6 of 6 checks passed |
 | Browser workflow | 13 of 13 checkpoints passed in Chrome with three users, zero uncaught page errors |
 | Accessibility | axe-core reported no WCAG 2.2 A/AA violations on the audited screens |
-| GitHub Actions | [Run 51643649634, success on `508ae07`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51643649634) |
+| GitHub Actions | [Run 51661356171, success on `b4f6514` (branch overhaul/v3)](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51661356171) |
 
 Automated checks cover the above. Axe finds only part of all accessibility problems; keyboard and screen-reader testing were not performed. Only Chrome was used for browser tests, and hosted deployment behaviour is unverified. Per-file coverage and earlier recorded runs are in [docs/testing.md](docs/testing.md).
 
