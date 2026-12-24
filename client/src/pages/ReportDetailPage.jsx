@@ -10,7 +10,7 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   useDeleteReportMutation,
   useReport,
@@ -41,7 +41,8 @@ function ReportDetailContent({ id }) {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
   const [confirmAction, setConfirmAction] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [feedback, setFeedback] = useState('');
+  const location = useLocation();
+  const [feedback, setFeedback] = useState(() => location.state?.notice ?? '');
   const [actionError, setActionError] = useState('');
 
   if (isLoading) {

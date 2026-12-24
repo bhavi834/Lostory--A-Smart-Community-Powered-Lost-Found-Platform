@@ -5,6 +5,9 @@ import { newIdempotencyKey, useCreateReportMutation } from '../api/reports.js';
 import { ReportForm } from '../components/reports/ReportForm.jsx';
 import { parseApiError } from '../utils/errors.js';
 
+const REPLAY_NOTICE =
+  'This report was already published earlier, and the changes you just submitted were not saved. Use Edit to update it.';
+
 export function CreateReportPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -18,11 +21,13 @@ export function CreateReportPage() {
 
   async function handleCreate(payload) {
     try {
-      const report = await createMutation.mutateAsync({
+      const { report, replayed } = await createMutation.mutateAsync({
         ...payload,
         idempotencyKey: idempotencyKey.current,
       });
-      navigate(`/reports/${report.id}`, { replace: true });
+      // The server already had this submission, so the edits sent now were not saved.
+      const notice = replayed ? REPLAY_NOTICE : undefined;
+      navigate(`/reports/${report.id}`, { replace: true, state: notice ? { notice } : undefined });
     } catch {
       // Displayed via serverError
     }

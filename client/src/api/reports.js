@@ -104,9 +104,10 @@ export function useCreateReportMutation() {
       const response = await apiClient.post('/reports', body, {
         headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
       });
-      return response.data.data;
+      // 200 instead of 201 means the server already had this idempotency key and returned the earlier report.
+      return { report: response.data.data, replayed: response.status === 200 };
     },
-    onSuccess: (report) => {
+    onSuccess: ({ report }) => {
       queryClient.setQueryData(REPORTS_KEYS.detail(report.id), report);
       queryClient.invalidateQueries({ queryKey: REPORTS_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });

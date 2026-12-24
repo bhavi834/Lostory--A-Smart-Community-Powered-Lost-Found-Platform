@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../api/client.js';
 import { renderWithProviders } from '../tests/renderWithProviders.jsx';
 import { CreateReportPage } from './CreateReportPage.jsx';
+import { ReportDetailPage } from './ReportDetailPage.jsx';
 
 describe('CreateReportPage lost and found reporting', () => {
   const originalCreateObjectURL = URL.createObjectURL;
@@ -141,5 +142,56 @@ describe('CreateReportPage lost and found reporting', () => {
     const keys = postSpy.mock.calls.map(([, , config]) => config.headers['Idempotency-Key']);
     expect(keys[0]).toBeTruthy();
     expect(keys[1]).toBe(keys[0]);
+  });
+  it('tells the user when the server already had the submission and drops them on that report', async () => {
+    const user = userEvent.setup();
+    const existing = {
+      id: 'rep789',
+      type: 'found',
+      title: 'Blue umbrella',
+      description: 'Navy blue folding umbrella left on the bus seat.',
+      category: 'accessories',
+      color: null,
+      location: { area: 'Bus route 42', city: 'Pune' },
+      eventDate: '2026-12-02T00:00:00.000Z',
+      status: 'open',
+      photos: [],
+      owner: { id: 'u1', name: 'Asha Rao' },
+      createdAt: '2026-12-02T10:00:00.000Z',
+    };
+    vi.spyOn(apiClient, 'get').mockImplementation((url) => {
+      if (url === '/auth/me')
+        return Promise.resolve({ data: { data: { user: { id: 'u1', name: 'Asha Rao' } } } });
+      if (url === '/reports/rep789') return Promise.resolve({ data: { data: existing } });
+      return Promise.resolve({ data: { data: [], meta: { count: 0 } } });
+    });
+    // 200 (not 201) is how the server says it replayed an earlier request with this key.
+    vi.spyOn(apiClient, 'post').mockResolvedValue({ status: 200, data: { data: existing } });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/reports/new" element={<CreateReportPage />} />
+        <Route path="/reports/:id" element={<ReportDetailPage />} />
+      </Routes>,
+      { route: '/reports/new?type=found' },
+    );
+
+    await screen.findByText(/Tip for found items/i);
+    await user.type(screen.getByLabelText(/Item title/i), 'Blue umbrella, edited');
+    await user.selectOptions(screen.getByLabelText(/Category/i), 'accessories');
+    await user.click(screen.getByLabelText(/Description/i));
+    await user.paste('Navy blue folding umbrella left on the bus seat.');
+    await user.type(screen.getByLabelText(/Area where found/i), 'Bus route 42');
+    await user.type(screen.getByLabelText(/City/i), 'Pune');
+    await user.click(screen.getByRole('button', { name: 'Publish report' }));
+
+    expect(await screen.findByText(/already published earlier/i)).toHaveTextContent(
+      /changes you just submitted were not saved/i,
+    );
+    expect(screen.getByRole('heading', { name: 'Blue umbrella' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /edit/i })).toHaveAttribute(
+      'href',
+      '/reports/rep789/edit',
+    );
   });
 });
