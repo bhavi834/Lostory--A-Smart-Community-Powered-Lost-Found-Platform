@@ -4,7 +4,7 @@ _Updated 2026-12-13 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LO
 
 ## Current phase
 
-**v2.1 integrated; awaiting Code0 work, hosting and Bhavya's approval.** PRs #9 (overhaul), #10 (frontend final polish) and #8 (product-experience audit) are merged into `feat/integration` with merge commits. Every open PR head and `main` are ancestors of `feat/integration`, so draft [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) carries the whole release. Nothing has been merged into `main`. The merge plan is in [docs/release-checklist.md](docs/release-checklist.md#main-merge-plan).
+**Released to `main` on 2026-12-25** through [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) (`29debf6`) and [PR #20](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/20) (`be32366`); CI is green on `main`. **Not completed:** the Code0 requirement (`CODE0_USAGE.md` still has five Pending checkpoints; [recovered evidence](docs/code0-recovered-evidence.md) is an unverified draft), a hosted deployment, and Bhavya's recorded personal verification. Latest test results are in [docs/testing.md](docs/testing.md).
 
 ## v2.1 integration (Claude Code, 2026-12-13)
 
@@ -16,30 +16,11 @@ _Updated 2026-12-13 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LO
 
 ## Branches and review
 
-| Branch | Purpose | PR | State |
-|---|---|---|---|
-| `chore/github-workflows` | Node 22 CI | [#5](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/5) | Open against `main`; earlier docs-only checks skipped package steps |
-| `feat/backend-core` | Auth, reports, photos, server foundation | [#1](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/1) | Open against `main` |
-| `feat/ownership-claims` | Claims and notifications | [#2](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/2) | Open, stacked on backend core |
-| `feat/matching-engine` | Explainable matching | [#3](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/3) | Open, stacked on claims |
-| `feat/community-features` | Profiles, follows, feed, dashboard | [#6](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/6) | Open, stacked on matching |
-| `feat/frontend-ui` | React application and QA | [#4](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/4) | Open against `main`; tip `85ba449` integrated |
-| `audit/product-experience` | Product-experience audit | [#8](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/8) | Merged into `feat/integration` (`56d2bc7`) |
-| `feat/comprehensive-overhaul` | Overhaul: transactions, security, a11y | [#9](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/9) | Merged into `feat/integration` (`850d0df`) |
-| `feat/frontend-final-polish` | Frontend final polish | [#10](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/10) | Merged into `feat/integration` (`895243f`) |
-| `feat/integration` | Combined app, demo, release docs | [#7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) | Draft; contains every branch above |
+All development PRs are resolved: #7, #8, #9 and #11 to #20 are merged, and #1 to #6 and #10 are closed as superseded. No pull requests are open. Branches were not deleted. Details of each merge are in [docs/release-checklist.md](docs/release-checklist.md).
 
-The merge sequence and acceptance gates are in [docs/release-checklist.md](docs/release-checklist.md). Merge commits preserve stacked ancestry. Bhavya's review and explicit authorization are required before merging into `main`.
+## Verified on the release
 
-## Verified on integration
-
-- Server: lint clean; 84/84 tests passed across seven files.
-- Client: lint clean; 13/13 component tests passed across six files; production build succeeded with a 395.85 kB initial JS chunk.
-- Real Chrome workflow: 12 checkpoints passed against a dedicated in-memory MongoDB. Registration, session restoration, JPEG/PNG uploads, search, matching, notifications, private claims, third-user evidence privacy, approval, recovery, follow/feed/unfollow and logout were exercised.
-- Production routing smoke: four checks passed for SPA root/nested routes and JSON API/upload 404s.
-- CI: backend and frontend jobs passed on both the branch push and PR #7, with package installs, lint, tests and build actually executed.
-
-See [docs/testing.md](docs/testing.md) for exact commands, results and the distinction between browser and component tests.
+Server 110 passed and 1 Linux-only skip, client 33 passed, production smoke 6/6, Chrome workflow 13/13 and axe clean, run on 2026-12-25 at `508ae07` (later commits change documentation only). See [docs/testing.md](docs/testing.md).
 
 ## Comprehensive overhaul (Claude Code, 2026-12-12)
 
@@ -61,7 +42,7 @@ The README, architecture reference, API contract, interview notes and [deploymen
 
 ## Code0
 
-Activity 1 source review was delivered, with independent verification by Bhavya still pending. Activities 2 and 3 are reserved for genuine Code0 sessions. `CODE0_USAGE.md` remains Bhavya-owned; no unverified Code0 implementation or usage has been attributed to the project. Later required checkpoints also remain pending.
+The Code0 requirement was not completed. `CODE0_USAGE.md` is Bhavya's record and still shows five Pending checkpoints. Code0's local log shows two read-only review sessions, summarised in [docs/code0-recovered-evidence.md](docs/code0-recovered-evidence.md); Bhavya has not verified them. No work by other tools is attributed to Code0.
 
 ## Known limitations
 
