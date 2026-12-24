@@ -238,3 +238,21 @@ Screenshots at 390, 768 and 1440 px were captured before and after with `qa/scre
 Test infrastructure: the in-memory MongoDB start-up limit was raised from 10 s to 60 s and the Testing Library async timeout from 1 s to 5 s, because a busy or cold machine produced start-up and timing failures (including "Failed to start forks worker" from Vitest). No assertion was changed.
 
 Not verified: browsers other than Chrome, assistive-technology testing, hosted deployment, and the 768 px layouts beyond the automated overflow check.
+
+## Overhaul v3 follow-up — 2026-12-25
+
+Commit `47ac4ec` (code of PR #22), Windows, Node 22.19. CI: [run 51671928781](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51671928781), success.
+
+| Check | Result |
+|---|---|
+| Server lint / tests | clean / **122 passed, 1 skipped, 0 failed** (13 files passed, 1 skipped) |
+| Client lint / tests | clean / **39 passed, 0 failed** (11 files) |
+| Production build | Succeeded; main chunk 398.92 kB (126.80 kB gzip) |
+| `smoke:production` | 6 checks passed |
+| `qa` browser workflow (Chrome, demo API + Vite on port 5180) | 13 of 13 checkpoints passed |
+| axe audit (run after the workflow, so claim screens have data) | no WCAG 2.2 A/AA violations |
+
+Fix: when a create request is replayed (the server answers 200 for an `Idempotency-Key` it has already seen), the client no longer navigates silently. It opens the existing report with a notice that the report was already published and the latest changes were not saved, where the owner can use Edit. Test: `CreateReportPage.test.jsx` ("tells the user when the server already had the submission…").
+
+`ERR_CONNECTION_RESET` in `qa/screens.mjs`: **not reproduced and not fixed.** The lines appeared in two earlier screenshot runs. In this round the script ran three times (with and without workflow data present on the API, three widths each), 60 scripted page loads with scrolling loaded 313 photos with status 200, and requests through the Vite proxy after an API restart succeeded. The only failed requests were `ERR_ABORTED` from navigations that cancelled in-flight loads, and the server log showed no errors. The script now logs the URL of every failed request, so a recurrence will name the resource. The earlier runs were made while Vite was hot-reloading edited files and an API process had been restarted; that is a possible but unproven cause.
+

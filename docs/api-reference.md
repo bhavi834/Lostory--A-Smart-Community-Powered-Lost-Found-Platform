@@ -206,7 +206,7 @@ Content type is either `multipart/form-data` (with photos) or `application/json`
 | `eventDate` | ✓ | `YYYY-MM-DD`, not in the future |
 | `photos` | – | 0–4 files, JPEG, PNG or WebP, ≤ 5 MB each (multipart only) |
 
-Optional header `Idempotency-Key` (8 to 64 letters, digits, `-` or `_`) makes the request safe to retry. The first request with a key creates the report and returns `201`. A repeat with the same key by the same user, including a concurrent one, returns `200` with the report that already exists, and stores no further photos. Keys are per user, are never returned in responses, and a malformed key gives `400 VALIDATION_ERROR`. Without the header, every request creates a new report.
+Optional header `Idempotency-Key` (8 to 64 letters, digits, `-` or `_`) makes the request safe to retry. The first request with a key creates the report and returns `201`. A repeat with the same key by the same user, including a concurrent one, returns `200` with the report that already exists, and stores no further photos. Keys are per user, are never returned in responses, and a malformed key gives `400 VALIDATION_ERROR`. Without the header, every request creates a new report. A replay ignores the body of the repeated request, so a client that lets the user change the form after a lost response must tell the user (the Lostory client opens the existing report with a notice).
 
 `201 { "data": Report }` (`200` when replaying an idempotency key). Errors: `400`, `401`, `413`, `415`.
 

@@ -339,19 +339,19 @@ All routes are under `/api`. Full request and response shapes are in [docs/api-r
 
 Server tests start their own in-memory MongoDB replica set, so no external database is needed. The first run downloads a MongoDB binary. On Windows, run Vitest from a path with an upper-case drive letter (`E:\...`), because a lower-case drive path can make it find no tests.
 
-Last run on 2026-12-25 on branch `overhaul/v3` (see [docs/overhaul-v3-plan.md](docs/overhaul-v3-plan.md)), on Windows with Node 22.19:
+Last run on 2026-12-25 at commit `47ac4ec` (the code of PR #22; later commits only change documentation), on Windows with Node 22.19:
 
 | Verification | Result |
 |---|---|
 | Backend lint | Clean |
 | Backend tests | 122 passed, 0 failed, 1 skipped (the graceful-shutdown test runs only on Linux CI) |
 | Frontend lint | Clean |
-| Frontend tests | 38 passed, 0 failed (jsdom component tests with mocked API) |
-| Production build | Succeeded (Vite 8) |
+| Frontend tests | 39 passed, 0 failed (jsdom component tests with mocked API) |
+| Production build | Succeeded (Vite 8; main chunk 398.92 kB, 126.80 kB gzip) |
 | Production smoke | 6 of 6 checks passed |
 | Browser workflow | 13 of 13 checkpoints passed in Chrome with three users, zero uncaught page errors |
 | Accessibility | axe-core reported no WCAG 2.2 A/AA violations on the audited screens |
-| GitHub Actions | [Run 51661356171, success on `b4f6514` (branch overhaul/v3)](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51661356171) |
+| GitHub Actions | [Run 51671928781, success on `47ac4ec`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51671928781) |
 
 Automated checks cover the above. Axe finds only part of all accessibility problems; keyboard and screen-reader testing were not performed. Only Chrome was used for browser tests, and hosted deployment behaviour is unverified. Per-file coverage and earlier recorded runs are in [docs/testing.md](docs/testing.md).
 

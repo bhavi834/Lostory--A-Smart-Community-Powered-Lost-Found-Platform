@@ -27,6 +27,7 @@ Two test-infrastructure problems appeared during the baseline: the in-memory Mon
 | 6 | The report page was very long on phones | Every match showed a five-row breakdown (3090 px page at 390 px) | Mobile usability | Small | Breakdown in a `details` element: the best match open, others one tap away (2852 px) | Done |
 | 7 | Duplicate "Recovered" badges on a recovered claim | `ClaimCard` showed the claim and report badge with the same label | Visual noise | Trivial | Report badge hidden when it equals the claim status | Done |
 | 8 | No shared button or loading placeholder | Buttons were repeated class strings; loading used a spinner | Consistency | Small | `Button` and `Skeleton` components; `LoadingState` uses skeletons and respects reduced motion | Done |
+| 10 | A replayed create dropped the user's later edits silently | With an idempotency key, a resubmission after a lost response returns the old report (200) and the new edits are ignored | Silent data loss | Small | Client shows a notice and opens the existing report so the user can edit it | Done |
 | 9 | Test infrastructure timing | MongoDB start-up 10 s limit; `findBy` 1 s | Flaky runs on a busy machine | Trivial | 60 s launch limit; 5 s async-utility timeout. No assertion changed | Done |
 
 ## Not done
