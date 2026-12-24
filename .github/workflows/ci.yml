@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: source
+        run: echo "present=$([ -f server/package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.present == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+        if: steps.source.outputs.present == 'true'
+        working-directory: server
+      - run: npm run lint
+        if: steps.source.outputs.present == 'true'
+        working-directory: server
+      - run: npm test
+        if: steps.source.outputs.present == 'true'
+        working-directory: server
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - id: source
+        run: echo "present=$([ -f client/package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.present == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+        if: steps.source.outputs.present == 'true'
+        working-directory: client
+      - run: npm run lint
+        if: steps.source.outputs.present == 'true'
+        working-directory: client
+      - run: npm test
+        if: steps.source.outputs.present == 'true'
+        working-directory: client
+      - run: npm run build
+        if: steps.source.outputs.present == 'true'
+        working-directory: client

@@ -5,13 +5,13 @@ Branch `feat/frontend-ui` · worktree `e:\Lostory\worktrees\frontend-ui` · you 
 ## 1. Brand
 The official logo is `branding/lostory-logo.png` (1536×1024 PNG). It shows a glowing violet-to-blue
 location pin containing a shopping bag and a magnifying glass, an orbit swoosh, the rounded
-wordmark **Lostory**, and the tagline *"Every lost item has a story."* on a **pure black**
-background.
+wordmark **Lostory**, and the tagline *"Every lost item has a story."* on a **transparent**
+background (RGBA; the corner pixels have alpha 0). An earlier version of this brief said "pure
+black"; that was wrong, and the overhaul audit corrected it.
 
 - Copy it unchanged into `client/public/lostory-logo.png`. Do not crop, recolour, trace, vectorise
   or regenerate it.
-- Because the logo has a black background, put it on dark surfaces (e.g. a dark hero or nav band)
-  so it does not appear as a black rectangle on a light page.
+- Because `branding/lostory-logo.png` is an RGBA transparent PNG whose tagline (`— Every lost item has a story. —`) uses dark charcoal (`#2A2536`) and deep plum (`#371C67`), place it on crisp light surfaces (`#FFFFFF` / `#F8F9FC`) so both the wordmark and tagline keep strong contrast. Use the violet/blue palette for accents, buttons, borders, and focus rings.
 - Favicon: `<link rel="icon" type="image/png" href="/lostory-logo.png">`. It is the exact asset; it
   will look small at 16 px, which is accepted. Do not make a derived icon.
 
@@ -19,7 +19,7 @@ Palette sampled from the logo pixels. Use these as Tailwind theme tokens:
 
 | Token | Hex | Sampled from |
 |---|---|---|
-| `ink` | `#000000` | logo background |
+| `ink` | `#161421` | not sampled: the logo has no background colour; near-black text token used by the client |
 | `violet-glow` | `#8D50C5` | top of the pin |
 | `violet` | `#6947C4` | pin body |
 | `periwinkle` | `#7C6BDD` | left swoosh |
@@ -27,9 +27,10 @@ Palette sampled from the logo pixels. Use these as Tailwind theme tokens:
 | `sky` | `#5386E4` | right swoosh |
 | `plum` | `#371C67` | wordmark "L" |
 
-Check every text/background pair against WCAG AA (4.5:1 for body text). The mid-tone violets fail
-on black for small text, so use them for accents, borders and focus rings, and use near-white
-text on dark surfaces.
+Check every text/background pair against WCAG AA (4.5:1 for body text). Some mid-tone violets fall
+short of 4.5:1 for small text on dark surfaces, so use them for accents, borders and focus rings
+there. (An axe WCAG 2.2 AA audit of the client found no contrast violations; see
+`docs/overhaul-audit.md`.)
 
 Personality: calm, trustworthy, community-first. It is a place people visit when they are stressed
 about something they lost. Avoid stock "SaaS dashboard" layouts, KPI tile walls and decorative

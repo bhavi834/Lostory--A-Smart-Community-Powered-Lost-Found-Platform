@@ -3,7 +3,7 @@
 Base URL: `/api` (during development the Vite dev server proxies `/api` and `/uploads` to
 `http://localhost:5000`).
 
-Status legend: ✅ implemented on `feat/backend-core` · 🟡 contract agreed, not yet implemented.
+Status legend: ✅ implemented and tested · 🟡 contract agreed, not yet implemented.
 `PROJECT_STATUS.md` records which branch each endpoint landed on.
 
 ## Conventions
@@ -15,6 +15,8 @@ Status legend: ✅ implemented on `feat/backend-core` · 🟡 contract agreed, n
   through the proxy).
 - 🔒 = authentication required. Without a valid cookie the response is `401 UNAUTHENTICATED`.
 - To find out whether a user is signed in, call `GET /api/auth/me` on page load.
+- Cross-origin clients must be listed in `CLIENT_ORIGIN` (comma-separated). With
+  `NODE_ENV=production` the server refuses to start unless `CLIENT_ORIGIN` is set explicitly.
 
 ### Success responses
 ```json
@@ -46,6 +48,7 @@ List endpoints add pagination metadata:
 | 401 | `UNAUTHENTICATED` | Missing, expired or invalid session |
 | 401 | `INVALID_CREDENTIALS` | Wrong email or password |
 | 403 | `FORBIDDEN` | Authenticated but not allowed (e.g. editing someone else's report) |
+| 403 | `CROSS_SITE_REQUEST` | A `POST`/`PATCH`/`DELETE` whose `Origin` is neither the API's own origin nor in `CLIENT_ORIGIN`, or a browser request marked `Sec-Fetch-Site: cross-site`. When `COOKIE_SAME_SITE=none`, a write that carries the session cookie but no `Origin` header is also rejected |
 | 404 | `NOT_FOUND` | Resource does not exist, or is private to other users |
 | 404 | `ROUTE_NOT_FOUND` | Unknown endpoint |
 | 409 | `EMAIL_TAKEN` | Registration with an existing email |
@@ -147,7 +150,7 @@ Body:
 ```json
 { "name": "Asha Rao", "email": "asha@example.com", "password": "correct-horse-7" }
 ```
-- `name` 2–60 chars. `email` must be valid (stored lower-case). `password` 8–72 chars with at least
+- `name` 2–60 chars. `email` must be valid (stored lower-case). `password` at least 8 characters and at most **72 bytes** in UTF-8 (bcrypt's limit, so accents and emoji count 2–4 each), with at least
   one letter and one number.
 - `201 { "data": { "user": User } }` plus the session cookie.
 - Errors: `400 VALIDATION_ERROR`, `409 EMAIL_TAKEN`, `429 RATE_LIMITED`.
@@ -186,7 +189,7 @@ Public community browse. Closed reports are never listed here.
 Your own reports in every status, newest first. Query: `status`, `type`, `page`, `limit`.
 
 ### `GET /api/reports/:id`
-`200 { "data": Report }` · `404 NOT_FOUND`
+`200 { "data": Report }` · `404 NOT_FOUND`. A **closed** report returns 404 to everyone except its owner (send the session cookie).
 
 ### `POST /api/reports` 🔒
 Content type is either `multipart/form-data` (with photos) or `application/json` (without photos).
@@ -216,11 +219,11 @@ Only allowed while `status` is `open`.
 Body: `{ "status": "closed" | "recovered" | "open" }`
 
 Allowed transitions: `open → closed`, `open → recovered` (returned offline, or the owner found it),
-`closed → open`. Leaving `open` this way rejects any pending claims on the report.
+`closed → open`. Leaving `open` this way rejects any pending claims on the report and notifies the claimants.
 `200 { "data": Report }`. Errors: `403`, `404`, `409 INVALID_STATE`.
 
 ### `DELETE /api/reports/:id` 🔒 owner
-Deletes the report, its photos and its claims. Not allowed while `claim_approved`.
+Deletes the report, its photo files and its claims. Pending claimants are notified first. Not allowed while `claim_approved`.
 `204`. Errors: `403`, `404`, `409 INVALID_STATE`.
 
 ### `POST /api/reports/:id/photos` 🔒 owner
@@ -246,19 +249,24 @@ The report must be `open`; otherwise the response is `409 INVALID_STATE`.
   "data": [
     {
       "report": { "…Report": "…" },
-      "score": 82,
+      "score": 86,
       "breakdown": {
         "category":    { "weight": 0.25, "score": 1,    "reason": "Same category: wallet" },
-        "description": { "weight": 0.30, "score": 0.75, "reason": "Shared keywords: black, leather, wallet" },
-        "location":    { "weight": 0.20, "score": 0.75, "reason": "Same city (Pune), similar area" },
-        "date":        { "weight": 0.15, "score": 1,    "reason": "Reported 1 day apart" },
-        "color":       { "weight": 0.10, "score": 1,    "reason": "Same colour: black" }
+        "description": { "weight": 0.3,  "score": 0.75, "reason": "Shared keywords: black, card, college, id, leather, wallet" },
+        "location":    { "weight": 0.2,  "score": 0.67, "reason": "Same city (Pune), similar area" },
+        "date":        { "weight": 0.15, "score": 1,    "reason": "Dates are 1 day(s) apart" },
+        "color":       { "weight": 0.1,  "score": 1,    "reason": "Same colour: black" }
       }
     }
   ],
   "meta": { "count": 1, "note": "Similarity is a suggestion, not proof of ownership." }
 }
 ```
+The example is the real output for the lost wallet in *Shared object shapes* against a found report
+"Wallet found near library" ("Black leather wallet with a college ID card, left on a reading room
+desk.", Library reading room, Pune, one day later). `score` values in `breakdown` are 0–1 and rounded to two
+decimals. The total is computed from the unrounded values. Creating or editing a report notifies owners of
+matches scoring ≥ 60 (`potential_match`, at most once per pair of reports).
 
 ## Claims ✅
 
@@ -271,7 +279,7 @@ Claim ownership of someone else's **found** report that is `open`.
 ```
 `201 { "data": Claim }`. Notifies the finder.
 Errors: `400` (bad input, or `lostReportId` is not your own open lost report), `403 FORBIDDEN`
-(claiming your own report), `404`, `409 INVALID_STATE` (not a found report, or not open),
+(claiming your own report), `404`, `409 INVALID_STATE` (not a found report, or not open, including a report closed or deleted while the claim was being submitted),
 `409 DUPLICATE_CLAIM`.
 
 ### `GET /api/reports/:id/claims` 🔒 finder only
@@ -308,10 +316,9 @@ Wrong role → `403 FORBIDDEN`. Wrong status, or another claim already approved 
 
 ---
 
-## Community 🟡 (Codex: `feat/community-features`)
+## Community ✅ (Codex: `feat/community-features`)
 
-These contracts are agreed so the frontend can build against them. Codex implements them in new
-files under `server/src/` (see `docs/parallel-development.md`).
+These contracts are implemented on `feat/community-features` in new files under `server/src/`.
 
 **PublicProfile**
 ```json
@@ -319,7 +326,8 @@ files under `server/src/` (see `docs/parallel-development.md`).
   "stats": { "reports": 4, "recovered": 2, "followers": 10, "following": 3 },
   "isFollowing": false }
 ```
-`isFollowing` is `false` for anonymous viewers and when viewing your own profile.
+`isFollowing` is `false` for anonymous viewers and when viewing your own profile. `stats.reports`
+leaves out closed reports unless you are viewing your own profile.
 
 | Method | Path | Auth | Response |
 |---|---|---|---|
