@@ -1,14 +1,19 @@
-import { AlertCircle, CheckCircle2, Info, Loader2 } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
+import { Skeleton } from './Skeleton.jsx';
 
 export function LoadingState({ label = 'Loading…' }) {
   return (
     <div
       role="status"
       aria-live="polite"
-      className="flex flex-col items-center justify-center rounded-xl border border-border-hairline bg-surface px-6 py-12 text-center"
+      className="rounded-xl border border-border-hairline bg-surface px-6 py-8"
     >
-      <Loader2 className="h-6 w-6 animate-spin text-brand-violet" aria-hidden="true" />
-      <p className="mt-3 text-sm font-medium text-ink-secondary">{label}</p>
+      <p className="text-center text-sm font-medium text-ink-secondary">{label}</p>
+      <div className="mx-auto mt-5 max-w-md space-y-3">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
     </div>
   );
 }

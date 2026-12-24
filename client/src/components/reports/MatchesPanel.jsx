@@ -21,7 +21,11 @@ export function MatchesPanel({ report }) {
   const location = useLocation();
   const isOpen = report?.status === 'open';
   const canLinkLostReport = Boolean(
-    isAuthenticated && user?.id && report?.owner?.id === user.id && report?.type === 'lost' && isOpen,
+    isAuthenticated &&
+    user?.id &&
+    report?.owner?.id === user.id &&
+    report?.type === 'lost' &&
+    isOpen,
   );
 
   const { data, isLoading, isError, error, refetch } = useReportMatches(
@@ -117,7 +121,7 @@ export function MatchesPanel({ report }) {
           />
         ) : (
           <ul className="space-y-4">
-            {matches.map(({ report: matched, score, breakdown }) => (
+            {matches.map(({ report: matched, score, breakdown }, index) => (
               <li
                 key={matched.id}
                 className="rounded-xl border border-border-hairline bg-canvas p-4"
@@ -152,24 +156,34 @@ export function MatchesPanel({ report }) {
                 </div>
 
                 {breakdown ? (
-                  <dl className="mt-4 grid gap-2 border-t border-border-hairline pt-3 sm:grid-cols-2">
-                    {Object.entries(breakdown).map(([signalKey, detail]) => (
-                      <div
-                        key={signalKey}
-                        className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-md bg-surface px-3 py-2 text-xs"
-                      >
-                        <dt className="font-semibold text-ink">
-                          {SIGNAL_LABELS[signalKey] ?? signalKey} (
-                          {Math.round(detail.weight * 100)}
-                          %)
-                        </dt>
-                        <dd className="font-medium text-brand-blue">
-                          {Math.round(detail.score * 100)}%
-                        </dd>
-                        <dd className="col-span-2 mt-0.5 text-ink-secondary">{detail.reason}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  // The strongest match starts open; the rest stay one tap away so the page stays short on phones.
+                  <details
+                    open={index === 0}
+                    className="group mt-4 border-t border-border-hairline pt-3"
+                  >
+                    <summary className="cursor-pointer list-none text-xs font-semibold text-brand-violet marker:content-none hover:text-brand-plum">
+                      <span className="group-open:hidden">Show why it scored {score}%</span>
+                      <span className="hidden group-open:inline">Hide score breakdown</span>
+                    </summary>
+                    <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+                      {Object.entries(breakdown).map(([signalKey, detail]) => (
+                        <div
+                          key={signalKey}
+                          className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-md bg-surface px-3 py-2 text-xs"
+                        >
+                          <dt className="font-semibold text-ink">
+                            {SIGNAL_LABELS[signalKey] ?? signalKey} (
+                            {Math.round(detail.weight * 100)}
+                            %)
+                          </dt>
+                          <dd className="font-medium text-brand-blue">
+                            {Math.round(detail.score * 100)}%
+                          </dd>
+                          <dd className="col-span-2 mt-0.5 text-ink-secondary">{detail.reason}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
                 ) : null}
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
