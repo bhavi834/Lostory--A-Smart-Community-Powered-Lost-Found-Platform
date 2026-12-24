@@ -172,6 +172,20 @@ describe('reviewing claims', () => {
     expect((await Report.findById(foundReport.id)).status).toBe('claim_approved');
   });
 
+  it('approves a claim once when the same approval is sent several times at once', async () => {
+    const results = await Promise.all(Array.from({ length: 5 }, () => act(finder, claimId, 'approve')));
+
+    expect(results.map((res) => res.status).sort()).toEqual([200, 409, 409, 409, 409]);
+    expect(results.find((res) => res.status === 409).body.error.code).toBe('INVALID_STATE');
+
+    const claims = await Claim.find({ report: foundReport.id });
+    expect(claims.filter((claim) => claim.status === 'approved')).toHaveLength(1);
+    expect(claims.find((claim) => claim.id === claimId)).toMatchObject({ status: 'approved', active: true });
+    expect(claims.find((claim) => claim.id === rivalClaimId)).toMatchObject({ status: 'pending', active: true });
+    expect((await Report.findById(foundReport.id)).status).toBe('claim_approved');
+    expect(await Notification.countDocuments({ recipient: claimant.user._id, type: 'claim_approved' })).toBe(1);
+  });
+
   it('only lets the finder approve or reject', async () => {
     expect((await act(claimant, claimId, 'approve')).status).toBe(403);
     expect((await act(rival, claimId, 'reject')).status).toBe(404);

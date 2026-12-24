@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { ImagePlus, Trash2 } from 'lucide-react';
 import { MAX_PHOTOS } from '../../utils/constants.js';
 import { formatBytes } from '../../utils/format.js';
-import { validatePhotoSelection } from '../../utils/reportValidation.js';
+import { photoIdentity, validatePhotoSelection } from '../../utils/reportValidation.js';
 
 export function PhotoPicker({
   files,
@@ -17,7 +17,7 @@ export function PhotoPicker({
   const previews = useMemo(
     () =>
       files.map((file) => ({
-        key: `${file.name}-${file.size}-${file.lastModified}`,
+        key: photoIdentity(file),
         file,
         url: URL.createObjectURL(file),
       })),
@@ -39,7 +39,11 @@ export function PhotoPicker({
     event.target.value = '';
     if (incoming.length === 0) return;
 
-    const { validFiles, messages } = validatePhotoSelection(incoming, existingCount + files.length);
+    const { validFiles, messages } = validatePhotoSelection(
+      incoming,
+      existingCount + files.length,
+      files,
+    );
     setFileError(messages.join(' '));
 
     if (validFiles.length > 0) {
