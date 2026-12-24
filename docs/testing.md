@@ -198,3 +198,22 @@ Run on Windows with Node 22.19 against `feat/integration` at `801612c` before th
 | GitHub Actions | [Run 49290338983](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49290338983), success on `801612c` |
 
 The first server test attempt from a lower-case drive path (`e:\...`) failed before running any test because the in-memory MongoDB did not start within 10 s; the same suite passed when run from `E:\...`. The matching worked example in the README was computed by calling `compareReports` directly. Hosted deployment, assistive-technology testing and browsers other than Chrome remain unverified.
+
+# Release hardening verification — 2026-12-25
+
+On `feat/integration` at `508ae07` (after PR #18), Windows, Node 22.19:
+
+| Check | Result |
+|---|---|
+| Server lint / tests (run from `E:\...`) | Clean / **110 passed, 1 skipped, 0 failed** (11 files passed, 1 skipped) |
+| Client lint / tests | Clean / **33 passed, 0 failed** (10 files) |
+| Client production build | Succeeded |
+| `npm run smoke:production` | 6 checks passed |
+| `cd qa && npm run e2e` (Chrome, demo API + Vite) | 13 of 13 checkpoints passed |
+| `cd qa && node a11y.mjs` | axe: no WCAG 2.2 A/AA violations |
+
+New tests in this round: same-claim concurrent approval (`claims.test.js`: five simultaneous approvals give one 200 and four 409, one approved claim, report `claim_approved`, one approval notification); `photoStorage.test.js` (a failed write removes files already written); `PhotoPicker.test.jsx` (order, duplicates, type/size/count limits, preview URL revocation).
+
+Defects fixed: a failed multi-photo write left orphaned files on disk; selecting the same photo twice attached it twice. Reviewed and left as documented limitations: only the 10 strongest matches are notified per new or edited report; a linked lost report that is no longer open is not changed when recovery is confirmed; a retried report submission is not idempotent, so repeating a creation request that did reach the server would create a second report.
+
+Note: when another process already held port 5173, Vite moved to 5175 and the browser workflow initially failed against the wrong application; it passed with `QA_BASE_URL=http://127.0.0.1:5175`. Fresh-clone install, build and production smoke are repeated in the release PR.
