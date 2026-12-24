@@ -10,7 +10,7 @@ verifying ownership privately and confirming recovery.
 </p>
 
 <p align="center">
-  <a href="https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml?query=branch%3Afeat%2Fintegration"><img alt="CI on feat/integration" src="https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml/badge.svg?branch=feat/integration"></a>
+  <a href="https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI on main" src="https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Node.js 22" src="https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB">
   <img alt="Express 5" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white">
@@ -335,7 +335,7 @@ All routes are under `/api`. Full request and response shapes are in [docs/api-r
 
 Server tests start their own in-memory MongoDB replica set, so no external database is needed. The first run downloads a MongoDB binary. On Windows, run Vitest from a path with an upper-case drive letter (`E:\...`), because a lower-case drive path can make it find no tests.
 
-Last run on 2026-12-25 against `feat/integration` at `508ae07`, on Windows with Node 22.19:
+Last run on 2026-12-25 on the source now on `main` (tested at `508ae07`; later commits change documentation only), on Windows with Node 22.19:
 
 | Verification | Result |
 |---|---|

@@ -18,7 +18,7 @@ This layout works with the existing relative `/api` and `/uploads` URLs and `Sam
 
 ### Render Blueprint prepared in this repository
 
-[`render.yaml`](../render.yaml) defines one Node 22 web service on `feat/integration`, with the built React
+[`render.yaml`](../render.yaml) defines one Node 22 web service on `main`, with the built React
 client served by Express, a persistent photo disk at `/var/data`, and
 `/api/health/ready` as its database-aware health check. Auto-deploy is off. The Blueprint
 uses a paid compute plan because Render requires one for a persistent disk. It has not been
@@ -29,7 +29,7 @@ After genuine Code0 work is integrated and Bhavya approves any paid hosting reso
 1. In MongoDB Atlas, create a replica-set cluster, a dedicated application database user,
    and a network access rule for the chosen host. Copy the TLS `mongodb+srv://` connection
    string, including the application database name. Keep it in the host's secret manager.
-2. In Render, create a Blueprint from this repository's `feat/integration` branch and review the
+2. In Render, create a Blueprint from this repository's `main` branch and review the
    `render.yaml` plan and disk before accepting any paid resource. Supply `MONGODB_URI`
    and `CLIENT_ORIGIN` when prompted. `CLIENT_ORIGIN` must be the exact HTTPS origin
    users will visit, such as `https://lostory.onrender.com`, with no path or trailing slash.
@@ -43,7 +43,7 @@ After genuine Code0 work is integrated and Bhavya approves any paid hosting reso
    and merges #7 into `main`, switch the service branch to `main` and deploy that exact
    merge commit manually.
 
-For Railway, create one service from the same repository and `feat/integration` branch. Use the
+For Railway, create one service from the same repository and `main` branch. Use the
 Blueprint's build and start commands, attach a persistent volume mounted at
 `/var/data`, set `UPLOAD_DIR=/var/data/uploads`, and configure the same variables.
 Set the health-check path to `/api/health/ready`, enable the generated HTTPS domain,

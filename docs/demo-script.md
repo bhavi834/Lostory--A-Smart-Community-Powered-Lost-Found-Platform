@@ -1,6 +1,6 @@
 # Lostory — 4-Minute Assessment Demonstration Script
 
-**Target Build:** `feat/integration` (`b4090a3`) · **Recommended Setup:** Pre-start API & client locally and keep two browser windows (or use incognito for Account B) ready.
+**Target Build:** `main` · **Recommended Setup:** Pre-start API & client locally and keep two browser windows (or use incognito for Account B) ready.
 
 > **Important Presenter Note (`b4090a3`):** If demonstrating single-browser switching between Finder and Owner, navigate to Home (`/`) or `Browse reports` *before* clicking **Sign out** from `/reports/:id/claims` (see Defect `DEF-01` logged on PR #7), or simply keep Finder (`Kabir`) in Chrome Normal and Owner (`Aarav`) in Chrome Incognito. Two browser windows also demonstrate cross-user real-time privacy and notification updates more naturally.
 
@@ -66,7 +66,7 @@
 2. Summarize **Security:**
    - **Auth & Sessions:** `bcryptjs` (cost 12, 72-byte ceiling enforced cleanly), uniform `INVALID_CREDENTIALS` error to avoid account enumeration, `JWT` in `httpOnly` `SameSite=Lax` cookie re-validated per request against DB.
    - **Request Protection:** Express 5 query parser prevents nested operator payloads; Zod schemas coerce and strip fields; CSRF `crossSite.js` rejects untrusted cross-site mutations (`403 CROSS_SITE_REQUEST`); rate limiters guard API and auth routes.
-3. Summarize **Testing & QA Verification (`feat/integration @ b4090a3`):**
+3. Summarize **Testing & QA Verification (`main`):**
    - **Server:** ESLint clean, `107` passed / `1` Linux-only shutdown test skipped on Windows (`108/108` passes in CI Linux).
    - **Client:** ESLint clean, `28/28` Vitest + React Testing Library tests passing, route-split Vite build clean.
    - **Browser & Accessibility:** `smoke:production` `6/6`, existing `qa/browser-workflow.mjs` `13/13` checkpoints, extended 3-user Playwright QA `17/17` checkpoints, `0` horizontal overflows (`320–1440 px`), and `10/10` `axe-core` WCAG 2.2 A/AA scans with zero violations.
