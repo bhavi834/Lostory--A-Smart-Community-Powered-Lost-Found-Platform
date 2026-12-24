@@ -34,8 +34,11 @@ export function validateReportValues(values) {
   return errors;
 }
 
-export function validatePhotoSelection(selectedFiles, existingCount = 0) {
+export const photoIdentity = (file) => `${file.name}|${file.size}|${file.lastModified}`;
+
+export function validatePhotoSelection(selectedFiles, existingCount = 0, alreadySelected = []) {
   const validFiles = [];
+  const seen = new Set(alreadySelected.map(photoIdentity));
   const messages = [];
   const remainingSlots = Math.max(0, MAX_PHOTOS - existingCount);
 
@@ -50,10 +53,15 @@ export function validatePhotoSelection(selectedFiles, existingCount = 0) {
       );
       continue;
     }
+    if (seen.has(photoIdentity(file))) {
+      messages.push(`${file.name} is already selected.`);
+      continue;
+    }
     if (validFiles.length >= remainingSlots) {
       messages.push(`A report can include at most ${MAX_PHOTOS} photos in total.`);
       break;
     }
+    seen.add(photoIdentity(file));
     validFiles.push(file);
   }
 
