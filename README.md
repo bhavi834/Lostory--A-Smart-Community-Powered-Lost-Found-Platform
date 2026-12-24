@@ -397,7 +397,7 @@ Three to five genuine, documented activities are needed. Each entry will record 
 - **Google Gemini** did the React client and the original browser QA.
 - **OpenAI image generation** produced the official logo, whose PNG metadata carries an OpenAI C2PA provenance manifest. It is used unchanged, and its SHA-256 matches the first committed version.
 - **Demo photographs.** The six images in `demo/photos/` are AI-generated for the synthetic dataset.
-- **Code0** has not been used; see above.
+- **Code0:** the requirement was not completed. Code0's local log shows two read-only review sessions that Bhavya has not verified; see the Code0 section above.
 
 The assistants worked under Bhavya's direction on separate branches and pull requests. The work was checked through lint, automated tests, a real-browser workflow and CI. The matching engine is deterministic rule-based code. [INTERVIEW_PREPARATION.md](INTERVIEW_PREPARATION.md) maps design questions to source files.
 
