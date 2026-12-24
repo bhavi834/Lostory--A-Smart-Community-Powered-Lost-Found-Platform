@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useCreateReportMutation } from '../api/reports.js';
+import { newIdempotencyKey, useCreateReportMutation } from '../api/reports.js';
 import { ReportForm } from '../components/reports/ReportForm.jsx';
 import { parseApiError } from '../utils/errors.js';
 
@@ -8,6 +9,7 @@ export function CreateReportPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const createMutation = useCreateReportMutation();
+  const idempotencyKey = useRef(newIdempotencyKey());
 
   const initialType = searchParams.get('type') === 'found' ? 'found' : 'lost';
   const serverError = createMutation.isError
@@ -16,7 +18,10 @@ export function CreateReportPage() {
 
   async function handleCreate(payload) {
     try {
-      const report = await createMutation.mutateAsync(payload);
+      const report = await createMutation.mutateAsync({
+        ...payload,
+        idempotencyKey: idempotencyKey.current,
+      });
       navigate(`/reports/${report.id}`, { replace: true });
     } catch {
       // Displayed via serverError

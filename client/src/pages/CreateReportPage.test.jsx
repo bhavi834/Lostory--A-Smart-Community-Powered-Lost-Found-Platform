@@ -59,8 +59,9 @@ describe('CreateReportPage lost and found reporting', () => {
       expect(postSpy).toHaveBeenCalledTimes(1);
     });
 
-    const [endpoint, body] = postSpy.mock.calls[0];
+    const [endpoint, body, config] = postSpy.mock.calls[0];
     expect(endpoint).toBe('/reports');
+    expect(config.headers['Idempotency-Key']).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
     expect(body).toBeInstanceOf(FormData);
     expect(body.get('type')).toBe('found');
     expect(body.get('location[area]')).toBe('Bus route 42');
@@ -105,5 +106,40 @@ describe('CreateReportPage lost and found reporting', () => {
     await user.click(screen.getByRole('button', { name: 'Publish report' }));
 
     expect(await screen.findByText('Area looks too vague')).toBeInTheDocument();
+  });
+  it('resubmits with the same idempotency key after a failed attempt', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+      data: { data: { user: { id: 'u1', name: 'Asha Rao', email: 'asha@example.com' } } },
+    });
+    const postSpy = vi
+      .spyOn(apiClient, 'post')
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({ data: { data: { id: 'rep456', title: 'Blue umbrella' } } });
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/reports/new" element={<CreateReportPage />} />
+        <Route path="/reports/:id" element={<p>Created report rep456</p>} />
+      </Routes>,
+      { route: '/reports/new?type=found' },
+    );
+
+    await screen.findByText(/Tip for found items/i);
+    await user.type(screen.getByLabelText(/Item title/i), 'Blue umbrella');
+    await user.selectOptions(screen.getByLabelText(/Category/i), 'accessories');
+    await user.click(screen.getByLabelText(/Description/i));
+    await user.paste('Navy blue folding umbrella left on the bus seat.');
+    await user.type(screen.getByLabelText(/Area where found/i), 'Bus route 42');
+    await user.type(screen.getByLabelText(/City/i), 'Pune');
+
+    await user.click(screen.getByRole('button', { name: 'Publish report' }));
+    await waitFor(() => expect(postSpy).toHaveBeenCalledTimes(1));
+    await user.click(await screen.findByRole('button', { name: 'Publish report' }));
+    expect(await screen.findByText('Created report rep456')).toBeInTheDocument();
+
+    const keys = postSpy.mock.calls.map(([, , config]) => config.headers['Idempotency-Key']);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
   });
 });

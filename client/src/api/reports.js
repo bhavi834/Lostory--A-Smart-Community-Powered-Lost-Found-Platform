@@ -9,6 +9,13 @@ export const REPORTS_KEYS = {
   matches: (id, params) => ['reports', 'matches', id, cleanParams(params)],
 };
 
+/** A fresh key per form, so retrying the same submission cannot create a second report. */
+export function newIdempotencyKey() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 function buildCreatePayload(payload) {
   const { photos = [], type, title, description, category, color, location, eventDate } = payload;
 
@@ -92,9 +99,11 @@ export function useCreateReportMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload) => {
+    mutationFn: async ({ idempotencyKey, ...payload }) => {
       const body = buildCreatePayload(payload);
-      const response = await apiClient.post('/reports', body);
+      const response = await apiClient.post('/reports', body, {
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      });
       return response.data.data;
     },
     onSuccess: (report) => {
