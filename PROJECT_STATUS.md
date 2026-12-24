@@ -10,7 +10,7 @@ _Updated 2026-12-13 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LO
 
 - **Merged:** PR #9 `850d0df`, PR #10 `895243f`, PR #8 `56d2bc7` (screenshots reviewed: synthetic demo data only).
 - **Fixed during integration:** `ConfirmDialog` let focus leave the modal while submitting (component tests and a real Chrome keyboard check); cross-site writes with `SameSite=None` and no `Origin` (unit tests). Client test timeout raised to 15 s for loaded machines. Claude Code edited `client/` here only because the integration task asked for the dialog fix.
-- **Verified on the integrated source:** server 107 passed + 1 Linux-only skip; client 28/28; build; smoke 6/6; Chrome workflow 13/13 with three users; axe clean; no overflow at 7 widths; assets unchanged. See [testing](docs/testing.md#final-v21-integration-claude-code-2026-12-13).
+- **Verified on the integrated source:** server 110 passed + 1 Linux-only skip; client 33/33 (re-run 2026-12-25); build; smoke 6/6; Chrome workflow 13/13 with three users; axe clean; no overflow at 7 widths; assets unchanged. See [testing](docs/testing.md#final-v21-integration-claude-code-2026-12-13).
 - **Sourcery findings:** release-blocking ones fixed (claim locks and submit race, production `CLIENT_ORIGIN`, `SameSite=None` writes). Documented as limits: closed-report photo URLs stay public, old notification titles, notifications after commit, legacy passwords over 72 bytes.
 - **Independence:** Claude Code authored PR #9, so its review of #9 is not independent.
 

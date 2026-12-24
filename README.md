@@ -335,19 +335,19 @@ All routes are under `/api`. Full request and response shapes are in [docs/api-r
 
 Server tests start their own in-memory MongoDB replica set, so no external database is needed. The first run downloads a MongoDB binary. On Windows, run Vitest from a path with an upper-case drive letter (`E:\...`), because a lower-case drive path can make it find no tests.
 
-Last run on 2026-12-22 against `feat/integration` at `801612c`, on Windows with Node 22.19:
+Last run on 2026-12-25 against `feat/integration` at `508ae07`, on Windows with Node 22.19:
 
 | Verification | Result |
 |---|---|
 | Backend lint | Clean |
-| Backend tests | 107 passed, 0 failed, 1 skipped (the graceful-shutdown test runs only on Linux CI) |
+| Backend tests | 110 passed, 0 failed, 1 skipped (the graceful-shutdown test runs only on Linux CI) |
 | Frontend lint | Clean |
-| Frontend tests | 29 passed, 0 failed (jsdom component tests with mocked API) |
+| Frontend tests | 33 passed, 0 failed (jsdom component tests with mocked API) |
 | Production build | Succeeded (Vite 8) |
 | Production smoke | 6 of 6 checks passed |
 | Browser workflow | 13 of 13 checkpoints passed in Chrome with three users, zero uncaught page errors |
 | Accessibility | axe-core reported no WCAG 2.2 A/AA violations on the audited screens |
-| GitHub Actions | [Passing on `801612c`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/49290338983) |
+| GitHub Actions | [Run 51643649634, success on `508ae07`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51643649634) |
 
 Automated checks cover the above. Axe finds only part of all accessibility problems; keyboard and screen-reader testing were not performed. Only Chrome was used for browser tests, and hosted deployment behaviour is unverified. Per-file coverage and earlier recorded runs are in [docs/testing.md](docs/testing.md).
 
@@ -378,7 +378,7 @@ A Render blueprint ([render.yaml](render.yaml)) and a general procedure are docu
 
 ## Code0 development experience
 
-The assessment requires the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). **That requirement is not yet met.** [CODE0_USAGE.md](CODE0_USAGE.md) is the record Bhavya fills in after each real session, and all five checkpoints are still Pending, with no personal verification recorded. Code0's local session log shows two read-only review sessions (architecture and database review, then backend source verification) and two planned activities that produced no changes. They are summarised, with accuracy notes, in [docs/code0-recovered-evidence.md](docs/code0-recovered-evidence.md) for Bhavya to review and enter himself. Nothing in this repository is attributed to Code0, and no work by Claude Code, Codex or Gemini is presented as Code0 work.
+The assessment requires the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). **That requirement was not completed.** [CODE0_USAGE.md](CODE0_USAGE.md) is the record Bhavya fills in after each real session, and all five checkpoints are still Pending, with no personal verification recorded. Code0's local session log shows two read-only review sessions (architecture and database review, then backend source verification) and two planned activities that produced no changes. They are summarised, with accuracy notes, in [docs/code0-recovered-evidence.md](docs/code0-recovered-evidence.md) for Bhavya to review and enter himself. Nothing in this repository is attributed to Code0, and no work by Claude Code, Codex or Gemini is presented as Code0 work.
 
 | # | Planned activity | Status |
 |---|---|---|
