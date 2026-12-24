@@ -378,7 +378,7 @@ A Render blueprint ([render.yaml](render.yaml)) and a general procedure are docu
 
 ## Code0 development experience
 
-The assessment requires the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). **That requirement is not yet met.** [CODE0_USAGE.md](CODE0_USAGE.md) is the record Bhavya fills in after each real session, and all five checkpoints are still Pending, with no recorded prompt, output or personal verification. Nothing in this repository is attributed to Code0, and no work by Claude Code, Codex or Gemini is presented as Code0 work.
+The assessment requires the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). **That requirement is not yet met.** [CODE0_USAGE.md](CODE0_USAGE.md) is the record Bhavya fills in after each real session, and all five checkpoints are still Pending, with no personal verification recorded. Code0's local session log shows two read-only review sessions (architecture and database review, then backend source verification) and two planned activities that produced no changes. They are summarised, with accuracy notes, in [docs/code0-recovered-evidence.md](docs/code0-recovered-evidence.md) for Bhavya to review and enter himself. Nothing in this repository is attributed to Code0, and no work by Claude Code, Codex or Gemini is presented as Code0 work.
 
 | # | Planned activity | Status |
 |---|---|---|
@@ -439,6 +439,7 @@ The assistants worked under Bhavya's direction on separate branches and pull req
 | [Deployment](docs/deployment.md) | Hosting requirements and smoke checks |
 | [Demo script](docs/demo-script.md) | Four-minute walkthrough |
 | [Code0 usage](CODE0_USAGE.md) | Code0 activity log |
+| [Recovered Code0 evidence](docs/code0-recovered-evidence.md) | Draft summary of Code0 sessions, pending Bhavya's review |
 | [Assessment compliance](docs/assessment-compliance.md) | Requirement-by-requirement evidence and open items |
 | [Final product acceptance](docs/final-product-acceptance.md) | QA acceptance report and screenshot conditions |
 | [Interview preparation](INTERVIEW_PREPARATION.md) | Design questions mapped to source |
