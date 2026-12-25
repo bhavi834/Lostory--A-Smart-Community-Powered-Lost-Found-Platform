@@ -4,6 +4,8 @@ import { notify } from './notification.service.js';
 export const WEIGHTS = { category: 0.25, description: 0.3, location: 0.2, date: 0.15, color: 0.1 };
 export const MATCH_NOTE = 'Similarity is a suggestion, not proof of ownership.';
 export const NOTIFY_THRESHOLD = 60;
+// Same as the largest page the matches endpoint serves, so no strong match is silently skipped.
+export const NOTIFY_LIMIT = 25;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // People misremember dates slightly, so a found date may precede the lost date by this much.
@@ -208,7 +210,7 @@ export async function findMatches(source, { limit = 10, minScore = 35 } = {}) {
  */
 export async function notifyPotentialMatches(report) {
   try {
-    const matches = await findMatches(report, { minScore: NOTIFY_THRESHOLD });
+    const matches = await findMatches(report, { limit: NOTIFY_LIMIT, minScore: NOTIFY_THRESHOLD });
     await Promise.all(
       matches.map(({ report: match, score }) =>
         notify({

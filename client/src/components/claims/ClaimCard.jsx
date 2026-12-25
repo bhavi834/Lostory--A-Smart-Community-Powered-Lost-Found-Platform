@@ -1,7 +1,9 @@
 import { Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate, formatRelativeTime } from '../../utils/format.js';
+import { Button } from '../ui/Button.jsx';
 import { ClaimStatusBadge, ReportStatusBadge } from '../ui/StatusBadge.jsx';
+import { ClaimTimeline } from './ClaimTimeline.jsx';
 
 export function ClaimCard({
   claim,
@@ -19,7 +21,9 @@ export function ClaimCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <ClaimStatusBadge status={claim.status} />
-            {!compactReportContext && claim.report?.status ? (
+            {!compactReportContext &&
+            claim.report?.status &&
+            claim.report.status !== claim.status ? (
               <ReportStatusBadge status={claim.report.status} />
             ) : null}
             <span className="text-xs text-ink-muted">
@@ -80,6 +84,8 @@ export function ClaimCard({
         </div>
       </div>
 
+      <ClaimTimeline status={claim.status} viewerRole={viewerRole} />
+
       {claim.lostReport?.id ? (
         <p className="mt-2 text-xs text-ink-secondary">
           Linked lost report:{' '}
@@ -128,54 +134,45 @@ export function ClaimCard({
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border-hairline pt-3">
         {isFinder && claim.status === 'pending' ? (
           <>
-            <button
-              type="button"
-              disabled={isBusy}
-              onClick={() => onSelectAction(claim, 'approve')}
-              className="inline-flex min-h-11 items-center rounded-lg bg-brand-violet px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-violet-deep disabled:opacity-50 sm:min-h-9"
-            >
+            <Button disabled={isBusy} onClick={() => onSelectAction(claim, 'approve')}>
               Approve claim
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="danger"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'reject')}
-              className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-900 hover:bg-rose-100 disabled:opacity-50 sm:min-h-9"
             >
               Reject claim
-            </button>
+            </Button>
           </>
         ) : null}
 
         {isClaimant && claim.status === 'pending' ? (
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             disabled={isBusy}
             onClick={() => onSelectAction(claim, 'withdraw')}
-            className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-9"
           >
             Withdraw claim
-          </button>
+          </Button>
         ) : null}
 
         {claim.status === 'approved' ? (
           <>
-            <button
-              type="button"
+            <Button
+              variant="success"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'confirm-recovery')}
-              className="inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50 sm:min-h-9"
             >
               Confirm recovery
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
               disabled={isBusy}
               onClick={() => onSelectAction(claim, 'cancel')}
-              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:bg-surface-subtle disabled:opacity-50 sm:min-h-9"
             >
               Cancel approval
-            </button>
+            </Button>
           </>
         ) : null}
       </div>

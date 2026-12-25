@@ -1,13 +1,18 @@
 import { ArrowLeft } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { useCreateReportMutation } from '../api/reports.js';
+import { newIdempotencyKey, useCreateReportMutation } from '../api/reports.js';
 import { ReportForm } from '../components/reports/ReportForm.jsx';
 import { parseApiError } from '../utils/errors.js';
+
+const REPLAY_NOTICE =
+  'This report was already published earlier, and the changes you just submitted were not saved. Use Edit to update it.';
 
 export function CreateReportPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const createMutation = useCreateReportMutation();
+  const idempotencyKey = useRef(newIdempotencyKey());
 
   const initialType = searchParams.get('type') === 'found' ? 'found' : 'lost';
   const serverError = createMutation.isError
@@ -16,8 +21,13 @@ export function CreateReportPage() {
 
   async function handleCreate(payload) {
     try {
-      const report = await createMutation.mutateAsync(payload);
-      navigate(`/reports/${report.id}`, { replace: true });
+      const { report, replayed } = await createMutation.mutateAsync({
+        ...payload,
+        idempotencyKey: idempotencyKey.current,
+      });
+      // The server already had this submission, so the edits sent now were not saved.
+      const notice = replayed ? REPLAY_NOTICE : undefined;
+      navigate(`/reports/${report.id}`, { replace: true, state: notice ? { notice } : undefined });
     } catch {
       // Displayed via serverError
     }

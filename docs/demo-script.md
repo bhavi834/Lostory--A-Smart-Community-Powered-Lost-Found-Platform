@@ -66,9 +66,9 @@
 2. Summarize **Security:**
    - **Auth & Sessions:** `bcryptjs` (cost 12, 72-byte ceiling enforced cleanly), uniform `INVALID_CREDENTIALS` error to avoid account enumeration, `JWT` in `httpOnly` `SameSite=Lax` cookie re-validated per request against DB.
    - **Request Protection:** Express 5 query parser prevents nested operator payloads; Zod schemas coerce and strip fields; CSRF `crossSite.js` rejects untrusted cross-site mutations (`403 CROSS_SITE_REQUEST`); rate limiters guard API and auth routes.
-3. Summarize **Testing & QA Verification (run 2026-12-25 at `508ae07`; see [testing](testing.md)):**
-   - **Server:** ESLint clean, `110` passed / `1` Linux-only shutdown test skipped on Windows (the skipped test runs in Linux CI).
-   - **Client:** ESLint clean, `33/33` Vitest + React Testing Library tests passing, route-split Vite build clean.
+3. Summarize **Testing & QA Verification (run 2026-12-25 at `47ac4ec`; see [testing](testing.md)):**
+   - **Server:** ESLint clean, `122` passed / `1` Linux-only shutdown test skipped on Windows (the skipped test runs in Linux CI).
+   - **Client:** ESLint clean, `39/39` Vitest + React Testing Library tests passing, route-split Vite build clean.
    - **Browser & Accessibility:** `smoke:production` `6/6`, `qa/browser-workflow.mjs` `13/13` checkpoints, and an `axe-core` WCAG 2.2 A/AA audit (`qa/a11y.mjs`) with no violations.
 4. State **Known Limitations & Release Gates:**
    - **MongoDB Replica Set Required:** Claim and status transactions require a replica set (Atlas or local `MongoMemoryReplSet`); standalone `mongod` fails startup intentionally.

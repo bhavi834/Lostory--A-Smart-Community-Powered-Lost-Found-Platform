@@ -46,7 +46,7 @@ Lostory keeps reports in one searchable place, explains why two reports look ali
 
 1. **Report.** A signed-in user files a lost or found report with category, colour, place, date and up to four photos.
 2. **Discover.** Anyone can browse and filter open reports by text, category, colour, city, type and status.
-3. **Review matches.** Signed-in users see ranked reports of the opposite type on an open report, each with a per-signal explanation. When a report is created or edited, the owners of its strongest matches (score 60 or higher, at most 10 per report) are notified.
+3. **Review matches.** Signed-in users see ranked reports of the opposite type on an open report, each with a per-signal explanation. When a report is created or edited, the owners of its strongest matches (score 60 or higher, at most 25 per report) are notified.
 4. **Claim.** On a found item, a user submits private ownership evidence, optionally linking their own open lost report.
 5. **Decide.** The finder approves or rejects the claim. The claimant may withdraw a pending claim. Either participant may cancel an approved claim, which reopens the report.
 6. **Recover.** Either participant confirms the handover. The found report, the linked lost report (if still open) and the claim are updated together, and competing pending claims are closed.
@@ -57,15 +57,17 @@ Lostory keeps reports in one searchable place, explains why two reports look ali
 - Lost and found reports with JPEG, PNG or WebP photos (up to 4 per report, 5 MB each).
 - Text search, category, colour, city, type and status filters, newest-first ordering and pagination.
 - Owner controls to edit, add or remove photos, close or delete a report, and a copy-link button on each report.
+- Creating a report is safe to retry: the form sends an idempotency key, so a timeout or double click cannot produce two reports.
 
 **Intelligent matching**
 - Five-signal weighted score with a written reason for each signal.
 - Suggested matches on every open report for signed-in users, with a fixed notice that a score is not proof of ownership.
-- Notifications to the owners of the top matches (up to 10) when a new or edited report scores 60 or higher against them.
+- Notifications to the owners of matching reports (up to 25 per new or edited report) that score 60 or higher.
 
 **Ownership and recovery**
 - Private evidence text visible only to the finder and the claimant.
 - Approve, reject, withdraw, cancel and confirm-recovery actions, each restricted by role and current state.
+- A progress timeline on every claim (sent, review, handover, recovered) that states the next step for the viewer.
 - A linked lost report is marked recovered together with the found item, if it is still open.
 
 **Community**
@@ -94,6 +96,8 @@ Captured from the running application against the isolated synthetic demo databa
 | ![Claims page after recovery was confirmed](docs/assets/final-release/06c-recovery-confirmed.png) | ![Dashboard with counts computed from demo data](docs/assets/final-release/07-dashboard.png) |
 | **Community feed** | **Mobile (390 px)** |
 | ![Feed of reports from followed users](docs/assets/final-release/08-community-feed.png) | ![Mobile browse page with collapsed filters](docs/assets/final-release/09b-mobile-browse.png) |
+| **Claim progress timeline** | **Mobile report with collapsible score breakdown** |
+| ![Recovered claim with a four-step progress timeline](docs/assets/v3/after-claims-1440.png) | ![Mobile report page with the first match open and others collapsed](docs/assets/v3/after-report-auth-390.png) |
 
 ## Architecture
 
@@ -314,7 +318,7 @@ All routes are under `/api`. Full request and response shapes are in [docs/api-r
 |---|---|
 | Authentication | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me` |
 | Reports | `GET /reports`, `GET /reports/mine`, `GET /reports/:id`, `POST /reports`, `PATCH /reports/:id`, `PATCH /reports/:id/status`, `DELETE /reports/:id` |
-| Photos | `POST /reports/:id/photos`, `DELETE /reports/:id/photos/:photoId`, files served from `/uploads` |
+| Photos | `POST /reports/:id/photos`, `DELETE /reports/:id/photos/:photoId`, `GET /uploads/:filename` (checks the owning report) |
 | Matching | `GET /reports/:id/matches` |
 | Claims | `POST /reports/:id/claims`, `GET /reports/:id/claims`, `GET /claims`, `GET /claims/:id`, `POST /claims/:id/{approve,reject,withdraw,cancel,confirm-recovery}` |
 | Notifications | `GET /notifications`, `PATCH /notifications/read-all`, `PATCH /notifications/:id/read` |
@@ -335,19 +339,19 @@ All routes are under `/api`. Full request and response shapes are in [docs/api-r
 
 Server tests start their own in-memory MongoDB replica set, so no external database is needed. The first run downloads a MongoDB binary. On Windows, run Vitest from a path with an upper-case drive letter (`E:\...`), because a lower-case drive path can make it find no tests.
 
-Last run on 2026-12-25 on the source now on `main` (tested at `508ae07`; later commits change documentation only), on Windows with Node 22.19:
+Last run on 2026-12-25 at commit `47ac4ec` (the code of PR #22; later commits only change documentation), on Windows with Node 22.19:
 
 | Verification | Result |
 |---|---|
 | Backend lint | Clean |
-| Backend tests | 110 passed, 0 failed, 1 skipped (the graceful-shutdown test runs only on Linux CI) |
+| Backend tests | 122 passed, 0 failed, 1 skipped (the graceful-shutdown test runs only on Linux CI) |
 | Frontend lint | Clean |
-| Frontend tests | 33 passed, 0 failed (jsdom component tests with mocked API) |
-| Production build | Succeeded (Vite 8) |
+| Frontend tests | 39 passed, 0 failed (jsdom component tests with mocked API) |
+| Production build | Succeeded (Vite 8; main chunk 398.92 kB, 126.80 kB gzip) |
 | Production smoke | 6 of 6 checks passed |
 | Browser workflow | 13 of 13 checkpoints passed in Chrome with three users, zero uncaught page errors |
 | Accessibility | axe-core reported no WCAG 2.2 A/AA violations on the audited screens |
-| GitHub Actions | [Run 51643649634, success on `508ae07`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51643649634) |
+| GitHub Actions | [Run 51671928781, success on `47ac4ec`](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/actions/runs/51671928781) |
 
 Automated checks cover the above. Axe finds only part of all accessibility problems; keyboard and screen-reader testing were not performed. Only Chrome was used for browser tests, and hosted deployment behaviour is unverified. Per-file coverage and earlier recorded runs are in [docs/testing.md](docs/testing.md).
 
@@ -359,7 +363,7 @@ Automated checks cover the above. Axe finds only part of all accessibility probl
 - **Authorization.** Report changes need ownership. Claim actions check role and current status. Closed reports are visible only to their owner.
 - **Validation.** Zod schemas on bodies, params and queries; NoSQL operator injection is rejected; JSON bodies are capped at 100 kB.
 - **Private evidence.** Returned only to the finder and claimant; other users get 404.
-- **Photos.** Type, size and signature are checked. Photo files are served without authentication under random 128-bit file names.
+- **Photos.** Type, size and signature are checked. Photo files have random 128-bit names and are served by a route that checks the owning report: photos of a closed report are visible only to the owner.
 - **Consistency.** Multi-document claim transitions run in transactions; every transition uses conditional updates, and partial unique indexes back them.
 - **Rate limiting.** A general per-IP limit and a stricter one for login and registration.
 - **Production configuration.** The server validates its environment at startup and refuses weak or missing values, including `CLIENT_ORIGIN` in production.
@@ -414,7 +418,7 @@ The assistants worked under Bhavya's direction on separate branches and pull req
 
 - Matching is lexical, with no synonyms and no geographic distance; the candidate pool is capped at 300 reports.
 - Claims use text evidence only. There is no external identity verification.
-- Photos are on local disk and need a persistent volume. They are served at upload size with no thumbnails, and files of closed reports remain reachable by anyone who has the URL.
+- Photos are on local disk and need a persistent volume. They are served at upload size with no thumbnails, and a photo of a closed report is served only to its owner.
 - Notifications are in-app only, and they are written after the claim transaction commits, so a crash at that moment could lose one alert. Claim and report state stays consistent.
 - There is no password-change or password-reset endpoint. Accounts created under an older 72-character limit need an operator reset before production use.
 - The per-IP rate limit may need raising where many users share one address.

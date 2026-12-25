@@ -11,7 +11,8 @@ import { errorHandler, routeNotFound } from './middleware/errorHandler.js';
 import { rejectCrossSiteRequests } from './middleware/crossSite.js';
 import { createApiLimiter, createAuthLimiter } from './middleware/rateLimit.js';
 import { apiRouter } from './routes/index.js';
-import { uploadDir } from './utils/photoStorage.js';
+import { servePhoto } from './controllers/uploads.controller.js';
+import { optionalAuth } from './middleware/auth.js';
 
 const clientDist = fileURLToPath(new URL('../../client/dist/', import.meta.url));
 const clientIndex = path.join(clientDist, 'index.html');
@@ -28,15 +29,7 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
-  app.use(
-    '/uploads',
-    // Lets the client show photos when it is served from a different origin than the API.
-    (req, res, next) => {
-      res.set('Cross-Origin-Resource-Policy', 'cross-origin');
-      next();
-    },
-    express.static(uploadDir, { index: false, dotfiles: 'deny', maxAge: '7d' }),
-  );
+  app.get('/uploads/:filename', optionalAuth, servePhoto);
 
   const authLimiter = createAuthLimiter();
   app.use('/api/auth/login', authLimiter);

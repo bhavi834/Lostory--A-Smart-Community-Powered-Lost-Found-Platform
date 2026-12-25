@@ -64,12 +64,20 @@ const reportSchema = new mongoose.Schema(
     },
     status: { type: String, enum: REPORT_STATUSES, default: 'open' },
     recoveredAt: { type: Date, default: null },
+    // Client-chosen key that makes creation safe to retry; see createReport.
+    idempotencyKey: { type: String, default: undefined, select: false },
   },
-  { timestamps: true, toJSON: jsonOptions() },
+  { timestamps: true, toJSON: jsonOptions(['idempotencyKey']) },
 );
 
 reportSchema.index({ status: 1, type: 1, category: 1, eventDate: -1 });
 reportSchema.index({ owner: 1, createdAt: -1 });
+reportSchema.index(
+  { owner: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } }, name: 'one_report_per_idempotency_key' },
+);
+// Lets the photo route find the report a file belongs to.
+reportSchema.index({ 'photos.filename': 1 });
 // Serves the default browse query (open reports, newest first) without an in-memory sort.
 reportSchema.index({ status: 1, createdAt: -1, _id: -1 });
 reportSchema.index(

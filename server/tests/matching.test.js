@@ -234,6 +234,24 @@ describe('potential match notifications', () => {
     expect(notifications[0].message).toMatch(/% similar to your report "Black leather wallet"/);
   });
 
+  it('notifies every strong match, not only the first ten', async () => {
+    const api = request(createApp());
+    const finder = await createUser();
+    const owners = await Promise.all(Array.from({ length: 12 }, () => createUser()));
+    await Promise.all(
+      owners.map((owner) => createReport(owner.user, { ...lostWallet, eventDate: '2026-12-01' })),
+    );
+
+    const created = await api
+      .post('/api/reports')
+      .set('Cookie', finder.cookie)
+      .send(reportInput({ ...foundWallet, eventDate: '2026-12-02' }));
+    expect(created.status).toBe(201);
+
+    const recipients = (await Notification.find({ type: 'potential_match' })).map((n) => String(n.recipient));
+    expect(new Set(recipients)).toEqual(new Set(owners.map((owner) => String(owner.user._id))));
+  });
+
   it('stays quiet for weak matches', async () => {
     const api = request(createApp());
     const owner = await createUser();

@@ -16,7 +16,7 @@ for (const path of ['/', '/reports/example']) {
   assert.equal(response.status, 200, path);
   assert.match(response.headers['content-type'], /text\/html/);
 }
-for (const path of ['/api/unknown', '/uploads/unknown']) {
+for (const path of ['/api/unknown', '/uploads/.unknown']) {
   const response = await request(app).get(path).set('Accept', 'text/html');
   assert.equal(response.status, 404, path);
   assert.match(response.headers['content-type'], /application\/json/);

@@ -186,6 +186,23 @@ describe('reviewing claims', () => {
     expect(await Notification.countDocuments({ recipient: claimant.user._id, type: 'claim_approved' })).toBe(1);
   });
 
+  it('confirms recovery even when the linked lost report was closed in the meantime', async () => {
+    const owner = await createUser({ name: 'Meera Owner' });
+    const lost = await createReport(owner.user);
+    const linkedClaim = (await submit(owner, { lostReportId: lost.id })).body.data;
+    await act(finder, linkedClaim.id, 'approve');
+    await api
+      .patch(`/api/reports/${lost.id}/status`)
+      .set('Cookie', owner.cookie)
+      .send({ status: 'closed' });
+
+    const recovered = await act(owner, linkedClaim.id, 'confirm-recovery');
+
+    expect(recovered.status).toBe(200);
+    expect((await Report.findById(foundReport.id)).status).toBe('recovered');
+    expect((await Report.findById(lost.id)).status).toBe('closed');
+  });
+
   it('only lets the finder approve or reject', async () => {
     expect((await act(claimant, claimId, 'approve')).status).toBe(403);
     expect((await act(rival, claimId, 'reject')).status).toBe(404);

@@ -206,7 +206,14 @@ Content type is either `multipart/form-data` (with photos) or `application/json`
 | `eventDate` | ✓ | `YYYY-MM-DD`, not in the future |
 | `photos` | – | 0–4 files, JPEG, PNG or WebP, ≤ 5 MB each (multipart only) |
 
-`201 { "data": Report }`. Errors: `400`, `401`, `413`, `415`.
+Optional header `Idempotency-Key` (8 to 64 letters, digits, `-` or `_`) makes the request safe to retry. The first request with a key creates the report and returns `201`. A repeat with the same key by the same user, including a concurrent one, returns `200` with the report that already exists, and stores no further photos. Keys are per user, are never returned in responses, and a malformed key gives `400 VALIDATION_ERROR`. Without the header, every request creates a new report. A replay ignores the body of the repeated request, so a client that lets the user change the form after a lost response must tell the user (the Lostory client opens the existing report with a notice).
+
+`201 { "data": Report }` (`200` when replaying an idempotency key). Errors: `400`, `401`, `413`, `415`.
+
+## Photos
+
+### `GET /uploads/:filename`
+Serves a stored photo. The photo is visible while its report is: photos of a `closed` report are served only to the owner (others get `404 NOT_FOUND`), and a file that no report refers to is not served. Responses use `Cache-Control: private, max-age=3600`, so a shared cache cannot keep a photo after its report closes.
 
 ### `PATCH /api/reports/:id` 🔒 owner
 JSON body with any subset of `title, description, category, color, location, eventDate`. `color`
@@ -237,7 +244,7 @@ Deletes the report, its photo files and its claims. Pending claimants are notifi
 
 ### `GET /api/reports/:id/matches` 🔒
 Possible counterparts for an **open** report (found reports for a lost report, and the reverse).
-The report must be `open`; otherwise the response is `409 INVALID_STATE`.
+The report must be `open`; otherwise the response is `409 INVALID_STATE`. `limit` is 1 to 25 (default 10). When a report is created or edited, owners of matching reports scoring 60 or more are notified, up to 25 per event.
 
 | Query | Default | Notes |
 |---|---|---|

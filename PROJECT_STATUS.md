@@ -1,10 +1,10 @@
 # Project Status
 
-_Updated 2026-12-13 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [docs/testing.md](docs/testing.md)._
+_Updated 2026-12-25 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md) and [docs/testing.md](docs/testing.md)._
 
 ## Current phase
 
-**Released to `main` on 2026-12-25** through [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) (`29debf6`) and [PR #20](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/20) (`be32366`); CI is green on `main`. **Not completed:** the Code0 requirement (`CODE0_USAGE.md` still has five Pending checkpoints; [recovered evidence](docs/code0-recovered-evidence.md) is an unverified draft), a hosted deployment, and Bhavya's recorded personal verification. Latest test results are in [docs/testing.md](docs/testing.md).
+**Released to `main` on 2026-12-25** through [PR #7](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/7) (`29debf6`) and [PR #20](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/20) (`be32366`); [PR #22](https://github.com/bhavi834/Lostory--A-Smart-Community-Powered-Lost-Found-Platform/pull/22) (overhaul v3) was then merged into `main` with Bhavya's approval; see [docs/overhaul-v3-plan.md](docs/overhaul-v3-plan.md). **Not completed:** the Code0 requirement (`CODE0_USAGE.md` still has five Pending checkpoints; [recovered evidence](docs/code0-recovered-evidence.md) is an unverified draft), a hosted deployment, and Bhavya's recorded personal verification. Latest test results are in [docs/testing.md](docs/testing.md).
 
 ## v2.1 integration (Claude Code, 2026-12-13)
 
@@ -16,11 +16,11 @@ _Updated 2026-12-13 by Claude Code. Earlier milestones remain in [DEVELOPMENT_LO
 
 ## Branches and review
 
-All development PRs are resolved: #7, #8, #9 and #11 to #20 are merged, and #1 to #6 and #10 are closed as superseded. No pull requests are open. Branches were not deleted. Details of each merge are in [docs/release-checklist.md](docs/release-checklist.md).
+All development PRs are resolved: #7, #8, #9, #11 to #20 and #22 are merged (#21 is a merged docs cleanup), and #1 to #6 and #10 are closed as superseded. No pull requests are open. Branches were not deleted. Details of each merge are in [docs/release-checklist.md](docs/release-checklist.md).
 
 ## Verified on the release
 
-Server 110 passed and 1 Linux-only skip, client 33 passed, production smoke 6/6, Chrome workflow 13/13 and axe clean, run on 2026-12-25 at `508ae07` (later commits change documentation only). See [docs/testing.md](docs/testing.md).
+Server 122 passed and 1 Linux-only skip, client 39 passed, production build, production smoke 6/6, Chrome workflow 13/13 and axe clean, run on 2026-12-25 at `47ac4ec`, the code of PR #22 (later commits change documentation only); CI passed on the PR branch. See [docs/testing.md](docs/testing.md).
 
 ## Comprehensive overhaul (Claude Code, 2026-12-12)
 

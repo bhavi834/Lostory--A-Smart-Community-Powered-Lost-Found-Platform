@@ -81,7 +81,35 @@ export async function getReport(req, res) {
   res.json({ data: report });
 }
 
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,64}$/;
+
+function readIdempotencyKey(req) {
+  const key = req.get('Idempotency-Key');
+  if (key === undefined) return undefined;
+  if (!IDEMPOTENCY_KEY.test(key)) {
+    throw AppError.validation('Idempotency-Key must be 8 to 64 letters, digits, "-" or "_"', [
+      { path: 'Idempotency-Key', message: 'Invalid idempotency key' },
+    ]);
+  }
+  return key;
+}
+
+/**
+ * Creates a report. A client may send an `Idempotency-Key` header: repeating the request with the
+ * same key (a retry after a timeout, a double click) returns the report that was already created
+ * with status 200 instead of creating a second one.
+ */
 export async function createReport(req, res) {
+  const idempotencyKey = readIdempotencyKey(req);
+  const findExisting = () =>
+    Report.findOne({ owner: req.user._id, idempotencyKey }).populate(OWNER_SUMMARY);
+  const replay = (existing) => res.status(200).json({ data: existing });
+
+  if (idempotencyKey) {
+    const existing = await findExisting();
+    if (existing) return replay(existing);
+  }
+
   const filenames = await savePhotos(req.files);
 
   let report;
@@ -90,9 +118,15 @@ export async function createReport(req, res) {
       ...req.validated.body,
       owner: req.user._id,
       photos: filenames.map((filename) => ({ filename })),
+      idempotencyKey,
     });
   } catch (err) {
     await deletePhotos(filenames);
+    // Two identical requests raced; the unique index let only one through.
+    if (err.code === 11000 && idempotencyKey) {
+      const existing = await findExisting();
+      if (existing) return replay(existing);
+    }
     throw err;
   }
 
