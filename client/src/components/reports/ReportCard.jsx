@@ -2,14 +2,19 @@ import { Calendar, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatDate, getCategoryLabel, getColorMeta } from '../../utils/format.js';
 import { ReportStatusBadge, ReportTypeBadge } from '../ui/StatusBadge.jsx';
+import { SaveButton } from './SaveButton.jsx';
 
 export function ReportCard({ report, eager = false }) {
   const primaryPhoto = report.photos?.[0]?.url;
   const colorMeta = getColorMeta(report.color);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-border-hairline bg-surface transition hover:border-brand-periwinkle">
-      <Link to={`/reports/${report.id}`} className="block aspect-[16/10] overflow-hidden bg-surface-subtle">
+    <article className="group relative flex flex-col overflow-hidden rounded-xl border border-border-hairline bg-surface transition hover:border-brand-periwinkle">
+      <SaveButton report={report} className="absolute top-2 right-2 z-10" />
+      <Link
+        to={`/reports/${report.id}`}
+        className="block aspect-[16/10] overflow-hidden bg-surface-subtle"
+      >
         {primaryPhoto ? (
           <img
             src={primaryPhoto}
@@ -35,7 +40,10 @@ export function ReportCard({ report, eager = false }) {
         </div>
 
         <h3 className="mt-2.5 text-base font-semibold leading-snug text-ink">
-          <Link to={`/reports/${report.id}`} className="inline-block py-0.5 hover:text-brand-violet">
+          <Link
+            to={`/reports/${report.id}`}
+            className="inline-block py-0.5 hover:text-brand-violet"
+          >
             {report.title}
           </Link>
         </h3>

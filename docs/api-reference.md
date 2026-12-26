@@ -323,6 +323,23 @@ Wrong role → `403 FORBIDDEN`. Wrong status, or another claim already approved 
 
 ---
 
+## Saved reports and searches ✅
+
+All routes require a session. Every query is scoped to the signed-in user, so one account can never read or change another's bookmarks.
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/api/saved/reports?page&limit` | Newest bookmark first. An item whose report was closed by its owner or deleted comes back as `{ id, reportId, savedAt, report: null }`, so the bookmark can still be removed without leaking the report. |
+| GET | `/api/saved/reports/ids` | Up to 500 report ids, used to render the saved state on cards. |
+| PUT | `/api/saved/reports/:id` | Idempotent. `201` when created, `200` when already saved. `404` for a missing report or someone else's closed report. |
+| DELETE | `/api/saved/reports/:id` | `204` whether or not it was saved. |
+| GET | `/api/saved/searches` | Up to 20, newest first. |
+| POST | `/api/saved/searches` | Body `{ name, filters }`. `filters` accepts `q`, `type`, `category`, `color`, `city` and must not be empty. `409 CONFLICT` for a duplicate name (case-insensitive), `409 INVALID_STATE` past 20 searches. |
+| PATCH | `/api/saved/searches/:id` | Body `{ name }`. `404` when the search belongs to someone else. |
+| DELETE | `/api/saved/searches/:id` | `204`, or `404` when it is not yours. |
+
+Deleting a report also removes its bookmarks, inside the same transaction.
+
 ## Community ✅ (Codex: `feat/community-features`)
 
 These contracts are implemented on `feat/community-features` in new files under `server/src/`.

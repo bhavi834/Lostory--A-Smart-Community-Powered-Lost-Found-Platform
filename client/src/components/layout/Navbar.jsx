@@ -73,6 +73,9 @@ export function Navbar() {
               <NavLink to="/my-reports" className={navLinkClass}>
                 My reports
               </NavLink>
+              <NavLink to="/saved" className={navLinkClass}>
+                Saved
+              </NavLink>
               <NavLink to="/claims" className={navLinkClass}>
                 Claims
               </NavLink>
@@ -209,6 +212,9 @@ export function Navbar() {
                 </NavLink>
                 <NavLink to="/my-reports" className={navLinkClass}>
                   My reports
+                </NavLink>
+                <NavLink to="/saved" className={navLinkClass}>
+                  Saved
                 </NavLink>
                 <NavLink to="/claims" className={navLinkClass}>
                   Claims
