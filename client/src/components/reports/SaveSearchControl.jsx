@@ -9,14 +9,14 @@ import { Button } from '../ui/Button.jsx';
 export function SaveSearchControl({ filters }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [savedName, setSavedName] = useState('');
   const create = useCreateSavedSearch();
 
   async function handleSubmit(event) {
     event.preventDefault();
     try {
-      await create.mutateAsync({ name: name.trim(), filters });
-      setSaved(true);
+      const created = await create.mutateAsync({ name: name.trim(), filters });
+      setSavedName(created.name);
       setOpen(false);
       setName('');
     } catch {
@@ -24,10 +24,10 @@ export function SaveSearchControl({ filters }) {
     }
   }
 
-  if (saved) {
+  if (savedName) {
     return (
       <p role="status" className="text-sm text-ink-secondary">
-        Search saved.{' '}
+        Saved as “{savedName}”.{' '}
         <Link to="/saved?tab=searches" className="font-semibold text-brand-violet underline">
           View saved searches
         </Link>

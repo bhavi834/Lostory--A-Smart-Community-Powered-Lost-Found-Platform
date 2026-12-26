@@ -33,6 +33,7 @@ export function useRegisterMutation() {
     },
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
+      queryClient.removeQueries({ queryKey: ['saved'] });
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
@@ -49,6 +50,7 @@ export function useLoginMutation() {
     },
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
+      queryClient.removeQueries({ queryKey: ['saved'] });
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
@@ -69,6 +71,7 @@ export function useLogoutMutation() {
       queryClient.removeQueries({ queryKey: ['notifications'] });
       queryClient.removeQueries({ queryKey: ['dashboard'] });
       queryClient.removeQueries({ queryKey: ['feed'] });
+      queryClient.removeQueries({ queryKey: ['saved'] });
       queryClient.invalidateQueries({ queryKey: ['reports'] });
     },
   });

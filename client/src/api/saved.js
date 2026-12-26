@@ -66,6 +66,15 @@ export function useCreateSavedSearch() {
   });
 }
 
+export function useRenameSavedSearch() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, name }) =>
+      (await apiClient.patch(`/saved/searches/${id}`, { name })).data.data,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: SAVED_KEYS.searches }),
+  });
+}
+
 export function useDeleteSavedSearch() {
   const queryClient = useQueryClient();
   return useMutation({

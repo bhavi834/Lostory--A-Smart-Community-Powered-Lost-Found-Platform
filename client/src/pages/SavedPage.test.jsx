@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+﻿import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../api/client.js';
@@ -42,8 +42,10 @@ function mockApi({ savedIds = [], saved = [], searches = [] } = {}) {
     ids.push(url.split('/').pop());
     return Promise.resolve({ data: { data: { saved: true } } });
   });
-  const post = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: { data: { id: 's1' } } });
-  return { get, put, post };
+  const echo = (url, body) => Promise.resolve({ data: { data: { id: 's1', ...body } } });
+  const post = vi.spyOn(apiClient, 'post').mockImplementation(echo);
+  const patch = vi.spyOn(apiClient, 'patch').mockImplementation(echo);
+  return { get, put, post, patch };
 }
 
 describe('saved reports and searches', () => {
@@ -86,7 +88,38 @@ describe('saved reports and searches', () => {
         filters: { q: 'wallet', city: 'Pune' },
       }),
     );
-    expect(await screen.findByText(/search saved/i)).toBeInTheDocument();
+    expect(await screen.findByText(/saved as “pune wallets”/i)).toBeInTheDocument();
+  });
+
+  it('renames a saved search', async () => {
+    const user = userEvent.setup();
+    const { patch } = mockApi({
+      searches: [{ id: 's1', name: 'Pune wallets', filters: { q: 'wallet' } }],
+    });
+    renderWithProviders(<SavedPage />, { route: '/saved?tab=searches' });
+    await user.click(
+      await screen.findByRole('button', { name: /rename saved search pune wallets/i }),
+    );
+    const input = screen.getByLabelText(/new name for pune wallets/i);
+    await user.clear(input);
+    await user.type(input, 'Library wallets');
+    await user.click(screen.getByRole('button', { name: /save name/i }));
+    await waitFor(() =>
+      expect(patch).toHaveBeenCalledWith('/saved/searches/s1', { name: 'Library wallets' }),
+    );
+  });
+
+  it('moves between tabs with the arrow keys', async () => {
+    const user = userEvent.setup();
+    mockApi();
+    renderWithProviders(<SavedPage />, { route: '/saved' });
+    const reportsTab = await screen.findByRole('tab', { name: /saved reports/i });
+    expect(reportsTab).toHaveAttribute('tabindex', '0');
+    reportsTab.focus();
+    await user.keyboard('{ArrowRight}');
+    const searchesTab = screen.getByRole('tab', { name: /saved searches/i });
+    await waitFor(() => expect(searchesTab).toHaveAttribute('aria-selected', 'true'));
+    expect(searchesTab).toHaveFocus();
   });
 
   it('shows an unavailable saved report so it can be removed', async () => {

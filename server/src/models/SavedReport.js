@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import { jsonOptions } from './toJSON.js';
 
+// The browse and card UI loads every saved id at once, so the list is capped rather than paged.
+export const MAX_SAVED_REPORTS = 500;
+
 const savedReportSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

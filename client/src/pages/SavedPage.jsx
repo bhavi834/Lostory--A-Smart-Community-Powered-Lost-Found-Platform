@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Search, Trash2 } from 'lucide-react';
+import { Pencil, Search, Trash2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   useDeleteSavedSearch,
+  useRenameSavedSearch,
   useSavedReports,
   useSavedSearches,
   useToggleSavedReport,
@@ -127,13 +128,96 @@ function SavedSearchesTab() {
   }
 
   return (
-    <ul className="divide-y divide-border-hairline rounded-xl border border-border-hairline bg-surface">
-      {data.map((search) => (
-        <li key={search.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <div className="min-w-0 flex-1">
+    <>
+      {remove.isError ? (
+        <div className="mb-3">
+          <ErrorBanner
+            title="Could not delete the saved search"
+            message={parseApiError(remove.error, 'Try again in a moment.').message}
+          />
+        </div>
+      ) : null}
+      <ul className="divide-y divide-border-hairline rounded-xl border border-border-hairline bg-surface">
+        {data.map((search) => (
+          <SavedSearchRow
+            key={search.id}
+            search={search}
+            deleting={remove.isPending}
+            onDelete={() => remove.mutate(search.id)}
+          />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function SavedSearchRow({ search, deleting, onDelete }) {
+  const rename = useRenameSavedSearch();
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(search.name);
+
+  async function handleRename(event) {
+    event.preventDefault();
+    try {
+      await rename.mutateAsync({ id: search.id, name: name.trim() });
+      setEditing(false);
+    } catch {
+      // Shown below from rename.error.
+    }
+  }
+
+  return (
+    <li className="flex flex-wrap items-center gap-3 px-4 py-3">
+      <div className="min-w-0 flex-1">
+        {editing ? (
+          <form onSubmit={handleRename} className="flex flex-wrap items-start gap-2">
+            <div>
+              <label htmlFor={`rename-${search.id}`} className="sr-only">
+                New name for {search.name}
+              </label>
+              <input
+                id={`rename-${search.id}`}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={60}
+                required
+                autoFocus
+                aria-describedby={rename.isError ? `rename-error-${search.id}` : undefined}
+                className="min-h-11 rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm text-ink sm:min-h-9"
+              />
+              {rename.isError ? (
+                <p
+                  id={`rename-error-${search.id}`}
+                  role="alert"
+                  className="mt-1 text-xs text-rose-800"
+                >
+                  {parseApiError(rename.error, 'Could not rename this search.').message}
+                </p>
+              ) : null}
+            </div>
+            <Button type="submit" disabled={rename.isPending || !name.trim()}>
+              Save name
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditing(false);
+                setName(search.name);
+                rename.reset();
+              }}
+            >
+              Cancel
+            </Button>
+          </form>
+        ) : (
+          <>
             <p className="truncate font-semibold text-ink">{search.name}</p>
             <p className="truncate text-sm text-ink-secondary">{describeFilters(search.filters)}</p>
-          </div>
+          </>
+        )}
+      </div>
+      {editing ? null : (
+        <>
           <Link
             to={`/reports?${new URLSearchParams(search.filters).toString()}`}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-blue px-3.5 py-2 text-sm font-semibold text-white hover:bg-brand-blue-deep sm:min-h-9"
@@ -143,21 +227,47 @@ function SavedSearchesTab() {
           </Link>
           <Button
             variant="secondary"
+            aria-label={`Rename saved search ${search.name}`}
+            onClick={() => setEditing(true)}
+          >
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button
+            variant="secondary"
             aria-label={`Delete saved search ${search.name}`}
-            disabled={remove.isPending}
-            onClick={() => remove.mutate(search.id)}
+            disabled={deleting}
+            onClick={onDelete}
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
           </Button>
-        </li>
-      ))}
-    </ul>
+        </>
+      )}
+    </li>
   );
 }
 
 export function SavedPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get('tab') === 'searches' ? 'searches' : 'reports';
+
+  function selectTab(id) {
+    setSearchParams(id === 'reports' ? {} : { tab: id });
+  }
+
+  // Arrow keys, Home and End move between tabs, as the ARIA tabs pattern expects.
+  function handleTabKeyDown(event) {
+    const index = TABS.findIndex((item) => item.id === tab);
+    const next = {
+      ArrowRight: (index + 1) % TABS.length,
+      ArrowLeft: (index - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectTab(TABS[next].id);
+    document.getElementById(`saved-tab-${TABS[next].id}`)?.focus();
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -179,7 +289,9 @@ export function SavedPage() {
             id={`saved-tab-${item.id}`}
             aria-selected={tab === item.id}
             aria-controls="saved-panel"
-            onClick={() => setSearchParams(item.id === 'reports' ? {} : { tab: item.id })}
+            tabIndex={tab === item.id ? 0 : -1}
+            onClick={() => selectTab(item.id)}
+            onKeyDown={handleTabKeyDown}
             className={`min-h-11 border-b-2 px-4 text-sm font-semibold ${
               tab === item.id
                 ? 'border-brand-violet text-brand-plum'

@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import mongoose from 'mongoose';
 import { SavedReport } from '../src/models/SavedReport.js';
 import { SavedSearch } from '../src/models/SavedSearch.js';
 import { createReport, createUser } from './support/factories.js';
@@ -77,6 +78,41 @@ describe('saved reports', () => {
   });
 });
 
+describe('saved reports: orphans and the cap', () => {
+  it('lets a person remove a bookmark whose report no longer exists', async () => {
+    const viewer = await createUser();
+    const missingId = new mongoose.Types.ObjectId();
+    // Simulates a bookmark left behind by an older version or a failed cleanup.
+    await SavedReport.collection.insertOne({ user: viewer.user._id, report: missingId, createdAt: new Date() });
+
+    const list = await request(app).get('/api/saved/reports').set('Cookie', viewer.cookie);
+    expect(list.body.data).toHaveLength(1);
+    expect(list.body.data[0]).toMatchObject({ reportId: missingId.toString(), report: null });
+
+    const removed = await request(app).delete(`/api/saved/reports/${list.body.data[0].reportId}`).set('Cookie', viewer.cookie);
+    expect(removed.status).toBe(204);
+    expect(await SavedReport.countDocuments()).toBe(0);
+  });
+
+  it('never exceeds 500 bookmarks under concurrent saves, and re-saving at the cap still succeeds', async () => {
+    const owner = await createUser();
+    const viewer = await createUser();
+    const reports = await Promise.all(Array.from({ length: 4 }, () => createReport(owner.user)));
+    await SavedReport.insertMany(
+      Array.from({ length: 498 }, () => ({ user: viewer.user._id, report: new mongoose.Types.ObjectId() })),
+    );
+    const responses = await Promise.all(
+      reports.map((report) => request(app).put(`/api/saved/reports/${report.id}`).set('Cookie', viewer.cookie)),
+    );
+    expect(responses.filter((r) => r.status === 201)).toHaveLength(2);
+    expect(responses.filter((r) => r.status === 409)).toHaveLength(2);
+    expect(await SavedReport.countDocuments({ user: viewer.user._id })).toBe(500);
+
+    const saved = reports.find((_, i) => responses[i].status === 201);
+    expect((await request(app).put(`/api/saved/reports/${saved.id}`).set('Cookie', viewer.cookie)).status).toBe(200);
+  });
+});
+
 describe('saved searches', () => {
   const filters = { q: 'wallet', city: 'Pune', type: 'found' };
 
@@ -111,6 +147,28 @@ describe('saved searches', () => {
     const duplicate = await post({ name: 'keys', filters });
     expect(duplicate.status).toBe(409);
     expect(duplicate.body.error.code).toBe('CONFLICT');
+  });
+
+  it('keeps the cap of 20 when requests arrive at the same time', async () => {
+    const a = await createUser();
+    await SavedSearch.insertMany(Array.from({ length: 17 }, (_, i) => ({ user: a.user._id, name: `s${i}`, filters: { q: 'x' } })));
+    const responses = await Promise.all(
+      Array.from({ length: 8 }, (_, i) =>
+        request(app).post('/api/saved/searches').set('Cookie', a.cookie).send({ name: `extra ${i}`, filters }),
+      ),
+    );
+    expect(responses.filter((r) => r.status === 201)).toHaveLength(3);
+    expect(responses.filter((r) => r.status === 409)).toHaveLength(5);
+    expect(await SavedSearch.countDocuments({ user: a.user._id })).toBe(20);
+  });
+
+  it('allows only one of several simultaneous saves with the same name', async () => {
+    const a = await createUser();
+    const responses = await Promise.all(
+      ['Keys', 'keys', 'KEYS', 'Keys'].map((name) => request(app).post('/api/saved/searches').set('Cookie', a.cookie).send({ name, filters })),
+    );
+    expect(responses.filter((r) => r.status === 201)).toHaveLength(1);
+    expect(responses.filter((r) => r.status === 409)).toHaveLength(3);
   });
 
   it('caps the number of saved searches per person', async () => {
