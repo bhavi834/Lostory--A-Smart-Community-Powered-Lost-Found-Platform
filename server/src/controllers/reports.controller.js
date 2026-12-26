@@ -1,5 +1,6 @@
 import { Claim } from '../models/Claim.js';
 import { MAX_PHOTOS, Report } from '../models/Report.js';
+import { SavedReport } from '../models/SavedReport.js';
 import { withTransaction } from '../config/db.js';
 import { closePendingClaims, notifyClosedClaims } from '../services/claim.service.js';
 import { notifyPotentialMatches } from '../services/matching.service.js';
@@ -184,6 +185,7 @@ export async function deleteReport(req, res) {
   const closedClaims = await withTransaction(async (session) => {
     const closed = await closePendingClaims(report, reason, session);
     await Claim.deleteMany({ report: report._id }, { session });
+    await SavedReport.deleteMany({ report: report._id }, { session });
     // Re-checks the status inside the transaction in case a claim was approved meanwhile.
     const { deletedCount } = await Report.deleteOne(
       { _id: report._id, status: { $ne: 'claim_approved' } },

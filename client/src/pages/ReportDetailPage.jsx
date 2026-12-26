@@ -18,6 +18,7 @@ import {
 } from '../api/reports.js';
 import { ClaimSubmissionCard } from '../components/claims/ClaimSubmissionCard.jsx';
 import { MatchesPanel } from '../components/reports/MatchesPanel.jsx';
+import { SaveButton } from '../components/reports/SaveButton.jsx';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog.jsx';
 import { ErrorBanner, LoadingState, SuccessBanner } from '../components/ui/StateNotice.jsx';
 import { ReportStatusBadge, ReportTypeBadge } from '../components/ui/StatusBadge.jsx';
@@ -154,23 +155,26 @@ function ReportDetailContent({ id }) {
           Back to reports
         </Link>
 
-        <button
-          type="button"
-          onClick={handleCopyShareLink}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-subtle sm:min-h-9"
-        >
-          {copiedLink ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-              Link copied
-            </>
-          ) : (
-            <>
-              <Share2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
-              Share report
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          <SaveButton report={report} showLabel />
+          <button
+            type="button"
+            onClick={handleCopyShareLink}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-subtle sm:min-h-9"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                Link copied
+              </>
+            ) : (
+              <>
+                <Share2 className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                Share report
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {feedback ? (
@@ -264,7 +268,6 @@ function ReportDetailContent({ id }) {
               </div>
             ) : null}
           </div>
-
         </div>
 
         <aside className="space-y-5 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1">
@@ -283,7 +286,10 @@ function ReportDetailContent({ id }) {
               {/* The icon sits inside the <dt>, so each <div> holds only a term and its value. */}
               <div className="relative pl-6.5">
                 <dt className="text-xs font-medium text-ink-muted">
-                  <MapPin className="absolute left-0 top-0.5 h-4 w-4 text-brand-violet" aria-hidden="true" />
+                  <MapPin
+                    className="absolute left-0 top-0.5 h-4 w-4 text-brand-violet"
+                    aria-hidden="true"
+                  />
                   Location
                 </dt>
                 <dd className="text-ink">
@@ -293,7 +299,10 @@ function ReportDetailContent({ id }) {
 
               <div className="relative pl-6.5">
                 <dt className="text-xs font-medium text-ink-muted">
-                  <Calendar className="absolute left-0 top-0.5 h-4 w-4 text-brand-blue" aria-hidden="true" />
+                  <Calendar
+                    className="absolute left-0 top-0.5 h-4 w-4 text-brand-blue"
+                    aria-hidden="true"
+                  />
                   {report.type === 'lost' ? 'Date lost' : 'Date found'}
                 </dt>
                 <dd className="text-ink">{formatDate(report.eventDate)}</dd>
@@ -432,21 +441,21 @@ function ReportDetailContent({ id }) {
           )}
         </aside>
 
-          <section
-            aria-labelledby="description-heading"
-            className="rounded-xl border border-border-hairline bg-surface p-6 lg:col-span-7 lg:col-start-1 lg:row-start-2"
-          >
-            <h2 id="description-heading" className="text-base font-semibold text-ink">
-              Item details
-            </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
-              {report.description}
-            </p>
-          </section>
+        <section
+          aria-labelledby="description-heading"
+          className="rounded-xl border border-border-hairline bg-surface p-6 lg:col-span-7 lg:col-start-1 lg:row-start-2"
+        >
+          <h2 id="description-heading" className="text-base font-semibold text-ink">
+            Item details
+          </h2>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-secondary">
+            {report.description}
+          </p>
+        </section>
 
-          <div className="lg:col-span-7 lg:col-start-1 lg:row-start-3">
-            <MatchesPanel report={report} />
-          </div>
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-3">
+          <MatchesPanel report={report} />
+        </div>
       </div>
 
       <ConfirmDialog

@@ -44,6 +44,9 @@ const MyReportsPage = lazy(() =>
 const UserProfilePage = lazy(() =>
   import('./pages/UserProfilePage.jsx').then((m) => ({ default: m.UserProfilePage })),
 );
+const SavedPage = lazy(() =>
+  import('./pages/SavedPage.jsx').then((m) => ({ default: m.SavedPage })),
+);
 const FeedPage = lazy(() => import('./pages/FeedPage.jsx').then((m) => ({ default: m.FeedPage })));
 const NotFoundPage = lazy(() =>
   import('./pages/NotFoundPage.jsx').then((m) => ({ default: m.NotFoundPage })),
@@ -71,6 +74,7 @@ export function AppRoutes() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/my-reports" element={<MyReportsPage />} />
+            <Route path="/saved" element={<SavedPage />} />
             <Route path="/feed" element={<FeedPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/reports/new" element={<CreateReportPage />} />

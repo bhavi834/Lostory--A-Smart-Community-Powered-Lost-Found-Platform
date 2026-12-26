@@ -26,6 +26,10 @@ export class AppError extends Error {
     return new AppError(409, 'INVALID_STATE', message);
   }
 
+  static conflict(message) {
+    return new AppError(409, 'CONFLICT', message);
+  }
+
   static validation(message, details) {
     return new AppError(400, 'VALIDATION_ERROR', message, details);
   }

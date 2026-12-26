@@ -3,6 +3,8 @@ import { ChevronDown, ChevronUp, Plus, RotateCcw, Search, SlidersHorizontal } fr
 import { Link, useSearchParams } from 'react-router-dom';
 import { useReports } from '../api/reports.js';
 import { ReportCard } from '../components/reports/ReportCard.jsx';
+import { SaveSearchControl } from '../components/reports/SaveSearchControl.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { Pagination } from '../components/ui/Pagination.jsx';
 import { EmptyState, ErrorBanner, LoadingState } from '../components/ui/StateNotice.jsx';
 import {
@@ -17,6 +19,7 @@ import { parseApiError } from '../utils/errors.js';
 export function ReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   const qParam = searchParams.get('q') || '';
   const typeParam = searchParams.get('type') || '';
@@ -38,6 +41,17 @@ export function ReportsPage() {
     page: pageParam,
     limit: 12,
   };
+
+  // Status, sort and page describe how to view results, not what to look for, so they are not saved.
+  const savableFilters = Object.fromEntries(
+    Object.entries({
+      q: qParam,
+      type: typeParam,
+      category: categoryParam,
+      color: colorParam,
+      city: cityParam,
+    }).filter(([, value]) => value),
+  );
 
   const { data, isLoading, isError, error, refetch, isFetching } = useReports(queryFilters);
   const reports = data?.data ?? [];
@@ -185,7 +199,10 @@ export function ReportsPage() {
             } gap-3 border-t border-border-hairline pt-4 sm:grid-cols-2 md:mt-4 md:grid md:grid-cols-3 lg:grid-cols-6`}
           >
             <div>
-              <label htmlFor="filter-city" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="filter-city"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 City
               </label>
               <input
@@ -200,7 +217,10 @@ export function ReportsPage() {
             </div>
 
             <div>
-              <label htmlFor="filter-type" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="filter-type"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 Report type
               </label>
               <select
@@ -284,7 +304,10 @@ export function ReportsPage() {
             </div>
 
             <div>
-              <label htmlFor="filter-sort" className="block text-xs font-semibold text-ink-secondary">
+              <label
+                htmlFor="filter-sort"
+                className="block text-xs font-semibold text-ink-secondary"
+              >
                 Sort by
               </label>
               <select
@@ -305,6 +328,12 @@ export function ReportsPage() {
       </section>
 
       <div className="mt-6">
+        {isAuthenticated && Object.keys(savableFilters).length > 0 ? (
+          <div className="mb-4">
+            {/* Keyed by the filters so a new search starts with a fresh form. */}
+            <SaveSearchControl key={JSON.stringify(savableFilters)} filters={savableFilters} />
+          </div>
+        ) : null}
         {meta ? (
           <p className="mb-4 text-sm text-ink-secondary">
             Showing <span className="font-semibold text-ink">{reports.length}</span> of{' '}
